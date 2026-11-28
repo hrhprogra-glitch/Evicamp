@@ -1928,4 +1928,5 @@
 - **Decisión:** eligió «Sí, ajustar y probar» y luego pidió «revisa eso». Quedó acordado: arreglo en localhost, pruebas por teclado y **sin publicar ni push** hasta su OK.
 - **Causa:** la columna «Pedir» era de 128 px y el desplegable de presentación de 112 px; con un producto en metros con presentación, el input de cantidad quedaba tapado / en 0 px. No era que rechazara decimales.
 - **Hecho:** en `PanelCompras.tsx` la columna pasó a 224 px, el input usa `min-w-0 flex-1` (clase `claseInputCantidad`) y el desplegable bajó a 96 px. Los tres botones del pie se agruparon para ir siempre en una fila. Prueba ampliada con producto falso en M y CAJA x12: campo de 188 px sin solape, `step=0.01`, se escribe `12.5`, botones con tops `[621,621,621]`. **29/29 en 3 corridas + 1 extra**, 0 errores JS, 0 escrituras; `tsc` 0. Bundle de prueba local `index-D-COtqLQ.js`.
-- **Falta:** su OK para publicar en Nego, ecosistema y Evicamp, y su revisión con Ctrl+F5.
+- **Publicación:** el dueño eligió «Sí, publicar en los 3». Se subió el bundle `index-D-COtqLQ.js` / `index-BrsD6jI3.css` a Nego, ecosistema y Evicamp (22 archivos por sitio, iconos de ecosistema repuestos, nginx recargado); `verificar-bundles-salidas.mjs` dio **33 OK / 0 fallos**. Sin SQL, push ni reinicio de API.
+- **Falta:** su revisión visual con Ctrl+F5.
