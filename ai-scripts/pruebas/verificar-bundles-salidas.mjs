@@ -39,11 +39,13 @@ for (const sitio of sitios) {
       && jsTxt.slice(iEspera, iEspera + 900).includes('btn-cerrar-modal-nueva-salida'));
   comprobar(`${sitio}: el JS limpia el JSON de dirección`, jsTxt.includes('codigo_postal') && jsTxt.includes('calle2'));
   // 28/11/2026: en Compras el desplegable tapaba la cantidad de los productos en metros.
-  const iCompras = jsTxt.indexOf('btn-importar-compra');
-  const trozoCompras = jsTxt.slice(iCompras, iCompras + 1400);
+  // Buscar `id:"..."`: el id suelto aparece antes en referencias de foco y al final en el botón Quitar.
+  const iCompras = jsTxt.indexOf('id:"btn-importar-compra"');
+  const antesCompras = jsTxt.slice(iCompras - 600, iCompras);
+  const despuesCompras = jsTxt.slice(iCompras, iCompras + 1600);
   comprobar(`${sitio}: el JS trae la columna Pedir ancha y los 3 botones en una fila`,
-    iCompras >= 0 && trozoCompras.includes('p-2 w-56') && trozoCompras.includes('flex items-center gap-2 shrink-0')
-      && trozoCompras.includes('btn-guardar-compra') && trozoCompras.includes('btn-quitar-importado-compra'));
+    iCompras >= 0 && jsTxt.includes('p-2 w-56') && antesCompras.includes('flex items-center gap-2 shrink-0')
+      && despuesCompras.includes('btn-guardar-compra') && despuesCompras.includes('btn-quitar-importado-compra'));
 }
 
 console.log(`\nRESULTADO: ${ok} OK, ${fallos} fallos`);
