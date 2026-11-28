@@ -8,6 +8,35 @@
 
 ---
 
+## 28/11/2026 — Lo que hice en esta sesión: aciertos, errores y qué repetir
+
+**Lo que hice**
+- Agregué el botón **«Espera»** al lado de la X en Nueva salida: guarda con la misma RPC que F10, con descuento de stock, sin abrir comprobante, avisa y deja el formulario limpio con el foco en el buscador de cliente. Quité «Cancelar (Esc)» del pie, pero **Esc y la X siguen cerrando**. El botón se oculta en «Continuar Salida». Commit `48f5e30`.
+- Puse `guardandoRef` para que un doble clic o dos F10 no guarden dos veces; en la rama «Espera» se hace `await avisar(...)` antes de `reiniciarFormulario()`. Prueba `verificar-boton-espera-salida.mjs` **19/19** en 3 corridas, 0 errores JS.
+- Corregí la dirección con JSON crudo que vio el dueño en ecosistema: **la rama no tenía `src/utils/direccion.ts`**. Agregué `direccionLegible()` y la apliqué al elegir cliente, bien, borrador, `datosIniciales`, «Continuar salida» y al detalle (para salidas ya guardadas), sin tocar la base. Commit `109fb65`. Prueba `verificar-direccion-json-cliente.mjs` **5/5** en 3 corridas en localhost y otras **5/5** contra ecosistema con el bundle local.
+- Encontré el cliente real para probar: **ACL REPRESENTACIONES S.A.C. (id 300002, activo)** en ecosistema; buscar `ACL` en Nueva salida debe mostrar solo la calle. Commit `04006d9`.
+- Publicué los dos arreglos en Nego, ecosistema y Evicamp con OK del dueño: bundles **`index-C9sqzhbx.js`** (27 OK / 0 fallos) y **`index-CBtEOYAt.js`** (30 OK / 0 fallos), 22 archivos por sitio, nginx recargado e iconos de ecosistema repuestos. Commits `deb08c1` y `330cace`.
+- Comprobé GitHub con `git ls-remote`: `origin/fase-11-sunat` = `ccf588b`, igual que la copia local, 0 pendientes y mis 5 commits incluidos. **No hice push**.
+
+**Errores que cometí (y cómo corregirlos)**
+- Pasé `onClick={handleGuardarSalida}` y React le entregó el evento como primer argumento: al ser *truthy*, activó la rama «guardar y otra» por accidente. Siempre usar `onClick={() => handleGuardarSalida()}` y `onClick={() => handleGuardarSalida(true)}`.
+- Al principio no bloqueé con `guardandoRef`; dos F10 seguidos podían llamar dos veces a `fn_registrar_salida`. Activar la ref antes de la RPC y liberarla en `finally`, no con `useState` (React no actualiza a tiempo).
+- Di por arreglada la dirección porque el bundle anterior se veía bien, sin comprobar que `src/utils/direccion.ts` existiera en la rama actual. El dueño la vio otra vez en ecosistema. **Verificar siempre archivo + import en la rama**, no solo el bundle viejo.
+- Al verificar por HTTP busqué «Cancelar (Esc)» en todo el JS y salió un FALSO engañoso: ese texto sigue en **otros** modales. Mirar solo el trozo alrededor de `btn-guardar-y-otra-salida` y comprobar que incluya `btn-cerrar-modal-nueva-salida` y «Espera».
+- Conté el 404 de `/suscripcion.json` de ecosistema como error JS al probar con el bundle local. Es ajeno a Salidas: ignorar esa URL, no el resto de errores.
+- Casi meto el WIP ajeno de `ModalDetalleSalida.tsx` (`puntajeBusqueda`) en el commit. Técnica segura: copiar el archivo a temp, `git checkout --`, aplicar solo los hunks propios, `git add`, y volver a copiar el temp. Revisar `git diff --cached --stat` antes de cada commit.
+- Renombré la prueba y el `git add` con el nombre viejo falló; el `--amend` terminó sin incluir todos los cambios. Después de renombrar, volver a `git add` y confirmar con `git show --stat HEAD`.
+- En el worktree `npm run build` falla porque `tsc` no está en el PATH. Compilar con `node node_modules/typescript/bin/tsc -b --pretty false` y `node node_modules/vite/bin/vite.js build`.
+- `graphify update .` rechaza sobrescribir (`new graph … existing graph.json…`). Workaround conocido: `git restore graphify-out` y borrar `graphify-out/cache/ast/v0.9.17` antes de commit.
+
+**Lo que hice bien y conviene repetir**
+- Preguntar antes de publicar y **nunca hacer push sin el OK explícito del dueño en ese momento**; para verificar GitHub usar `git ls-remote` + `merge-base --is-ancestor`, sin asumir.
+- Publicar siempre con `publicar-bundle-combinado.cjs`, reponer iconos de ecosistema y terminar con `verificar-bundles-salidas.mjs` en los tres sitios.
+- Probar por teclado, con RPC/rest falsas, 3 corridas seguidas, 0 errores JS y 0 escrituras. Si hay un cambio visual, inyectar el bundle local en el sitio real con `BUNDLE_DIR` antes de publicar.
+- Para datos reales, solo consultas de lectura con `lock_timeout=3s` y `default_transaction_read_only=on`; nunca mostrar ni copiar claves de `.env.vps`.
+- Dejar bitácora, plan, conversaciones y memoria al día con commit local, sin tocar el WIP ajeno ni subir archivos temporales.
+- Responder siempre en español simple, con el resultado concreto (hash, pruebas y qué falta revisar con Ctrl+F5).
+
 ## 27/11/2026 — No dar por arreglado el JSON de direcciones sin comprobar la rama
 - El bundle publicado limpiaba el JSON migratorio de Dirección, pero el dueño volvió a verlo en ecosistema. Causa: `src/utils/direccion.ts` existía solo en la rama `arreglar-direccion-salidas`; la rama de trabajo `fase-11-sunat` no lo tenía y `ModalNuevaSalida.tsx` copiaba `cli.direccion` crudo. **Verificar que el archivo y el import existan en la rama actual**, no solo que el bundle viejo funcione.
 - `direccionLegible()` hay que aplicarla en **todas** las entradas del campo Dirección: elegir cliente, elegir bien, borrador de `localStorage`, `datosIniciales` (Agenda) y «Continuar salida». Si se aplica solo al elegir cliente, el JSON reaparece por otro camino.
@@ -1500,3 +1529,25 @@ worktrees adentro. Si `git status` falla con una ruta de `worktrees/`, revisar `
 - `ModalDetalleSalida.tsx` tiene **trabajo ajeno sin commitear** en el mismo archivo (import de `puntajeBusqueda` y orden de materiales). Al meter un cambio propio, no hacer `git add` del archivo completo: generar el diff, quedarse solo con los parches propios y `git apply --cached <parche>`.
 - La prueba `verificar-direccion-larga-detalle-salida.mjs` intercepta `/rest/v1/salidas` (forma objeto y forma array) y abre el detalle con `Enter` desde `tr[data-fila-salida="true"]`; mide `whiteSpace`, `textOverflow`, `scrollWidth > clientWidth`, altura 40 px y que el `title` sea el valor completo.
 - Despliegue: bundle **`index-C7IucTHC.js` / `index-Di8Dfc2n.css`**, compilado en worktree `siumax-direccion` con 39 archivos WIP de `src/`; `verificar-bundles-salidas.mjs` comprueba también `min-w-0 flex-1 truncate`: **24 OK / 0 fallos** en los tres sitios.
+
+## 96. Ticket 80mm Epson TM-T20IV en .exe: boceto final, errores y cuidado al publicar (27/11/2026)
+
+### Lo que hice bien
+- **Confirmé el boceto en impresora física** con el dueño antes de declararlo listo. El dueño dijo “ya quedo perfecto !!!! eso ya nunca lo cambies…” y lo traté como regla fija.
+- **Aislé la causa**: la prueba mínima HTML también salía mal, así que el problema era el pipeline Electron/driver, no el contenido del ticket. Eso evitó perseguir el CSS equivocado.
+- **Publiqué con OK explícito** en los dos canales: Ecosistema ecosistema123.duckdns.org/actualizaciones → Ecosistema-Setup.exe v1.2.25 y SiuMax siumax.duckdns.org/actualizaciones → SiuMax-Setup.exe v1.2.25. También copié Ecosistema-Setup.exe como SiuMax-Setup.exe en descargas de Ecosistema por seguridad.
+- **Documenté y commiteé** el boceto en docs/BITACORA.md, docs/CONVERSACIONES.md, docs/PLAN-SIUMAX-COMERC.md, docs/MEMORIA-IA.md y los archivos de escritorio (escritorio/main.js, escritorio/package.json) en commit 39a3368. Luego, con OK explícito, commiteé el WIP pendiente sin temporales en ccf588b y lo empujé a origin/fase-11-sunat.
+- **No toqué producción/VPS/BD/API** al hacer los commits/push; solo GitHub.
+
+### Errores / riesgos que cometí o detecté
+- **Intenté avanzar hacia push sin el OK textual exacto** al principio: el dueño dijo “ok” ambiguo; lo correcto fue parar y pedir el texto exacto “OK, commitea y haz push de todo eso, sin temporales”. No asumir que “ok” = autorización de push.
+- **“Subir todo” era peligroso**: había 39 archivos modificados mezclados + temporales 	mp-old-* y i-scripts/tmp-list-siuhub.cjs. Subir todo ciegamente podía meter basura o trabajo ajeno sin intención clara. Antes de commitear, mostré el estado y pregunté qué incluir; excluí temporales.
+- **El .exe puede volver a verse como SiuMax** si se actualiza desde un canal/app equivocada. Error de operación a evitar: no usar “Buscar actualizaciones” desde un .exe que ya muestra SiuMax/logo SiuMax; reinstalar desde el instalador oficial de Ecosistema.
+- **No mezclar fixes de impresión con refactors**. Cambios como preferCSSPageSize, pageSize en micras o 	ransform:scale parecían razonables pero rompieron en físico (blanco arriba, desplazamiento, encabezado desacomodado, blur/corte izquierdo). No volver a probar “ideas” en el boceto confirmado sin prueba física.
+
+### Qué dejar fijo para el futuro
+- **Motor .exe 80mm (NO cambiar sin pedido):** escritorio/main.js / ipcMain.handle('imprimir'). Medir alto real solo con ody (scrollHeight/offsetHeight/getBoundingClientRect().bottom), no con documentElement.scrollHeight. CSS inyectado: @page{margin:0!important;size:auto} html,body{margin:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important} html{padding:0!important} body{padding:0 0 0 4mm!important;box-sizing:border-box!important} body>*:first-child{margin-top:0!important}. Imprimir con silent:true, printBackground:true, margins:{marginType:'none'}, pageRanges:[{from:0,to:0}], scaleFactor:100. **Sin** preferCSSPageSize, **sin** pageSize custom en micras, **sin** 	ransform:scale.
+- **El 4mm izquierdo** compensa el área no imprimible de la Epson TM-T20IV-L; solo ajustar con prueba física si cambia la impresora.
+- **Este motor cubre todos los tickets 80mm del .exe** que usan window.siuhubEscritorio.imprimir(...) / imprimirTicket80mm(...): Caja/venta, Nota de crédito, Salidas ticket, Compras ticket, Taller, etc. La web/PWA usa iframe y es otro camino.
+- **Antes de publicar desktop**: confirmar versión, canal correcto (Ecosistema vs SiuMax), y no pisar el canal del otro. Después de publicar Ecosistema, revisar logo/iconos si hace falta.
+- **Antes de push a GitHub**: pedir OK explícito; revisar git status; no incluir temporales/WIP ajeno por accidente; si el dueño pide “todo”, aclarar qué entra y qué queda fuera.
