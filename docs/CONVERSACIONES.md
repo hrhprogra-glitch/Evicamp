@@ -1917,3 +1917,8 @@
 - **Dueño (después):** *«ya no volvera a ponerme las direcciónes asi y dime que cliente tiene esa dirección para probarlo»*. Se le confirmó que la limpieza ya cubre elegir cliente, bien, borrador, Agenda, continuar salida y el detalle; la base sigue con el JSON, pero la pantalla lo muestra convertido.
 - **Cliente para probar:** en ecosistema, **ACL REPRESENTACIONES S.A.C.** (id **300002**, activo). Búsquelo escribiendo `ACL` en el buscador de cliente de Nueva salida; Dirección debe salir solo `MZA. 3A LOTE. 35 SOL DE LA MOLINA LIMA - LIMA - LA MOLINA`. Consulta solo de lectura con `lock_timeout=3s`, sin escribir ni mostrar credenciales.
 - **Falta:** la revisión visual del dueño con **Ctrl+F5**.
+
+## 28/11/2026 (dueño: actualizar la memoria con lo hecho, errores y aciertos)
+- **Dueño:** *«perfecto quiero que actulices la memoria agrega nomas lo que hicistes los errores que cometistes para seguir mejorando y no seguir equivocandonos tambien pon lo que hicistes bien para seguirlo en el futuro»*.
+- **Hecho:** sección nueva arriba en `docs/MEMORIA-IA.md` solo con esta sesión: logros (botón «Espera», dirección JSON, cliente de prueba, publicaciones y GitHub), errores corregidos y prácticas a repetir. Sin código, SQL, publicación ni push.
+- **Actualizado también:** bitácora, «Dónde estamos» y tabla de propuestas del plan, para que otra IA sepa que la memoria ya quedó al día.

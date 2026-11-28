@@ -7,6 +7,11 @@
 
 ---
 
+## 28/11/2026 - Memoria actualizada con lo hecho, errores y buenas prácticas
+- El dueño pidió: *«actualices la memoria agrega nomas lo que hicistes los errores que cometistes para seguir mejorando y no seguir equivocandonos tambien pon lo que hicistes bien para seguirlo en el futuro»*.
+- Se agregó en `docs/MEMORIA-IA.md` una sección nueva arriba de todo con tres partes: **Lo que hice** (botón «Espera», limpieza de dirección JSON, cliente de prueba, publicaciones y verificación de GitHub), **Errores que cometí** (onClick con el evento, falta de `guardandoRef`, rama sin `direccion.ts`, verificaciones engañosas, WIP ajeno, build y graphify) y **Lo que hice bien** (pedir OK, publicar y verificar, probar sin escribir, lecturas seguras, documentar y no hacer push).
+- Solo documentación: sin cambios de código, sin SQL de escritura, sin publicación y sin push.
+
 ## 27/11/2026 - Ticket 80mm Epson TM-T20IV en .exe (.v1.2.24/.v1.2.25, PUBLICADO en Ecosistema y SiuMax)
 - **Problema:** en la impresora física Epson TM-T20IV-L del dueño, el ticket 80mm del `.exe` salía con blanco arriba, luego desplazado/cortado a la derecha, y al final con la franja izquierda borrosa/cortada. La prueba mínima HTML también salía mal, así que la causa era el pipeline de impresión de Electron/driver, no el contenido del ticket.
 - **Boceto final (NO cambiar sin pedido):** en `escritorio/main.js` se mide el alto real solo del `body` (no `documentElement.scrollHeight`), se inyecta CSS `@page{margin:0!important;size:auto}` y `body{padding:0 0 0 4mm!important;box-sizing:border-box!important}`, y se imprime con `margins:{marginType:'none'}`, `pageRanges:[{from:0,to:0}]`, `scaleFactor:100`, **sin** `preferCSSPageSize` y **sin** `pageSize` custom en micras. El `4mm` compensa el área no imprimible izquierda de la Epson; no usar `transform:scale` porque desacomodó el encabezado.
