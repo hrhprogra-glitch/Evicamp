@@ -8,6 +8,15 @@
 
 ---
 
+## 28/11/2026 — Compras: el desplegable tapaba la cantidad (error y arreglo)
+- **Error del dueño:** en una compra en metros no podía poner la cantidad, y «Importar de nuevo», «Guardar lista» y «Quitar» no estaban en una fila. Él mismo descubrió que el campo *«no sale completo tapando o no dejandome ver»*.
+- **Causa real:** en `PanelCompras.tsx` la columna «Pedir» era `w-32` (128 px) y el `<select>` de presentación `w-28` (112 px) con `shrink-0`. El input tenía `w-full` y, al repartir el flex, quedaba en 0 px. **No era un problema de decimales**: el `step` ya era `0.01` para unidades decimales como M.
+- **Arreglo puntual:** columna `w-56` (224 px), clase nueva `claseInputCantidad` con `min-w-0 flex-1` (sin `w-full`) y desplegable `w-24` (96 px). Los tres botones del pie se envolvieron en `<div className="flex items-center gap-2 shrink-0">`, así `flex-wrap` ya no puede separarlos.
+- **Cómo se comprobó:** se cambió el producto falso de la prueba a `unit: 'M'` con `presentaciones: [{ unidad: 'CAJA', factor: 12, precio: 0 }]` para reproducir el caso. Medir con `getBoundingClientRect()` dio input de **188 px**, `solape: -4` (4 px de separación del select), `step: '0.01'`; se escribió `12.5` con teclado y los tops de los tres botones fueron `[621,621,621]`. Prueba **29/29** en 3 corridas + 1 extra, 0 errores JS y 0 escrituras.
+- **Aciertos a repetir:** pedir OK antes de tocar el diseño; reproducir con datos falsos en el caso exacto que describe el dueño (no con `unit: 'UND'`); medir el DOM en vez de fiarse de que "cabe"; ampliar la prueba existente en vez de crear otra; `tsc -b` con `node node_modules/typescript/bin/tsc -b` (en esta PC `npm run build` no encuentra `tsc` en el PATH).
+- **Error propio de esta sesión:** intenté delegar la lectura de la captura a un subagente con un nombre de modelo inventado (`vision-opencode-nemotron-3.5-super-vl-free`) y falló; además el modelo actual no ve imágenes. No sirve adivinar el contenido: con la descripción del dueño y las medidas del DOM fue suficiente. Para capturas, usar el procedimiento de la sección 75 (scripts de visión + subagente con el modelo guardado en `~/.config/opencode/vision-model-image.txt`).
+- **Pendiente:** publicación en los 3 sitios solo con OK explícito; no se hizo SQL, push ni publicación.
+
 ## 28/11/2026 — Lo que hice en esta sesión: aciertos, errores y qué repetir
 
 **Lo que hice**

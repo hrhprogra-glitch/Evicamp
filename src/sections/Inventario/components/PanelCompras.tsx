@@ -144,6 +144,9 @@ const sugerida = (p: Product) => {
 const totalDe = (items: Pick<Item, 'cantidad' | 'costo_unit'>[]) => items.reduce((t, i) => t + (Number(i.cantidad) || 0) * (Number(i.costo_unit) || 0), 0);
 
 const claseInput = 'w-full border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-2 text-xs font-black text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]';
+// 28/11/2026: la cantidad de "Pedir" comparte celda con el desplegable de presentación. Sin `min-w-0 flex-1`
+// el select se comía el campo y no se podía ver ni escribir (por ejemplo, 12.5 metros).
+const claseInputCantidad = 'min-w-0 flex-1 border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-2 text-xs font-black text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]';
 const claseCasilla = 'w-5 h-5 cursor-pointer accent-[var(--color-ink)] focus:outline-none focus:ring-4 focus:ring-[var(--color-accent)] focus:ring-offset-1';
 const claseBoton ='px-3 py-2 border-2 border-[var(--color-ink)] text-[10px] sm:text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-[var(--color-accent)] focus:ring-offset-1 cursor-pointer disabled:opacity-50';
 
@@ -1484,15 +1487,18 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
         {archivos.length > 0 && <span id="estado-importado" className="self-center text-[10px] font-bold text-[var(--color-success)]">{estadoAdjuntos(archivos)}</span>}
         <input ref={archivoRef} type="file" accept=".pdf,image/*" className="hidden" aria-label="Elegir PDF o foto para importar"
           onChange={(e) => { void importar(e.target.files?.[0], archivos.length > 0); e.target.value = ''; }} />
-        <button id="btn-importar-compra" type="button" data-nav={`${FILA_PIE},0`} disabled={importando || guardando}
-          title={archivos.length ? 'Reemplazar el archivo importado' : 'Importar PDF o foto de la factura'}
-          onClick={() => void pedirArchivo()} className={`${claseBoton} shrink-0 whitespace-nowrap bg-white text-[var(--color-ink)]`}>
-          {importando ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} {archivos.length ? 'Importar de nuevo' : 'Importar PDF o foto'}
-        </button>
-        <button id="btn-guardar-compra" type="button" data-nav={`${FILA_PIE},1`} aria-disabled={guardando} onClick={() => void guardar()}
-          className={`${claseBoton} bg-[var(--color-ink)] text-[var(--color-accent)] ${guardando ? 'opacity-60' : ''}`}>{guardando ? 'Guardando...' : 'Guardar lista'}</button>
-        {archivos.length > 0 && <button id="btn-quitar-importado-compra" type="button" data-nav={`${FILA_PIE},2`} onClick={() => { setArchivos([]); setTimeout(() => enfocar(document.getElementById('btn-importar-compra')), 30); }}
-          className={`${claseBoton} shrink-0 whitespace-nowrap bg-white text-[var(--color-muted)]`}><X size={14} /> Quitar</button>}
+        {/* 28/11/2026: los tres botones van juntos en un solo grupo para que nunca se separen en varias filas. */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button id="btn-importar-compra" type="button" data-nav={`${FILA_PIE},0`} disabled={importando || guardando}
+            title={archivos.length ? 'Reemplazar el archivo importado' : 'Importar PDF o foto de la factura'}
+            onClick={() => void pedirArchivo()} className={`${claseBoton} shrink-0 whitespace-nowrap bg-white text-[var(--color-ink)]`}>
+            {importando ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} {archivos.length ? 'Importar de nuevo' : 'Importar PDF o foto'}
+          </button>
+          <button id="btn-guardar-compra" type="button" data-nav={`${FILA_PIE},1`} aria-disabled={guardando} onClick={() => void guardar()}
+            className={`${claseBoton} shrink-0 whitespace-nowrap bg-[var(--color-ink)] text-[var(--color-accent)] ${guardando ? 'opacity-60' : ''}`}>{guardando ? 'Guardando...' : 'Guardar lista'}</button>
+          {archivos.length > 0 && <button id="btn-quitar-importado-compra" type="button" data-nav={`${FILA_PIE},2`} onClick={() => { setArchivos([]); setTimeout(() => enfocar(document.getElementById('btn-importar-compra')), 30); }}
+            className={`${claseBoton} shrink-0 whitespace-nowrap bg-white text-[var(--color-muted)]`}><X size={14} /> Quitar</button>}
+        </div>
       </>}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="space-y-1">
@@ -1568,7 +1574,7 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
         <div className="overflow-auto min-h-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <table className="w-full text-xs">
             <thead className="sticky top-0 z-10 bg-white"><tr className="text-left text-[10px] uppercase tracking-widest text-[var(--color-muted)] border-b-2 border-[var(--color-border)]">
-              <th className="p-2">Producto</th><th className="p-2 w-44">Stock</th><th className="p-2 w-32">Pedir</th><th className="p-2 w-28">Costo u.</th><th className="p-2 w-28 text-right">Subtotal</th><th className="w-10" />
+              <th className="p-2">Producto</th><th className="p-2 w-44">Stock</th><th className="p-2 w-56">Pedir</th><th className="p-2 w-28">Costo u.</th><th className="p-2 w-28 text-right">Subtotal</th><th className="w-10" />
             </tr></thead>
             <tbody>
               {items.map((i, n) => {
@@ -1583,10 +1589,10 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
                       value={valorCampo(i.product_id, 'cantidad', i.cantidad)} placeholder="0"
                       onChange={(e) => cambiar(i.product_id, 'cantidad', e.target.value)} onBlur={() => soltarCampo(i.product_id, 'cantidad')}
                       onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => siguienteCampo(e, cuerpo.current, 'btn-guardar-compra')}
-                      className={claseInput} aria-label={`Cantidad de ${i.product_name}`} />
+                      className={claseInputCantidad} aria-label={`Cantidad de ${i.product_name}`} />
                       {presentacionesValidas(p?.presentaciones).length > 0 ? (
                         <select data-nav={`${fila},0.5`} value={i.presentacion || ''} onChange={(e) => cambiarPresentacion(i.product_id, e.target.value)} onKeyDown={abrirLista}
-                          aria-label={`Pedir ${i.product_name} en`} className="w-28 shrink-0 border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-1 text-[10px] font-black uppercase outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]">
+                          aria-label={`Pedir ${i.product_name} en`} className="w-24 shrink-0 border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-1 text-[10px] font-black uppercase outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]">
                           <option value="">{unidadDe(p)}</option>
                           {presentacionesValidas(p?.presentaciones).map((x) => <option key={nombrePresentacion(x)} value={nombrePresentacion(x)}>{nombrePresentacion(x)}</option>)}
                         </select>

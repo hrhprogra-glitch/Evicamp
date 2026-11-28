@@ -1922,3 +1922,10 @@
 - **Dueño:** *«perfecto quiero que actulices la memoria agrega nomas lo que hicistes los errores que cometistes para seguir mejorando y no seguir equivocandonos tambien pon lo que hicistes bien para seguirlo en el futuro»*.
 - **Hecho:** sección nueva arriba en `docs/MEMORIA-IA.md` solo con esta sesión: logros (botón «Espera», dirección JSON, cliente de prueba, publicaciones y GitHub), errores corregidos y prácticas a repetir. Sin código, SQL, publicación ni push.
 - **Actualizado también:** bitácora, «Dónde estamos» y tabla de propuestas del plan, para que otra IA sepa que la memoria ya quedó al día.
+
+## 28/11/2026 (dueño: Compras en metros y botones en una fila)
+- **Dueño:** *«ENCONTRE Errores en compras cuando registre una compra que es en metros no puedo poner la cantidad y la parte de importar denuevo guardar lista y quitar no estan en una fila ajustar eso»*. Después aclaró: *«ya descubri porque la parte de la cantida no sale completo tapando o no dejandome ver para poner la cantidad»*.
+- **Decisión:** eligió «Sí, ajustar y probar» y luego pidió «revisa eso». Quedó acordado: arreglo en localhost, pruebas por teclado y **sin publicar ni push** hasta su OK.
+- **Causa:** la columna «Pedir» era de 128 px y el desplegable de presentación de 112 px; con un producto en metros con presentación, el input de cantidad quedaba tapado / en 0 px. No era que rechazara decimales.
+- **Hecho:** en `PanelCompras.tsx` la columna pasó a 224 px, el input usa `min-w-0 flex-1` (clase `claseInputCantidad`) y el desplegable bajó a 96 px. Los tres botones del pie se agruparon para ir siempre en una fila. Prueba ampliada con producto falso en M y CAJA x12: campo de 188 px sin solape, `step=0.01`, se escribe `12.5`, botones con tops `[621,621,621]`. **29/29 en 3 corridas + 1 extra**, 0 errores JS, 0 escrituras; `tsc` 0. Bundle de prueba local `index-D-COtqLQ.js`.
+- **Falta:** su OK para publicar en Nego, ecosistema y Evicamp, y su revisión con Ctrl+F5.

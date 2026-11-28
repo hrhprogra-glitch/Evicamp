@@ -37,9 +37,11 @@ const compra = {
   ],
 };
 const listado = [compra];
+// 28/11/2026: producto en METROS con presentación, que es el caso donde el desplegable tapaba la cantidad.
 const producto = {
-  id: 990150, name: 'MANGUERA PRUEBA IA', code: 'MANG-IA', barcode: '', unit: 'UND', quantity: 50,
-  cost_price: 5, price: 8, min_stock: 5, category: 'GENERAL', image_path: '', is_active: 1, presentaciones: [],
+  id: 990150, name: 'MANGUERA PRUEBA IA', code: 'MANG-IA', barcode: '', unit: 'M', quantity: 50,
+  cost_price: 5, price: 8, min_stock: 5, category: 'GENERAL', image_path: '', is_active: 1,
+  presentaciones: [{ unidad: 'CAJA', factor: 12, precio: 0 }],
 };
 const PERMISOS = {
   inventario_ver: true, almacen_ver_stock: true, almacen_ingresar_lotes: true,
@@ -262,6 +264,39 @@ try {
   await tecla('Enter');
   await pausa(450);
   ok('El producto quedó en la lista', (await page.$$('[data-producto]')).length === 1, String((await page.$$('[data-producto]')).length));
+
+  // 5b) 28/11/2026: en metros (con desplegable de presentación) el campo de cantidad debe verse completo y
+  // aceptar decimales. Antes la columna era de 128 px y el select de 112 px dejaba el input en 0 px.
+  const campoCantidad = await page.evaluate(() => {
+    const tr = document.querySelector('[data-producto]');
+    const input = tr?.querySelector('input[aria-label^="Cantidad de"]');
+    const sel = tr?.querySelector('select[aria-label^="Pedir "]');
+    if (!input) return { bien: false, motivo: 'no hay campo de cantidad' };
+    const r = input.getBoundingClientRect();
+    const rs = sel?.getBoundingClientRect();
+    return {
+      bien: r.width >= 60 && !!sel && r.right <= rs.left + 1,
+      ancho: Math.round(r.width), step: input.getAttribute('step'),
+      solape: rs ? Math.round(r.right - rs.left) : null, desplegable: !!sel,
+    };
+  });
+  ok('El campo de cantidad se ve completo y el desplegable no lo tapa', campoCantidad.bien, JSON.stringify(campoCantidad));
+  ok('La cantidad en metros acepta decimales', campoCantidad.step === '0.01', String(campoCantidad.step));
+  await page.focus('[data-producto] input[aria-label^="Cantidad de"]');
+  await page.keyboard.type('12.5', { delay: 60 });
+  const cantidadEscrita = await page.$eval('[data-producto] input[aria-label^="Cantidad de"]', (e) => e.value);
+  ok('Se puede escribir 12.5 metros', cantidadEscrita === '12.5', cantidadEscrita);
+
+  // Los tres botones del pie deben quedar en una sola fila, aunque haya archivo importado.
+  const filaPie = await page.evaluate(() => {
+    const ids = ['btn-importar-compra', 'btn-guardar-compra', 'btn-quitar-importado-compra'];
+    const els = ids.map((id) => document.getElementById(id));
+    if (els.some((e) => !e)) return { bien: false, motivo: 'falta algún botón' };
+    const tops = els.map((e) => Math.round(e.getBoundingClientRect().top));
+    return { bien: Math.max(...tops) - Math.min(...tops) <= 4, tops };
+  });
+  ok('Importar de nuevo / Guardar lista / Quitar están en una fila', filaPie.bien, JSON.stringify(filaPie));
+
   const antesGuardar = await page.$eval('#estado-importado', (e) => e.textContent.trim()).catch(() => ' SIN CARTEL ');
   ok('El archivo sigue marcado antes de guardar', /Archivo importado/.test(antesGuardar), antesGuardar);
   await page.focus('#btn-guardar-compra'); await tecla('Enter');

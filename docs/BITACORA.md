@@ -7,6 +7,13 @@
 
 ---
 
+## 28/11/2026 - Compras: cantidad en metros visible y botones en una fila (sin publicar)
+- El dueño avisó: *«ENCONTRE Errores en compras cuando registre una compra que es en metros no puedo poner la cantidad y la parte de importar denuevo guardar lista y quitar no estan en una fila ajustar eso»* y luego aclaró que la cantidad *«no sale completo tapando o no dejandome ver para poner la cantidad»*. Aprobó «Sí, ajustar y probar».
+- Causa: la columna «Pedir» medía 128 px y el desplegable de presentación 112 px, así que el input de cantidad quedaba en 0 px / tapado cuando el producto tenía presentación (caso típico del rollo en metros). En `PanelCompras.tsx`: columna a 224 px (`w-56`), input con clase nueva `claseInputCantidad` (`min-w-0 flex-1`) y desplegable a 96 px (`w-24`). Los tres botones del pie se metieron en un grupo `flex items-center gap-2 shrink-0` para que nunca se separen.
+- Prueba `verificar-facturas-compras-localhost.mjs` ampliada: producto falso en **M** con presentación **CAJA x12**, campo de **188 px sin solape**, `step=0.01`, se escribe `12.5` y los tres botones dan tops `[621,621,621]`. **29/29 en 3 corridas + 1 corrida extra**, 0 errores JS y 0 escrituras. `tsc -b` sin errores. Bundle de prueba local **`index-D-COtqLQ.js` / `index-BrsD6jI3.css`**.
+- `graphify update .` rechazado por la guarda de encogimiento (4766 nodos nuevos vs 5412 actuales); se restauró `graphify-out` y se borró la caché `v0.9.17` nueva. No se usó `--force`.
+- **Sin publicar, sin SQL, sin push.** Falta el OK del dueño para subir a Nego, ecosistema y Evicamp.
+
 ## 28/11/2026 - Memoria actualizada con lo hecho, errores y buenas prácticas
 - El dueño pidió: *«actualices la memoria agrega nomas lo que hicistes los errores que cometistes para seguir mejorando y no seguir equivocandonos tambien pon lo que hicistes bien para seguirlo en el futuro»*.
 - Se agregó en `docs/MEMORIA-IA.md` una sección nueva arriba de todo con tres partes: **Lo que hice** (botón «Espera», limpieza de dirección JSON, cliente de prueba, publicaciones y verificación de GitHub), **Errores que cometí** (onClick con el evento, falta de `guardandoRef`, rama sin `direccion.ts`, verificaciones engañosas, WIP ajeno, build y graphify) y **Lo que hice bien** (pedir OK, publicar y verificar, probar sin escribir, lecturas seguras, documentar y no hacer push).
