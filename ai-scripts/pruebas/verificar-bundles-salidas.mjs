@@ -38,6 +38,12 @@ for (const sitio of sitios) {
     iEspera >= 0 && /espera/i.test(jsTxt.slice(iEspera, iEspera + 900))
       && jsTxt.slice(iEspera, iEspera + 900).includes('btn-cerrar-modal-nueva-salida'));
   comprobar(`${sitio}: el JS limpia el JSON de dirección`, jsTxt.includes('codigo_postal') && jsTxt.includes('calle2'));
+  // 28/11/2026: en Compras el desplegable tapaba la cantidad de los productos en metros.
+  const iCompras = jsTxt.indexOf('btn-importar-compra');
+  const trozoCompras = jsTxt.slice(iCompras, iCompras + 1400);
+  comprobar(`${sitio}: el JS trae la columna Pedir ancha y los 3 botones en una fila`,
+    iCompras >= 0 && trozoCompras.includes('p-2 w-56') && trozoCompras.includes('flex items-center gap-2 shrink-0')
+      && trozoCompras.includes('btn-guardar-compra') && trozoCompras.includes('btn-quitar-importado-compra'));
 }
 
 console.log(`\nRESULTADO: ${ok} OK, ${fallos} fallos`);
