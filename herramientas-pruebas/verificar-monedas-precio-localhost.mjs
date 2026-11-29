@@ -43,6 +43,13 @@ const compraRecibida = {
   }],
   archivos: null,
 };
+// Pedido PENDIENTE ya ingresado con 4 decimales: al abrirlo para editar debe mostrar 4.7116, no 4.71.
+const compraPendienteDecimal = {
+  id: 800040, provider_id: null, proveedor: 'FERRETERA DECIMAL IA', estado: 'PENDIENTE', notas: '',
+  autor: 'PRUEBA IA', created_at: '2026-11-29T12:00:00.000Z',
+  compras_detalle: [{ id: 990101, product_id: '990150', product_name: 'MANGUERA PRUEBA IA', cantidad: 100, costo_unit: 4.7116, batch_id: null }],
+  archivos: null,
+};
 // Pedido ya armado en rollos: 1 ROLLO x100 MT a S/ 50 por rollo (S/ 0.50 por metro en la base).
 const compraRollo = {
   id: 800039, provider_id: null, proveedor: 'FERRETERA ROLLO IA', estado: 'PENDIENTE', notas: '',
@@ -127,7 +134,7 @@ try {
           escrituras.push({ ruta, metodo, cuerpo: fila });
           return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify(objetoOLista(req, { ...compraPendiente, ...fila })) });
         }
-        return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify([compraPendiente, compraRollo, compraRecibida]) });
+        return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify([compraPendiente, compraRollo, compraRecibida, compraPendienteDecimal]) });
       }
       if (ruta === '/rest/v1/compras_detalle' && metodo === 'POST') {
         const cuerpo = JSON.parse(req.postData() || '[]');
@@ -268,6 +275,21 @@ try {
     filaCosto.some((t) => t.includes('4.7116')), JSON.stringify(filaCosto));
   ok('Detalle: 100 M × S/ 4.7116 = S/ 471.16 (cuadra con el subtotal)',
     filaCosto.some((t) => t.includes('471.16')), JSON.stringify(filaCosto));
+  await tecla('Escape');
+  await pausa(200);
+
+  // ---------- 2c) Editar una compra ya ingresada: el campo de costo NO debe redondear a 2 decimales ----------
+  await page.waitForSelector('[data-compra="800040"]', { timeout: 10000 });
+  await abrir('[data-compra="800040"]');
+  await page.waitForSelector('#btn-detalle-editar', { timeout: 10000 });
+  await abrir('#btn-detalle-editar');
+  await page.waitForSelector('input[aria-label^="Costo de "]', { timeout: 10000 });
+  const campoCosto = await page.$eval('input[aria-label^="Costo de "]', (e) => ({ valor: e.value, paso: e.getAttribute('step') }));
+  ok('Editar compra ya ingresada muestra el costo completo (4.7116, no 4.71)',
+    campoCosto.valor === '4.7116', JSON.stringify(campoCosto));
+  ok('El campo de costo acepta 4 decimales (step 0.0001)', campoCosto.paso === '0.0001', JSON.stringify(campoCosto));
+  await tecla('Escape');
+  await pausa(200);
   await tecla('Escape');
   await pausa(200);
 

@@ -7,6 +7,13 @@
 
 ---
 
+## 29/11/2026 - El dueño tenía razón: faltaba el redondeo al EDITAR una compra ya ingresada — SIN PUBLICAR
+- El dueño insistió: *«lo sigo viendo igual creo que no era necesario eso solo era entrar a la base de datos y corregirlo nada mas ya que eso estaba ingresado ya que si ingreso uno nuevo no pasara eso no?»*. Su pista **«si ingreso uno nuevo no pasara eso»** resultó cierta y reveló el faltante.
+- **Base revisada otra vez:** `costo_unit = 4.7116` en la compra #452920. Corregir la base **no cambiaría nada**; el dato ya está bien.
+- **Faltante real encontrado en el código:** `valorCampo` de `PanelCompras.tsx` redondeaba el costo a **2 decimales al cargar una compra para editarla** (`Math.round(numero * f * 100) / 100`). Por eso una compra ya ingresada se veía **4.71** y una recién escrita se veía bien (el borrador conserva lo tecleado). También el input tenía `step="0.01"` y `agregar` redondeaba el costo del catálogo a 2.
+- **Arreglo:** `valorCampo` usa 4 decimales para el costo (la cantidad sigue con 2), `step="0.0001"` en los dos campos de costo y `agregar` conserva 4 decimales. Sin tocar lo guardado, el total ni la base.
+- **Probado:** `verificar-monedas-precio-localhost.mjs` ampliado con una compra pendiente falsa a 4.7116: al abrir «Editar» el campo muestra **4.7116** y acepta 4 decimales ⇒ **26/26**, 0 errores JS, 6 escrituras esperadas. `tsc -b` + build local: bundle **`index-Doj6tI8S.js`** / `index-DjLebmIB.css`. Sin publicar ni push: esperando el OK del dueño.
+
 ## 29/11/2026 - El navegador mostraba la versión vieja en ecosistema — SW arreglado y publicado
 - El dueño dijo *«lo sigo viendo igual en ecosistema»* y preguntó si era *«porque ya está recibido?? sería corregirlo nomás?»*. Confirmó que era en el **navegador web** y que lo que seguía igual era el **costo unitario**.
 - **Comprobado sin escribir nada:** el servidor de ecosistema sirve el bundle nuevo `index-BeMEGdsh.js` y su `sw.js` también lo trae; la compra #452920 tiene `costo_unit = 4.7116` en la base. Abrí el sitio en un navegador limpio (solo lectura) y el detalle muestra **S/ 4.7116**, subtotal **S/ 471.16** y ventana de **1024 px**. O sea: **no es porque ya esté recibido**, no hay dato que corregir. Era la **copia vieja guardada en su navegador**: el service worker servía el JS/CSS de la copia antes de preguntar al servidor.

@@ -1289,7 +1289,7 @@ const EditorCompra: React.FC<{
 
   const agregar = (p: Product, cantidad = 1) => setItems((prev) => (prev.some((i) => i.product_id === String(p.id))
     ? prev
-    : [...prev, { product_id: String(p.id), product_name: p.name, cantidad, costo_unit: Math.round((Number(p.cost) || 0) * 100) / 100, unidad: p.unit }]));
+    : [...prev, { product_id: String(p.id), product_name: p.name, cantidad, costo_unit: Math.round((Number(p.cost) || 0) * 10000) / 10000, unidad: p.unit }]));
 
   // Importar en la propia lista: si ya hay archivo se reemplaza (por si te equivocaste al elegirlo).
   const importar = async (archivo?: File, reemplazar = false) => {
@@ -1375,7 +1375,11 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
   const factorDe = (id: string) => Number(items.find((i) => i.product_id === id)?.factor) || 1;
   const valorCampo = (id: string, campo: 'cantidad' | 'costo_unit', numero: number) => {
     const f = factorDe(id);
-    const mostrar = campo === 'cantidad' ? Math.round((numero / f) * 100) / 100 : Math.round(numero * f * 100) / 100;
+    // 29/11/2026: el costo se guarda con hasta 4 decimales; mostrarlo con 2 hacía que una compra
+    // ya ingresada pareciera otro precio (4.7116 se veía 4.71) al volver a abrirla para editarla.
+    const mostrar = campo === 'cantidad'
+      ? Math.round((numero / f) * 100) / 100
+      : Math.round(numero * f * 10000) / 10000;
     return borrador[`${id}:${campo}`] ?? (mostrar === 0 ? '' : String(mostrar));
   };
   const costoEnSoles = (id: string, valor: string, moneda: MonedaPrecio, cambio: string) => {
@@ -1647,7 +1651,7 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
                       ) : <span className="w-8 shrink-0 text-[10px] font-black text-[var(--color-muted)]">{unidadDe(p)}</span>}
                       </div>{i.presentacion && <span className="block text-[10px] font-bold text-[var(--color-info)]">= {i.cantidad} {unidadDe(p)}</span>}</td>
                     <td className="p-2">
-                      <div className="min-w-0"><input type="number" data-nav={`${fila},1`} min="0" step="0.01"
+                      <div className="min-w-0"><input type="number" data-nav={`${fila},1`} min="0" step="0.0001"
                         value={valorCampo(i.product_id, 'costo_unit', i.costo_unit)} placeholder="0"
                         onChange={(e) => cambiar(i.product_id, 'costo_unit', e.target.value)}
                         onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => siguienteCampo(e, cuerpo.current, 'btn-guardar-compra')}
@@ -1819,7 +1823,7 @@ const RecibirCompra: React.FC<{
                     {factorDe(f) > 1 && <span data-llegado-unidades className="block text-[10px] font-bold text-[var(--color-info)]">= {cantidadDe(f)} {unidadDe(p)}</span>}</td>
                   {!soloRecibe && <td className="p-1">
                     {factorDe(f) > 1 && <span data-costo-presentacion className="block text-[10px] font-bold text-[var(--color-info)]">Costo por {f.presentacion}</span>}
-                    <div className="min-w-0"><input type="number" data-nav={`${fila},2`} min="0" step="0.01" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo ${factorDe(f) > 1 ? `por ${f.presentacion} de` : 'de'} ${f.product_name}`} /></div>
+                    <div className="min-w-0"><input type="number" data-nav={`${fila},2`} min="0" step="0.0001" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo ${factorDe(f) > 1 ? `por ${f.presentacion} de` : 'de'} ${f.product_name}`} /></div>
                     <div className="mt-1">
                       <SelectorMonedaPrecio id={`moneda-costo-${i}`} moneda={monedaDe(String(f.detalle_id))} cambio={cambioDe(String(f.detalle_id))}
                         onMoneda={(m) => setMonedaCosto((prev) => ({ ...prev, [String(f.detalle_id)]: m }))}
