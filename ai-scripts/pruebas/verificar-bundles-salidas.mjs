@@ -59,8 +59,11 @@ for (const sitio of sitios) {
     jsTxt.includes('ancho:"max-w-5xl",titulo:`Pedido #'));
   // 29/11/2026: el dinero se muestra con 2 decimales y el precio se da por presentación (precio del rollo).
   comprobar(`${sitio}: el JS trae el precio del rollo con 2 decimales`,
-    js === '/assets/index-BADcv3Gq.js' && jsTxt.includes('maximumFractionDigits:2')
+    js === '/assets/index-BjROFLDI.js' && jsTxt.includes('maximumFractionDigits:2')
       && !jsTxt.includes('step:"0.0001"'));
+  // 29/11/2026: al recibir con el filtro PENDIENTES, la compra recién recibida sigue visible (pasa a "Todas").
+  comprobar(`${sitio}: el JS trae el arreglo de la compra que desaparecía al recibir`,
+    jsTxt.includes('==="PENDIENTE"?"TODAS":'));
   // 29/11/2026: el service worker pide JS/CSS al servidor antes que a la copia guardada,
   // para no quedarse con la versión anterior del sistema. Sin internet sigue usando la copia.
   const swTxt = await (await fetch(`${URLS[sitio]}/sw.js`, { cache: 'no-store' })).text();

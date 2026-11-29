@@ -862,7 +862,14 @@ export const PanelCompras: React.FC<Props> = ({ productos, onStockActualizado })
           onCerrar={async (cambios) => {
             const id = recibiendo.id;
             setRecibiendo(null);
-            if (cambios) { onStockActualizado(cambios); await cargar(); }
+            if (cambios) {
+              onStockActualizado(cambios);
+              // 29/11/2026: al guardar una compra nueva el filtro queda en PENDIENTES. Si la recibimos
+              // y lo dejamos, desaparece de la lista y parece que no la ingresó (había que recargar).
+              // "Todas" deja ver la compra recién recibida SIN ocultar las que siguen pendientes.
+              setFiltro((f) => (f === 'PENDIENTE' ? 'TODAS' : f));
+              await cargar();
+            }
             volverFoco(id);
           }}
         />

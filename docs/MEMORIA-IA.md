@@ -8,6 +8,12 @@
 
 ---
 
+## 29/11/2026 — Si algo "no se actualiza hasta recargar", revisar el filtro antes de culpar al dato
+- **Pedido del dueño:** *«cuando ingreso una compra y pongo que ya la recibí no se actualiza el costo unitario ni el total... para verlo tengo que recargar... puede confundir que no lo ingresé»*.
+- **Lección:** la queja describía una desaparición, no un dato viejo. `setFiltro('PENDIENTE')` al guardar una compra nueva + pasar a RECIBIDO al recibirla = la fila se oculta. Recargar reinicia el filtro a `'TODAS'` y "milagrosamente" aparece correcta. **Ante un "hay que recargar", mirar el estado del filtro**: suele ser la vista, no la base.
+- **Arreglo:** al cerrar `RecibirCompra`, `setFiltro((f) => (f === 'PENDIENTE' ? 'TODAS' : f))` antes del `cargar()` de siempre. Se eligió TODAS y no RECIBIDO para no ocultar los pedidos que faltan recibir (modo "Recibir pedidos"). Sin SQL.
+- **Prueba:** ampliar `verificar-monedas-precio-localhost.mjs` poniendo el filtro en PENDIENTES antes de recibir; sin el arreglo la fila desaparece (fallo reproducible), con él **30/30**, 0 errores JS. Regresión de facturas OK, build **`index-BjROFLDI.js`**. Marcador nuevo en `verificar-bundles-salidas.mjs`: `==="PENDIENTE"?"TODAS":` (minificado, sin espacios). Sin publicar ni push sin OK.
+
 ## 29/11/2026 — Dinero con 2 decimales y precio por presentación (no por unidad)
 - **Pedido del dueño:** *«ese no es el precio… 4.7116, ¿cómo un rollo va a costar solo 4.7 soles?… si es moneda máximo 1 o 2 decimales»*.
 - **Lección:** tener razón en el formato no basta: había que preguntarse **qué se está mostrando**. La columna decía «Costo u.» pero al lado ponía «1 ROLLO x100 MT»; el número era por **metro**, no por rollo. Un precio de dinero con 4 decimales es una señal de que se está mostrando la magnitud equivocada.

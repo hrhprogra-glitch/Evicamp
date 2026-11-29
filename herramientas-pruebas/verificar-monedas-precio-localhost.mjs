@@ -110,7 +110,20 @@ try {
         if (nombre === 'fn_validar_sesion') return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify(EMPLEADO) });
         if (nombre === 'fn_cerrar_sesion') return responder(req, { status: 200, contentType: 'application/json', body: '{"success":true}' });
         if (metodo === 'POST') rpc.push({ nombre, cuerpo: JSON.parse(req.postData() || '{}') });
-        if (nombre === 'fn_recibir_compra') return responder(req, { status: 200, contentType: 'application/json', body: '{"success":true,"lotes":1,"cambios":[]}' });
+        if (nombre === 'fn_recibir_compra') {
+          // Simula lo que el servidor escribe: la lista pasa a RECIBIDO con lo que llegó y su costo.
+          const cuerpo = JSON.parse(req.postData() || '{}');
+          const items = Array.isArray(cuerpo.p_items) ? cuerpo.p_items : [];
+          compraPendiente.estado = 'RECIBIDO';
+          compraPendiente.recibido_at = new Date().toISOString();
+          compraPendiente.recibido_por = 'PRUEBA IA';
+          compraPendiente.documento = cuerpo.p_documento || null;
+          compraPendiente.compras_detalle = compraPendiente.compras_detalle.map((d) => {
+            const item = items.find((x) => String(x.detalle_id) === String(d.id));
+            return item ? { ...d, cantidad_recibida: item.cantidad, costo_unit: item.costo ?? d.costo_unit } : d;
+          });
+          return responder(req, { status: 200, contentType: 'application/json', body: '{"success":true,"lotes":1,"cambios":[]}' });
+        }
         return responder(req, { status: 200, contentType: 'application/json', body: '[]' });
       }
 
@@ -295,6 +308,10 @@ try {
   await tecla('Escape');
   await pausa(200);
 
+  // ---------- 2d) Caso del dueño: al guardar una compra nueva el filtro queda en PENDIENTES ----------
+  await page.select('#filtro-compras', 'PENDIENTE');
+  await pausa(200);
+
   // ---------- 3) Compras: costo al recibir (va a fn_recibir_compra) ----------
   await page.waitForSelector('[data-compra="800038"]', { timeout: 10000 });
   await abrir('[data-compra="800038"]');
@@ -312,7 +329,21 @@ try {
   ok('Recepción: US$ 20 × 3.75 se envía como costo 75', recibir?.cuerpo?.p_items?.[0]?.costo === 75, JSON.stringify(recibir?.cuerpo?.p_items));
   await page.waitForSelector('#dialogo-sistema-aceptar', { timeout: 10000 });
   await tecla('Enter');
-  await pausa(300);
+  await pausa(600);
+
+  // La lista y el detalle deben traer el costo y el total nuevos SIN recargar la página.
+  const filaRecienRecibida = await page.evaluate(() => document.querySelector('[data-compra="800038"]')?.textContent || '');
+  ok('Al recibir con el filtro PENDIENTES (como al guardar una compra nueva), la compra NO desaparece',
+    !!filaRecienRecibida, JSON.stringify(filaRecienRecibida.slice(0, 120)));
+  ok('Al recibir, la fila ya dice RECIBIDO sin recargar', /RECIBIDO/i.test(filaRecienRecibida), filaRecienRecibida.slice(0, 200));
+  await abrir('[data-compra="800038"]');
+  await page.waitForSelector('[role="dialog"] table tbody tr', { timeout: 10000 });
+  const celdasRecibidas = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] table tbody tr')]
+    .flatMap((tr) => [...tr.querySelectorAll('td')].map((td) => (td.textContent || '').trim())));
+  ok('Al recibir, el detalle ya muestra el costo y el total nuevos sin recargar',
+    celdasRecibidas.includes('S/ 75.00'), JSON.stringify(celdasRecibidas));
+  await tecla('Escape');
+  await pausa(200);
 
   // ---------- 4) Recibir en rollos: dice el rollo y su precio, y guarda metros/soles por metro ----------
   await page.waitForSelector('[data-compra="800039"]', { timeout: 10000 });
