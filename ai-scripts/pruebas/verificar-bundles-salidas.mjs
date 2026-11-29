@@ -50,6 +50,10 @@ for (const sitio of sitios) {
   comprobar(`${sitio}: el JS trae el selector de moneda y su campo de cambio`,
     jsTxt.includes('data-selector-moneda') && jsTxt.includes('-cambio')
       && ['PEN', 'USD', 'EUR', 'JPY'].every((m) => jsTxt.includes(`codigo:"${m}"`)));
+  // 29/11/2026: las flechas ya no atrapan el foco y Recibir muestra el rollo y su precio.
+  comprobar(`${sitio}: el JS trae las flechas que salen y el rollo al recibir`,
+    jsTxt.includes('campo vecino') && jsTxt.includes('data-presentacion-recibir')
+      && jsTxt.includes('data-llegado-unidades') && jsTxt.includes('data-costo-presentacion'));
 }
 
 console.log(`\nRESULTADO: ${ok} OK, ${fallos} fallos`);
