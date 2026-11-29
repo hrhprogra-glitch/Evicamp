@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   MONEDAS_PRECIO,
   esOtraMoneda,
@@ -48,38 +48,67 @@ export const SelectorMonedaPrecio: React.FC<Props> = ({
   etiqueta,
   onKeyDown,
 }) => {
+  const [pickerAbierto, setPickerAbierto] = useState(false);
+
+  // 29/11/2026: las flechas ya no cambian la moneda. Antes el foco quedaba atrapado en el
+  // selector y no se podía seguir subiendo/bajando por el formulario con el teclado.
+  // Ahora van al campo vecino (arriba/izquierda → anterior, abajo/derecha → siguiente).
+  // Para cambiar de moneda: Enter o Espacio abre la lista, flechas eligen, Enter confirma.
+  const moverVecino = (e: React.KeyboardEvent<HTMLElement>, paso: -1 | 1) => {
+    const actual = e.currentTarget as HTMLElement;
+    const raiz = actual.closest('[role="dialog"]') || document;
+    const enfocables = Array.from(
+      raiz.querySelectorAll<HTMLElement>('input:not([disabled]), select:not([disabled]), button:not([disabled]), [tabindex="0"]:not([disabled])'),
+    ).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+    const i = enfocables.indexOf(actual);
+    const destino = enfocables[i + paso];
+    e.preventDefault();
+    e.stopPropagation();
+    if (destino) {
+      destino.focus();
+      if (destino instanceof HTMLInputElement) destino.select?.();
+    }
+  };
+
   const teclas = (e: React.KeyboardEvent<HTMLElement>) => {
-    // Las flechas cambian la moneda o el tipo de cambio; no deben mover la grilla del modal.
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.stopPropagation();
-    if (e.currentTarget instanceof HTMLSelectElement && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-      // En algunos navegadores (y en las pruebas automáticas) el <select> cerrado no cambia con las flechas.
-      // Lo hacemos nosotros para que Soles → Dólar → Euro → Yen funcione siempre con teclado.
-      e.preventDefault();
-      const actual = MONEDAS_PRECIO.findIndex((m) => m.codigo === moneda);
-      const paso = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
-      const siguiente = (actual + paso + MONEDAS_PRECIO.length) % MONEDAS_PRECIO.length;
-      onMoneda(MONEDAS_PRECIO[siguiente].codigo);
+    if (e.key === 'Escape') {
+      setPickerAbierto(false);
+      return;
+    }
+    if (e.key === 'Tab') {
+      setPickerAbierto(false);
+      return;
+    }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if (pickerAbierto) return; // la lista nativa se recorre sola con las flechas
+      moverVecino(e, e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1);
+      return;
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.currentTarget instanceof HTMLSelectElement) {
       e.preventDefault();
       e.stopPropagation();
-      try { e.currentTarget.showPicker?.(); } catch { /* sin showPicker */ }
+      setPickerAbierto(true);
+      try { e.currentTarget.showPicker?.(); } catch { setPickerAbierto(false); }
     }
     onKeyDown?.(e);
   };
 
+  const cerrarLista = () => setPickerAbierto(false);
+
   const nombre = etiqueta ? `Moneda del precio de ${etiqueta}` : 'Moneda del precio';
+  const ayuda = `${nombre}. Enter abre la lista, flechas eligen, Enter confirma; flechas fuera de la lista van al campo vecino.`;
 
   return (
     <div className="flex items-center gap-1.5 shrink-0" data-selector-moneda={id}>
       <select
         id={id}
         data-nav={dataNavMoneda}
-        aria-label={nombre}
-        title={nombre}
+        aria-label={ayuda}
+        title={ayuda}
         value={moneda}
         disabled={deshabilitado}
-        onChange={(e) => onMoneda(e.target.value as MonedaPrecio)}
+        onChange={(e) => { cerrarLista(); onMoneda(e.target.value as MonedaPrecio); }}
+        onBlur={cerrarLista}
         onKeyDown={teclas}
         className={`${claseControl} ${anchoMoneda} cursor-pointer`}
       >

@@ -1676,11 +1676,19 @@ const RecibirCompra: React.FC<{
 }> = ({ compra, productos, soloRecibe, onCerrar }) => {
   const cuerpo = useRef<HTMLDivElement>(null);
   // Lo que ya entró en un intento anterior (tiene lote) no se vuelve a ingresar
-  const [filas, setFilas] = useState(compra.compras_detalle.filter((d) => d.batch_id == null).map((d) => ({
-    detalle_id: d.id, product_id: String(d.product_id), product_name: d.product_name,
-    pedida: Number(d.cantidad), llego: String(d.cantidad), costo: String(d.costo_unit), vence: '',
-    vino: true, // casilla "¿Llegó?": desmarcado = no vino (cantidad 0, sus campos se apagan)
-  })));
+  const [filas, setFilas] = useState(compra.compras_detalle.filter((d) => d.batch_id == null).map((d) => {
+    // 29/11/2026: si la línea se pidió por presentación (ROLLO x100 MT), en Recibir se muestra
+    // y se escribe en rollos: 1 rollo a S/ 50. Por detrás se sigue guardando 100 M y S/ 0.50 por metro.
+    const factor = Number(d.presentacion_factor) > 1 ? Number(d.presentacion_factor) : 1;
+    return {
+      detalle_id: d.id, product_id: String(d.product_id), product_name: d.product_name,
+      presentacion: d.presentacion ?? null, factor: Number(d.presentacion_factor) > 1 ? Number(d.presentacion_factor) : null,
+      pedida: Number(d.cantidad),
+      llego: String(Math.round((Number(d.cantidad) / factor) * 100) / 100),
+      costo: String(Math.round((Number(d.costo_unit) * factor) * 10000) / 10000), vence: '',
+      vino: true, // casilla "¿Llegó?": desmarcado = no vino (cantidad 0, sus campos se apagan)
+    };
+  }));
   const [documento, setDocumento] = useState('');
   // La moneda se elige al revisar la factura; el lote se crea siempre con el costo en soles.
   const [monedaCosto, setMonedaCosto] = useState<Record<string, MonedaPrecio>>({});
@@ -1691,8 +1699,14 @@ const RecibirCompra: React.FC<{
   const ocupado = useRef(false); // un segundo Enter mientras ingresa no hace nada (no duplica lotes)
   const porId = useMemo(() => new Map(productos.map((p) => [String(p.id), p])), [productos]);
   const cambiar = (i: number, campo: 'llego' | 'costo' | 'vence', valor: string) => setFilas((prev) => prev.map((f, j) => (j === i ? { ...f, [campo]: valor } : f)));
-  const cantidadDe = (f: (typeof filas)[number]) => (f.vino ? Math.max(0, Number(f.llego) || 0) : 0);
-  const costoEnSoles = (f: (typeof filas)[number]) => precioEnSoles(f.costo, monedaDe(String(f.detalle_id)), cambioDe(String(f.detalle_id)), 4);
+  const factorDe = (f: (typeof filas)[number]) => Number(f.factor) > 1 ? Number(f.factor) : 1;
+  // Lo que el dueño escribe en «Llegó» y en «Costo» va en la presentación elegida (rollos, cajas…).
+  // Para el servidor se convierte a unidades (metros) y a soles por unidad, como siempre.
+  const cantidadDe = (f: (typeof filas)[number]) => (f.vino ? Math.max(0, Number(f.llego) || 0) * factorDe(f) : 0);
+  const costoEnSoles = (f: (typeof filas)[number]) => {
+    const enSoles = precioEnSoles(f.costo, monedaDe(String(f.detalle_id)), cambioDe(String(f.detalle_id)), 4);
+    return Math.round((enSoles / factorDe(f)) * 10000) / 10000;
+  };
   const total = filas.reduce((t, f) => t + cantidadDe(f) * costoEnSoles(f), 0);
   const todos = filas.length > 0 && filas.every((f) => f.vino);
   const algunos = filas.some((f) => f.vino);
@@ -1762,7 +1776,7 @@ const RecibirCompra: React.FC<{
       <p className="text-[11px] font-bold text-[var(--color-muted)]">
         {soloRecibe
           ? 'Marca lo que llegó y cuenta cuánto. Lo que no vino, desmárcalo. Flechas para moverte · Espacio marca · Enter siguiente.'
-          : 'Marca lo que llegó y revisa cantidad y costo según la factura. Lo que no vino, desmárcalo. Flechas para moverte · Espacio marca · Enter siguiente.'}
+          : 'Marca lo que llegó y revisa cantidad y costo según la factura (si se pidió en rollos o cajas, se escribe en rollos o cajas). Lo que no vino, desmárcalo. Flechas para moverte · Espacio marca · Enter siguiente.'}
       </p>
       <label className="space-y-1 max-w-sm">
         <span className="text-[10px] font-black uppercase tracking-widest text-[var(--color-ink)]">N° de factura o boleta (opcional)</span>
@@ -1779,8 +1793,8 @@ const RecibirCompra: React.FC<{
                 Todo
               </label>
             </th>
-            <th className="p-1">Producto</th><th className="p-1 w-16">Pedido</th><th className="p-1 w-32">Llegó</th>
-            {!soloRecibe && <th className="p-1 w-56">Costo u.</th>}
+            <th className="p-1">Producto</th><th className="p-1 w-32">Pedido</th><th className="p-1 w-32">Llegó</th>
+            {!soloRecibe && <th className="p-1 w-56">Costo {filas.some((f) => factorDe(f) > 1) ? 'x presentación' : 'u.'}</th>}
             <th className="p-1 w-48">Vence (opcional)</th>
           </tr></thead>
           <tbody>
@@ -1795,11 +1809,13 @@ const RecibirCompra: React.FC<{
                       className={claseCasilla} aria-label={`Llegó ${f.product_name}`} />
                   </td>
                   <td className="p-1 font-black"><span className={f.vino ? '' : 'line-through'}>{f.product_name}</span>{!f.vino && <span className="block text-[10px] font-bold text-[var(--color-danger)]">No vino</span>}</td>
-                  <td className="p-1 font-bold text-[var(--color-muted)] whitespace-nowrap">{f.pedida} {unidadDe(p)}</td>
-                  <td className="p-1"><div className="flex items-center gap-1"><input type="number" data-nav={`${fila},1`} min="0" step={esPeso(p) ? '0.01' : '1'} value={f.vino ? f.llego : '0'} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'llego', e.target.value)} onKeyDown={enter} className={`${claseInput} min-w-[4.5rem]`} aria-label={`Llegó de ${f.product_name}`} />
-                    <span className="w-8 shrink-0 text-[10px] font-black text-[var(--color-muted)]">{unidadDe(p)}</span></div></td>
+                  <td className="p-1 font-bold text-[var(--color-muted)]"><span data-presentacion-recibir className="whitespace-nowrap">{cantidadPedida({ presentacion: f.presentacion, presentacion_factor: f.factor }, f.pedida, unidadDe(p))}</span></td>
+                  <td className="p-1"><div className="flex items-center gap-1"><input type="number" data-nav={`${fila},1`} min="0" step={esPeso(p) ? '0.01' : '1'} value={f.vino ? f.llego : '0'} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'llego', e.target.value)} onKeyDown={enter} className={`${claseInput} min-w-[4.5rem]`} aria-label={`Llegó de ${f.product_name}${factorDe(f) > 1 ? ` en ${f.presentacion}` : ''}`} />
+                    <span className="shrink-0 text-[10px] font-black text-[var(--color-muted)]">{factorDe(f) > 1 ? f.presentacion : unidadDe(p)}</span></div>
+                    {factorDe(f) > 1 && <span data-llegado-unidades className="block text-[10px] font-bold text-[var(--color-info)]">= {cantidadDe(f)} {unidadDe(p)}</span>}</td>
                   {!soloRecibe && <td className="p-1">
-                    <div className="min-w-0"><input type="number" data-nav={`${fila},2`} min="0" step="0.01" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo de ${f.product_name}`} /></div>
+                    {factorDe(f) > 1 && <span data-costo-presentacion className="block text-[10px] font-bold text-[var(--color-info)]">Costo por {f.presentacion}</span>}
+                    <div className="min-w-0"><input type="number" data-nav={`${fila},2`} min="0" step="0.01" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo ${factorDe(f) > 1 ? `por ${f.presentacion} de` : 'de'} ${f.product_name}`} /></div>
                     <div className="mt-1">
                       <SelectorMonedaPrecio id={`moneda-costo-${i}`} moneda={monedaDe(String(f.detalle_id))} cambio={cambioDe(String(f.detalle_id))}
                         onMoneda={(m) => setMonedaCosto((prev) => ({ ...prev, [String(f.detalle_id)]: m }))}

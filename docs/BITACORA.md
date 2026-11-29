@@ -7,6 +7,14 @@
 
 ---
 
+## 29/11/2026 - Flechas del selector y precio/rollo al recibir — HECHO Y PROBADO, SIN PUBLICAR
+- El dueño reportó: *«cuando seleciono el simbolo de soles para cambiar la moneda y presiono las flechas de arriba y al costado se queda atrapado no puedo ni subir y bajar arreglar eso»* y *«agregue un precio a la hora de crear la lista pero cuando pongo recibir el precio cambia arreglar eso tambien se mantiene en precio y no dice rollo y la cantidad arregla eso tambien»*.
+- Preguntado con un ejemplo (1 ROLLO de 100 m a S/ 50), eligió **«Rollo y su precio»**: en Recibir se dice «1 ROLLO x100 MT (100 M)», se escriben rollos y precio por rollo; por detrás se siguen guardando metros y soles por metro.
+- **Flechas:** en `SelectorMonedaPrecio.tsx` las flechas ya no cambian la moneda ni atrapan el foco: van al campo vecino (↑/← anterior, ↓/→ siguiente). Para cambiar moneda con teclado: **Enter o Espacio abre la lista, flechas eligen, Enter confirma**. Se añadió la ayuda en `aria-label` y `title`.
+- **Recibir:** en `PanelCompras.tsx` las filas arrancan en la presentación pedida (`cantidad / factor`, `costo × factor`), muestran «Pedido» como `1 ROLLO x100 MT (100 M)`, «Llegó» en rollos con equivalencia en metros y «Costo x presentación». Al enviar a `fn_recibir_compra` se convierte de nuevo a metros y soles por metro; **sin tocar SQL** (`products`, `compras_detalle` y `batches` siguen igual).
+- Prueba ampliada `verificar-monedas-precio-localhost.mjs`: **22/22**, 0 errores JS, 6 escrituras esperadas; cubre las flechas que salen, Enter + flecha + Enter, el rollo y el precio al recibir (2 rollos × US$ 20 × 3.75 → 200 M y S/ 0.75 por metro). Regresión `verificar-facturas-compras-localhost.mjs` OK; `tsc -b` OK; build local **`index-1gvr_IDC.js` / `index-DjLebmIB.css`**.
+- `graphify update .` sigue rechazado por la guarda de encogimiento; borró archivos de caché y se restauró `graphify-out` con `git checkout`, sin `--force`. **No publicado ni push**: queda esperando el OK del dueño.
+
 ## 28/11/2026 - Selector de moneda PUBLICADO en Nego, ecosistema y Evicamp
 - El dueño revisó el local y dijo: *«perfecto subelo a negosiumax, evicamp y ecosistema»*. Con ese OK se subió el bundle **`index-2Q9RNwKM.js` / `index-DjLebmIB.css`** con `ai-scripts/publicar-bundle-combinado.cjs dist`.
 - **22 archivos por sitio** en `siumax`, `ecosistema` y `evicamp`, `chown www-data`, `systemctl reload nginx` e iconos de ecosistema repuestos (logo `c159d216…`). Los tres sirven el mismo JS/CSS.

@@ -1939,3 +1939,9 @@
 - **Errores propios corregidos:** el teclado de `ModalProducto` guardaba con la moneda anterior porque faltaban dependencias en el `useEffect`; en Compras, elegir moneda antes de escribir el cambio ponía el costo a 0 y borraba lo escrito.
 - **Publicación:** el dueño revisó el local y dijo: *«perfecto subelo a negosiumax, evicamp y ecosistema»*. Se subió el bundle **`index-2Q9RNwKM.js` / `index-DjLebmIB.css`** con `publicar-bundle-combinado.cjs dist`: 22 archivos por sitio, nginx recargado e iconos de ecosistema repuestos. `verificar-bundles-salidas.mjs` se amplió con el marcador del selector (`data-selector-moneda`, `-cambio`, PEN/USD/EUR/JPY) y dio **36 OK / 0 fallos** en los tres sitios. Sin SQL, push ni reinicio de API.
 - **Falta:** su revisión visual con **Ctrl+F5** en los tres sitios.
+
+## 29/11/2026 (dueño: flechas atrapadas y precio al recibir)
+- **Dueño:** *«ay que ajustar algo cuando seleciono el simbolo de soles para cambiar la moneda y presiono las flechas de arriba y al costado se queda atrapado no puedo ni subir y bajar arreglar eso»* y *«OTRO PROBLEMA agregue un precio a la hora de crear la lista pero cuando pongo recibir el precio cambia arreglar eso tambien se mantiene en precio y no dice rollo y la cantidad arregla eso tambien»*.
+- **Decisión:** con el ejemplo «1 ROLLO de 100 m a S/ 50» eligió **«Rollo y su precio»**: en Recibir se ve y se escribe en rollos; el sistema sigue guardando metros y soles por metro, sin tocar la base.
+- **Comportamiento nuevo:** las flechas salen al campo vecino y no atrapan el foco; para cambiar moneda con teclado se abre la lista con Enter/Espacio, se elige con flechas y se confirma con Enter. Falta que el dueño lo confirme en pantalla.
+- **Hecho y probado:** 22/22 con datos falsos, 0 errores JS, regresión de Compras OK, `tsc -b` OK, build local `index-1gvr_IDC.js`. Sin SQL, sin publicar y sin push. Falta su OK para subir a los tres sitios.

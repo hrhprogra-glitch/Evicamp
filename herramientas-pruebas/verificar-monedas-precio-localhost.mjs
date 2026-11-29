@@ -23,12 +23,22 @@ const objetoOLista = (req, fila) => /vnd\.pgrst\.object/.test(String(req.headers
 const producto = {
   id: 990150, name: 'MANGUERA PRUEBA IA', code: 'MANG-IA', barcode: '', unit: 'M', quantity: 50,
   cost_price: 5, price: 8, min_stock: 5, category: 'GENERAL', image_path: '', is_active: 1,
-  presentaciones: [{ unidad: 'CAJA', factor: 12, precio: 0 }],
+  presentaciones: [{ unidad: 'CAJA', factor: 12, precio: 0 }, { unidad: 'ROLLO', factor: 100, precio: 50 }],
 };
 const compraPendiente = {
   id: 800038, provider_id: null, proveedor: 'FERRETERA APU S.A.C', estado: 'PENDIENTE', notas: '',
   autor: 'PRUEBA IA', created_at: '2026-11-28T10:00:00.000Z',
   compras_detalle: [{ id: 990099, product_id: '990150', product_name: 'MANGUERA PRUEBA IA', cantidad: 2, costo_unit: 75, batch_id: null }],
+  archivos: null,
+};
+// Pedido ya armado en rollos: 1 ROLLO x100 MT a S/ 50 por rollo (S/ 0.50 por metro en la base).
+const compraRollo = {
+  id: 800039, provider_id: null, proveedor: 'FERRETERA ROLLO IA', estado: 'PENDIENTE', notas: '',
+  autor: 'PRUEBA IA', created_at: '2026-11-29T10:00:00.000Z',
+  compras_detalle: [{
+    id: 990100, product_id: '990150', product_name: 'MANGUERA PRUEBA IA', cantidad: 100,
+    costo_unit: 0.5, presentacion: 'ROLLO x100 MT', presentacion_factor: 100, batch_id: null,
+  }],
   archivos: null,
 };
 
@@ -105,7 +115,7 @@ try {
           escrituras.push({ ruta, metodo, cuerpo: fila });
           return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify(objetoOLista(req, { ...compraPendiente, ...fila })) });
         }
-        return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify([compraPendiente]) });
+        return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify([compraPendiente, compraRollo]) });
       }
       if (ruta === '/rest/v1/compras_detalle' && metodo === 'POST') {
         const cuerpo = JSON.parse(req.postData() || '[]');
@@ -151,11 +161,25 @@ try {
   await escribir('#input-nombre-producto', 'PRODUCTO MONEDA IA');
   await escribir('#input-precio-producto', '20');
 
-  // Teclado: Tab desde el precio lleva al selector y ↓ cambia Soles → Dólares
+  // 29/11/2026: Tab llega al selector, pero las flechas ya no lo atrapan: van al campo vecino.
+  // Para cambiar de moneda con teclado: Enter abre la lista, flechas eligen y Enter confirma.
   await tecla('Tab');
   ok('Tab desde el precio va al selector de moneda', (await foco()) === 'moneda-pvp', await foco());
   await tecla('ArrowDown');
-  ok('Las flechas cambian la moneda', (await page.$eval('#moneda-pvp', (e) => e.value)) === 'USD', await page.$eval('#moneda-pvp', (e) => e.value));
+  const focoTrasFlecha = await foco();
+  ok('ArrowDown no deja atrapado el foco en el selector', focoTrasFlecha !== 'moneda-pvp' && !!focoTrasFlecha, focoTrasFlecha);
+  await page.focus('#moneda-pvp');
+  await tecla('ArrowUp');
+  ok('ArrowUp vuelve al precio, no se queda en la moneda', (await foco()) === 'input-precio-producto', await foco());
+  await page.focus('#moneda-pvp');
+  await tecla('ArrowLeft');
+  ok('ArrowLeft también sale del selector', (await foco()) === 'input-precio-producto', await foco());
+  await page.focus('#moneda-pvp');
+  await tecla('Enter');
+  await tecla('ArrowDown');
+  await tecla('Enter');
+  const monedaTrasEnter = await page.$eval('#moneda-pvp', (e) => e.value);
+  ok('Enter + flecha + Enter cambia Soles a Dólares', monedaTrasEnter === 'USD', monedaTrasEnter);
   await escribir('#moneda-pvp-cambio', '3.75');
 
   await escribir('#input-precio-mayorista-producto', '10');
@@ -236,7 +260,40 @@ try {
   await tecla('Enter');
   await pausa(300);
 
-  // ---------- 4) Lote: costo de compra total ----------
+  // ---------- 4) Recibir en rollos: dice el rollo y su precio, y guarda metros/soles por metro ----------
+  await page.waitForSelector('[data-compra="800039"]', { timeout: 10000 });
+  await abrir('[data-compra="800039"]');
+  await page.waitForSelector('#btn-detalle-recibir', { timeout: 10000 });
+  await abrir('#btn-detalle-recibir');
+  await page.waitForSelector('input[data-nav="2,1"]', { timeout: 10000 });
+  const vistaRollo = await page.evaluate(() => ({
+    pedido: document.querySelector('[data-presentacion-recibir]')?.textContent || '',
+    precio: document.querySelector('input[data-nav="2,2"]')?.value || '',
+    etiqueta: document.body.innerText.includes('Costo por ROLLO x100 MT'),
+    llegado: document.querySelector('input[data-nav="2,1"]')?.value || '',
+  }));
+  ok('Recibir muestra el pedido como 1 ROLLO x100 MT (100 M)', vistaRollo.pedido.includes('1 ROLLO x100 MT (100 M)'), vistaRollo.pedido);
+  ok('Recibir muestra 1 rollo que llegó', vistaRollo.llegado === '1', vistaRollo.llegado);
+  ok('Recibir muestra el costo por rollo, no por metro', vistaRollo.precio === '50' && vistaRollo.etiqueta, JSON.stringify(vistaRollo));
+  await escribir('input[data-nav="2,1"]', '2');
+  await escribir('input[data-nav="2,2"]', '20');
+  await page.select('#moneda-costo-0', 'USD'); await pausa(120);
+  await escribir('#moneda-costo-0-cambio', '3.75');
+  const equivalente = await page.$eval('[data-llegado-unidades]', (e) => e.textContent || '');
+  ok('Recibir dice cuántos metros son los rollos que llegaron', equivalente.includes('200 M'), equivalente);
+  await abrir('#btn-confirmar-recepcion');
+  await page.waitForSelector('#dialogo-sistema-aceptar', { timeout: 10000 });
+  await tecla('Enter');
+  await pausa(500);
+  const recibirRollo = [...rpc].reverse().find((r) => r.nombre === 'fn_recibir_compra');
+  ok('Recibir envía 200 m y S/ 0.75 por metro',
+    recibirRollo?.cuerpo?.p_items?.[0]?.cantidad === 200 && recibirRollo?.cuerpo?.p_items?.[0]?.costo === 0.75,
+    JSON.stringify(recibirRollo?.cuerpo?.p_items));
+  await page.waitForSelector('#dialogo-sistema-aceptar', { timeout: 10000 });
+  await tecla('Enter');
+  await pausa(300);
+
+  // ---------- 5) Lote: costo de compra total ----------
   await abrir('#btn-ingresar-lote');
   await page.waitForSelector('#input-buscar-producto-lote', { timeout: 10000 });
   await escribir('#input-buscar-producto-lote', 'MANGUERA PRUEBA IA');

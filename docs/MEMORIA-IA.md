@@ -8,6 +8,13 @@
 
 ---
 
+## 29/11/2026 — Flechas y presentación al recibir (trampas nuevas)
+- **Pedido del dueño:** al elegir soles en el selector y apretar flechas de arriba/lado, el foco quedaba atrapado y no podía subir ni bajar por el formulario. Además, al crear una lista con precio y luego «Recibir», el precio cambiaba y no decía rollo ni la cantidad.
+- **Lo que funcionó:** en `SelectorMonedaPrecio.tsx` las flechas van al campo vecino (`↑`/`←` al anterior, `↓`/`→` al siguiente) usando la lista de enfocables dentro del `[role="dialog"]`; `Enter`/`Espacio` llama a `showPicker()`. El foco ya no se queda en el `<select>`. En `PanelCompras.tsx` las filas de Recibir se convierten a la presentación pedida (`cantidad / factor`, `costo × factor`) y al enviar se vuelve a metros y soles por metro.
+- **Aciertos a repetir:** preguntar con un ejemplo numérico cuando la queja es ambigua (aquí «1 ROLLO de 100 m a S/ 50» dio la respuesta exacta); medir `document.activeElement` en la prueba en vez de suponer; ampliar la prueba existente con un pedido falso en rollos; registrar el `data-*` nuevo (`data-presentacion-recibir`, `data-llegado-unidades`) para comprobarlo en el DOM.
+- **Error propio corregido:** al adaptar `cantidadPedida()` a las filas de Recibir le pasé la fila completa, que trae `factor` en vez de `presentacion_factor`, y el texto salía solo «100 M». La función acepta esos dos nombres; hay que pasar `{ presentacion: f.presentacion, presentacion_factor: f.factor }`.
+- **Repetir:** la conversión de presentación es solo visual: la RPC sigue recibiendo unidades y soles por unidad. Ningún cambio de SQL. **No publicar ni hacer push sin OK del dueño.** `graphify update .` sigue bloqueado por la guarda de encogimiento: no usar `--force`.
+
 ## 28/11/2026 — Selector de moneda: conversiones y trampas del teclado
 - **Pedido del dueño:** escribir precios en soles, dólares, euros o yenes, poner el cambio a mano y guardar siempre en soles. Con su OK se cubrieron también PVP, mayorista, escalas, presentaciones, costo de Compras (Editor y Recepción) y costo de Lotes. Monedas PEN/USD/EUR/JPY, sin cambio automático; nada de moneda ni cambio se guarda en la base.
 - **Lo que funcionó:** una sola utilidad (`monedaPrecio.ts`) y un solo componente (`SelectorMonedaPrecio.tsx`) para los tres formularios; ids `${id}` y `${id}-cambio`, contenedor `data-selector-moneda`, `stopPropagation` en las flechas y `showPicker()` con Enter/Espacio. En Compras se conserva el texto escrito en `borrador` y se convierte solo con cambio válido.
