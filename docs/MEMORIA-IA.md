@@ -12,7 +12,7 @@
 - **Pedido:** *«lo sigo viendo igual… solo era entrar a la base y corregirlo… si ingreso uno nuevo no pasara eso no?»*.
 - **Lección:** esa frase describía exactamente el bug. `valorCampo` en `PanelCompras.tsx` hacía `Math.round(numero * f * 100) / 100` para `costo_unit` al **cargar** una compra en el editor; con un dato nuevo el `borrador` conserva lo tecleado, por eso «uno nuevo sí se ve bien». **No era la base ni el caché en este punto**: era el redondeo del formulario. Cuando el dueño da una pista concreta, buscar esa diferencia (nuevo vs. ya guardado) antes de insistir en la explicación anterior.
 - **Arreglo:** 4 decimales para el costo en `valorCampo` (cantidad se queda en 2), `step="0.0001"` en los dos inputs de costo y `agregar` conserva 4 decimales del catálogo. Prueba ampliada con compra pendiente falsa a 4.7116: al abrir «Editar» el campo dice **4.7116** ⇒ **26/26**, build **`index-Doj6tI8S.js`**. Sin publicar ni push sin OK.
-- **Marcadores para publicar:** el bundle nuevo trae `step:"0.0001"` además de `ancho:"max-w-5xl",titulo:`Pedido #` y `maximumFractionDigits:4`; ampliar `verificar-bundles-salidas.mjs` con ese marcador antes de dar por buena la publicación.
+- **Publicación:** con OK del dueño, `publicar-bundle-combinado.cjs dist` + `restaurar-iconos-ecosistema.cjs`; `verificar-bundles-salidas.mjs` ampliado con `step:"0.0001"` (además de `ancho:"max-w-5xl",titulo:`Pedido #` y `maximumFractionDigits:4`) → **48 OK / 0 fallos**. Sin SQL ni push; falta su revisión con Ctrl+F5.
 
 ## 29/11/2026 — Queja que parecía de datos y era de caché (comprobar antes de corregir)
 - **Pedido del dueño:** *«lo sigo viendo igual en ecosistema»* y *«es porque ya está recibido?? sería corregirlo nomás?»*.

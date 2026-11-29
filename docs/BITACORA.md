@@ -7,12 +7,12 @@
 
 ---
 
-## 29/11/2026 - El dueño tenía razón: faltaba el redondeo al EDITAR una compra ya ingresada — SIN PUBLICAR
+## 29/11/2026 - El dueño tenía razón: faltaba el redondeo al EDITAR una compra ya ingresada — PUBLICADO en los 3
 - El dueño insistió: *«lo sigo viendo igual creo que no era necesario eso solo era entrar a la base de datos y corregirlo nada mas ya que eso estaba ingresado ya que si ingreso uno nuevo no pasara eso no?»*. Su pista **«si ingreso uno nuevo no pasara eso»** resultó cierta y reveló el faltante.
 - **Base revisada otra vez:** `costo_unit = 4.7116` en la compra #452920. Corregir la base **no cambiaría nada**; el dato ya está bien.
 - **Faltante real encontrado en el código:** `valorCampo` de `PanelCompras.tsx` redondeaba el costo a **2 decimales al cargar una compra para editarla** (`Math.round(numero * f * 100) / 100`). Por eso una compra ya ingresada se veía **4.71** y una recién escrita se veía bien (el borrador conserva lo tecleado). También el input tenía `step="0.01"` y `agregar` redondeaba el costo del catálogo a 2.
 - **Arreglo:** `valorCampo` usa 4 decimales para el costo (la cantidad sigue con 2), `step="0.0001"` en los dos campos de costo y `agregar` conserva 4 decimales. Sin tocar lo guardado, el total ni la base.
-- **Probado:** `verificar-monedas-precio-localhost.mjs` ampliado con una compra pendiente falsa a 4.7116: al abrir «Editar» el campo muestra **4.7116** y acepta 4 decimales ⇒ **26/26**, 0 errores JS, 6 escrituras esperadas. `tsc -b` + build local: bundle **`index-Doj6tI8S.js`** / `index-DjLebmIB.css`. Sin publicar ni push: esperando el OK del dueño.
+- **Probado:** `verificar-monedas-precio-localhost.mjs` ampliado con una compra pendiente falsa a 4.7116: al abrir «Editar» el campo muestra **4.7116** y acepta 4 decimales ⇒ **26/26**, 0 errores JS, 6 escrituras esperadas. `tsc -b` + build local: bundle **`index-Doj6tI8S.js`** / `index-DjLebmIB.css`. Con OK del dueño (*«Sí, publicar en los 3»*) se subió a Nego, ecosistema y Evicamp: 22 archivos por sitio, nginx recargado e iconos repuestos. `verificar-bundles-salidas.mjs` ampliado con el marcador `step:"0.0001"`: **48 OK / 0 fallos**. Sin SQL ni push; falta su revisión con Ctrl+F5.
 
 ## 29/11/2026 - El navegador mostraba la versión vieja en ecosistema — SW arreglado y publicado
 - El dueño dijo *«lo sigo viendo igual en ecosistema»* y preguntó si era *«porque ya está recibido?? sería corregirlo nomás?»*. Confirmó que era en el **navegador web** y que lo que seguía igual era el **costo unitario**.

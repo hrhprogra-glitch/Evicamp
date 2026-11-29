@@ -1961,4 +1961,4 @@
 ## 29/11/2026 (dueño: la pista que resolvió el costo)
 - **Dueño:** *«lo sigo viendo igual creo que no era necesario eso solo era entrar a la base de datos y corregirlo nada mas ya que eso estaba ingresado ya que si ingreso uno nuevo no pasara eso no?»*.
 - **Su intuición era correcta:** si se escribe una compra nueva se ve bien, pero al volver a abrir una **ya ingresada** para editarla aparecía **4.71** en vez de **4.7116**. La base ya tenía 4.7116, así que corregir la base no servía de nada.
-- **Causa:** el formulario de edición redondeaba el costo a 2 decimales al cargarlo. Se cambió a 4 decimales y el campo ahora acepta 4 (`step="0.0001"`). Prueba con compra falsa ya ingresada: **26/26**. Build local `index-Doj6tI8S.js`. Sin publicar ni push; queda esperando su OK.
+- **Causa:** el formulario de edición redondeaba el costo a 2 decimales al cargarlo. Se cambió a 4 decimales y el campo ahora acepta 4 (`step="0.0001"`). Prueba con compra falsa ya ingresada: **26/26**. El dueño eligió **«Sí, publicar en los 3»**: bundle `index-Doj6tI8S.js` en Nego, ecosistema y Evicamp, verificación **48 OK / 0 fallos**. Sin SQL ni push; falta su revisión con Ctrl+F5.
