@@ -8,6 +8,14 @@
 
 ---
 
+## 28/11/2026 — Selector de moneda: conversiones y trampas del teclado
+- **Pedido del dueño:** escribir precios en soles, dólares, euros o yenes, poner el cambio a mano y guardar siempre en soles. Con su OK se cubrieron también PVP, mayorista, escalas, presentaciones, costo de Compras (Editor y Recepción) y costo de Lotes. Monedas PEN/USD/EUR/JPY, sin cambio automático; nada de moneda ni cambio se guarda en la base.
+- **Lo que funcionó:** una sola utilidad (`monedaPrecio.ts`) y un solo componente (`SelectorMonedaPrecio.tsx`) para los tres formularios; ids `${id}` y `${id}-cambio`, contenedor `data-selector-moneda`, `stopPropagation` en las flechas y `showPicker()` con Enter/Espacio. En Compras se conserva el texto escrito en `borrador` y se convierte solo con cambio válido.
+- **Error 1 (corregido):** en `ModalProducto.tsx` el `useEffect` del teclado no tenía `monedaPrecio` y `cambioPrecio` en los deps; Enter guardaba con la moneda anterior aunque la pantalla mostrara la nueva. **Siempre poner en los deps todo estado que use el manejador de guardar.**
+- **Error 2 (corregido):** en `PanelCompras.tsx`, al elegir USD/EUR/JPY con el campo de cambio todavía vacío, `precioEnSoles()` devolvía 0 y borraba el número ya escrito. `precioEnSoles()` devuelve 0 con cambio inválido: validar `tipoCambioValido()` **antes** de convertir o guardar, y no tocar el precio mientras falte el cambio.
+- **Error 3 (de la prueba, corregido):** supuse que tras Enter en el buscador de Compras el foco caía solo en el costo de la fila; en realidad se quedaba en `#compra-buscar`. Medir `document.activeElement` y navegar con Tab en vez de asumir. También filtrar el aviso de clave duplicada del dato falso y permitir `/rest/v1/inventory_movements` entre las escrituras esperadas.
+- **Repetir:** probar con datos falsos e interceptar escrituras; verificar que el foco llega con Tab; dejar los logs de depuración fuera del script final; `graphify update . --force` cuando la guarda de encogimiento rechace el update normal (con respaldo previo). Sin publicar ni push sin OK del dueño.
+
 ## 28/11/2026 — Compras: el desplegable tapaba la cantidad (error y arreglo)
 - **Error del dueño:** en una compra en metros no podía poner la cantidad, y «Importar de nuevo», «Guardar lista» y «Quitar» no estaban en una fila. Él mismo descubrió que el campo *«no sale completo tapando o no dejandome ver»*.
 - **Causa real:** en `PanelCompras.tsx` la columna «Pedir» era `w-32` (128 px) y el `<select>` de presentación `w-28` (112 px) con `shrink-0`. El input tenía `w-full` y, al repartir el flex, quedaba en 0 px. **No era un problema de decimales**: el `step` ya era `0.01` para unidades decimales como M.

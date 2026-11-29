@@ -10,6 +10,8 @@ import { UNIDADES, unidadDe } from '../../../utils/unidades';
 import { escalasValidas } from '../../../utils/preciosCantidad';
 import { presentacionesValidas } from '../../../utils/presentaciones';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
+import SelectorMonedaPrecio from '../../../components/SelectorMonedaPrecio';
+import { esOtraMoneda, nombreMonedaPrecio, precioEnSoles, simboloMonedaPrecio, tipoCambioValido, type MonedaPrecio } from '../../../utils/monedaPrecio';
 
 // Componente de Notificación de Errores (Diseño Geométrico y Alto Contraste)
 const TechnicalAlert = ({ message }: { message: string }) => {
@@ -361,6 +363,8 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
       setImageQuery('');
       setImageResults([]);
       setShowImageResults(false);
+      setMonedaPrecio({});
+      setCambioPrecio({});
 
       if (initialData) {
         // MODO EDICIÓN: Cargamos datos y saltamos al Paso 2
@@ -527,6 +531,16 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
     esBolsa: false
   });
 
+  // Moneda elegida al escribir cada precio. Siempre se guarda en soles: aquí solo registramos
+  // qué moneda escribió el dueño y el cambio que puso en ese momento.
+  const [monedaPrecio, setMonedaPrecio] = useState<Record<string, MonedaPrecio>>({});
+  const [cambioPrecio, setCambioPrecio] = useState<Record<string, string>>({});
+  const monedaDe = (clave: string): MonedaPrecio => monedaPrecio[clave] || 'PEN';
+  const cambioDe = (clave: string): string => cambioPrecio[clave] || '';
+  const ponerMonedaPrecio = (clave: string, moneda: MonedaPrecio) => setMonedaPrecio((prev) => ({ ...prev, [clave]: moneda }));
+  const ponerCambioPrecio = (clave: string, cambio: string) => setCambioPrecio((prev) => ({ ...prev, [clave]: cambio }));
+  const claseSelectorProducto = 'bg-[var(--color-surface)] border-2 border-[#CBD5E1] p-2 text-xs font-black text-[var(--color-ink)] uppercase outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed';
+
   const resetAndClose = () => {
     setMostrarEnCatalogo(true);
     setDestacadoCatalogo(false);
@@ -535,6 +549,8 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
     setStep(1);
     setNature(null);
     setFormData({ name: '', category: '', code: '', barcode: '', price: '', precioMayorista: '', minStock: '5', weightUnit: 'KG', image: '', marca: '', modelo: '', medida: '', laboratorio: '', ubicacion: '', controlaSeries: false, mesesGarantia: '0', tipoIgv: 'GRAVADO', esBolsa: false });
+    setMonedaPrecio({});
+    setCambioPrecio({});
     setEscalas(filasEscalas());
     setPresentacionesForm(filasPres());
     setTieneVariantes(false);
@@ -578,6 +594,10 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
     const handleFormKeyDown = (e: KeyboardEvent) => {
       const active = document.activeElement as HTMLElement;
 
+      // Dentro del selector de moneda las flechas cambian la opción o el tipo de cambio:
+      // el modal no debe mover el foco ni interpretar esas teclas.
+      if (active?.closest('[data-selector-moneda]') && e.key !== 'Tab' && e.key !== 'Escape') return;
+
       // Escape cierra dropdown primero si está abierto
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -614,8 +634,8 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           'input-buscar-foto-producto',
           'btn-subir-local-producto',
           'btn-quitar-imagen-producto',
-          'input-precio-producto',
-          'input-precio-mayorista-producto',
+          'input-precio-producto', 'moneda-pvp', 'moneda-pvp-cambio',
+          'input-precio-mayorista-producto', 'moneda-mayorista', 'moneda-mayorista-cambio',
           'input-stock-minimo-producto',
           'select-unidad-peso-producto',
           'btn-toggle-opciones-avanzadas',
@@ -627,8 +647,8 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           'input-meses-garantia-producto',
           'input-controla-series-producto',
           'btn-igv-GRAVADO', 'btn-igv-EXONERADO', 'btn-igv-INAFECTO', 'btn-es-bolsa-producto',
-          'escala-desde-0', 'escala-precio-0', 'escala-desde-1', 'escala-precio-1', 'escala-desde-2', 'escala-precio-2',
-          ...[0, 1, 2].flatMap((i) => [`pres-unidad-${i}`, `pres-factor-${i}`, `pres-precio-${i}`, `pres-barcode-${i}`]),
+          ...[0, 1, 2].flatMap((i) => [`escala-desde-${i}`, `escala-precio-${i}`, `moneda-escala-${i}`, `moneda-escala-${i}-cambio`]),
+          ...[0, 1, 2].flatMap((i) => [`pres-unidad-${i}`, `pres-factor-${i}`, `pres-precio-${i}`, `moneda-pres-${i}`, `moneda-pres-${i}-cambio`, `pres-barcode-${i}`]),
           'btn-guardar-producto',
           'btn-guardar-ir-lotes'
         ];
@@ -1445,7 +1465,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
 
     window.addEventListener('keydown', handleFormKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', handleFormKeyDown, { capture: true });
-  }, [isOpen, step, nature, formData, escalas, presentacionesForm, tieneVariantes, variantesLista, tipoCompuesto, isSubmitting, categoriasLista, showImageResults, imageResults, imgResaltada, showAdvancedPanel, showCatDropdown]); // showCatDropdown: sin él, Escape veía la lista "cerrada" (estado viejo) y cerraba toda la ventana
+  }, [isOpen, step, nature, formData, escalas, presentacionesForm, monedaPrecio, cambioPrecio, tieneVariantes, variantesLista, tipoCompuesto, isSubmitting, categoriasLista, showImageResults, imageResults, imgResaltada, showAdvancedPanel, showCatDropdown]); // monedaPrecio/cambioPrecio: sin ellos, Enter guardaba con la moneda anterior (28/11/2026). showCatDropdown: sin él, Escape veía la lista "cerrada" (estado viejo) y cerraba toda la ventana
 
   if (!isOpen) return null;
 
@@ -1488,6 +1508,21 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
        return; 
     }
 
+    // Si escribió precio en otra moneda, el cambio es obligatorio: sin él no se puede convertir a soles.
+    const validarCambio = (clave: string, valor: string, nombre: string): boolean => {
+      const moneda = monedaDe(clave);
+      if (Number(valor) > 0 && esOtraMoneda(moneda) && !tipoCambioValido(moneda, cambioDe(clave))) {
+        setIntegrityError(`Escribe cuántos soles vale 1 ${simboloMonedaPrecio(moneda)} (${nombreMonedaPrecio(moneda)}) para ${nombre}.`);
+        setTimeout(() => document.getElementById(`moneda-${clave}-cambio`)?.focus(), 30);
+        return false;
+      }
+      return true;
+    };
+    if (!validarCambio('pvp', formData.price, 'el precio de venta')) return;
+    if (!validarCambio('mayorista', formData.precioMayorista, 'el precio mayorista')) return;
+    for (const [i, f] of escalas.entries()) if (!validarCambio(`escala-${i}`, f.precio, `la escala ${i + 1}`)) return;
+    for (const [i, f] of presentacionesForm.entries()) if (!validarCambio(`pres-${i}`, f.precio, `la presentación ${i + 1}`)) return;
+
     setIntegrityError(null);
     setIsSubmitting(true); // 🔥 AHORA SÍ, ACTIVAMOS EL "PROCESANDO..." DE FORMA SEGURA
 
@@ -1495,10 +1530,13 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
       // Fase 1.1: la unidad elegida en "Se vende por" y su código SUNAT (Catálogo 03, src/utils/unidades.ts)
       const unidadAsignada = nature === 'CONSUMO' ? 'CONSUMO' : formData.weightUnit;
       const codigoSunat = unidadDe({ unit: unidadAsignada }).codigo;
+      // Todo lo que se guarda en la base sigue en soles (28/11/2026): si el dueño escribió en otra moneda, se convierte aquí.
+      const precioVentaSoles = precioEnSoles(formData.price, monedaDe('pvp'), cambioDe('pvp'));
+      const precioMayoristaSoles = formData.precioMayorista ? precioEnSoles(formData.precioMayorista, monedaDe('mayorista'), cambioDe('mayorista')) : null;
       // Fase 1.3: precios por cantidad válidos (vacío = sin escalas); los de consumo no llevan
-      const preciosCantidad = nature === 'CONSUMO' ? [] : escalasValidas(escalas.map((f) => ({ desde: f.desde, precio: f.precio })));
+      const preciosCantidad = nature === 'CONSUMO' ? [] : escalasValidas(escalas.map((f, i) => ({ desde: f.desde, precio: precioEnSoles(f.precio, monedaDe(`escala-${i}`), cambioDe(`escala-${i}`)) })));
       // Fase 1.2: presentaciones válidas (unidad, trae 2 o más, precio); los de consumo no llevan
-      const presentaciones = nature === 'CONSUMO' ? [] : presentacionesValidas(presentacionesForm.map((f) => ({ unidad: f.unidad, factor: Number(f.factor), precio: Number(f.precio), barcode: f.barcode })));
+      const presentaciones = nature === 'CONSUMO' ? [] : presentacionesValidas(presentacionesForm.map((f, i) => ({ unidad: f.unidad, factor: Number(f.factor), precio: precioEnSoles(f.precio, monedaDe(`pres-${i}`), cambioDe(`pres-${i}`)), barcode: f.barcode })));
       const conEscalas = precioBloqueado ? {} : { precios_cantidad: preciosCantidad.length ? preciosCantidad : null, presentaciones: presentaciones.length ? presentaciones : null };
       let productoGuardado;
 
@@ -1527,8 +1565,8 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           category: formData.category || 'GENERAL',
           code: codigoGenerado,
           barcode: safeBarcode,
-          price: Number(formData.price) || 0,
-          precio_mayorista: formData.precioMayorista ? Number(formData.precioMayorista) : null,
+          price: precioVentaSoles,
+          precio_mayorista: precioMayoristaSoles,
           min_stock: Number(formData.minStock) || 5,
           control_type: nature === 'PESO' ? 'WEIGHT' : 'UND',
           weight_unit: nature === 'PESO' ? formData.weightUnit : null,
@@ -1562,8 +1600,8 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           category: formData.category || 'GENERAL',
           code: codigoGenerado,
           barcode: safeBarcode,
-          price: Number(formData.price) || 0,
-          precio_mayorista: formData.precioMayorista ? Number(formData.precioMayorista) : null,
+          price: precioVentaSoles,
+          precio_mayorista: precioMayoristaSoles,
           quantity: tieneVariantes && totalStockVariantes !== null ? totalStockVariantes : 0,
           min_stock: Number(formData.minStock) || 5,
           control_type: nature === 'PESO' ? 'WEIGHT' : 'UND',
@@ -2133,23 +2171,29 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
                   <span>Precio de Venta (PVP)</span>
                   <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-bold">PRECIO EN CAJA</span>
                 </label>
-                <input 
-                  id="input-precio-producto"
-                  type="number"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  name="prod_precio_no_history"
-                  data-lpignore="true"
-                  data-form-type="other"
-                  placeholder="0.00 (Precio en Caja)"
-                  value={formData.price}
-                  onChange={(e) => setFormData({...formData, price: e.target.value})}
-                  readOnly={precioBloqueado}
-                  title={precioBloqueado ? 'Necesitas el permiso "Modificar precios" para cambiar el precio' : undefined}
-                  className="w-full bg-[var(--color-surface)] read-only:opacity-60 read-only:cursor-not-allowed border-2 border-[#CBD5E1] p-2.5 text-xs font-black text-[var(--color-ink)] uppercase outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] transition-colors"
-                />
+                <div className="flex items-start gap-2">
+                  <input 
+                    id="input-precio-producto"
+                    type="number"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    name="prod_precio_no_history"
+                    data-lpignore="true"
+                    data-form-type="other"
+                    placeholder="0.00 (Precio en Caja)"
+                    value={formData.price}
+                    onChange={(e) => setFormData({...formData, price: e.target.value})}
+                    readOnly={precioBloqueado}
+                    title={precioBloqueado ? 'Necesitas el permiso "Modificar precios" para cambiar el precio' : undefined}
+                    className="min-w-0 flex-1 bg-[var(--color-surface)] read-only:opacity-60 read-only:cursor-not-allowed border-2 border-[#CBD5E1] p-2.5 text-xs font-black text-[var(--color-ink)] uppercase outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] transition-colors"
+                  />
+                  <SelectorMonedaPrecio id="moneda-pvp" moneda={monedaDe('pvp')} cambio={cambioDe('pvp')}
+                    onMoneda={(m) => ponerMonedaPrecio('pvp', m)} onCambio={(c) => ponerCambioPrecio('pvp', c)}
+                    deshabilitado={precioBloqueado} claseControl={claseSelectorProducto} anchoMoneda="w-[104px]" anchoCambio="w-[84px]"
+                    etiqueta="venta" />
+                </div>
               </div>
 
               {/* FASE 4.4: Precio Mayorista Opcional */}
@@ -2158,23 +2202,29 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
                   <span>Precio Mayorista (Opcional)</span>
                   <span className="text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 font-bold">MAYORISTA</span>
                 </label>
-                <input 
-                  id="input-precio-mayorista-producto"
-                  type="number"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  name="prod_precio_mayorista_no_history"
-                  data-lpignore="true"
-                  data-form-type="other"
-                  placeholder="0.00 (Opcional)"
-                  value={formData.precioMayorista}
-                  onChange={(e) => setFormData({...formData, precioMayorista: e.target.value})}
-                  readOnly={precioBloqueado}
-                  title={precioBloqueado ? 'Necesitas el permiso "Modificar precios" para cambiar el precio' : undefined}
-                  className="w-full bg-[var(--color-surface)] read-only:opacity-60 read-only:cursor-not-allowed border-2 border-[#CBD5E1] p-2.5 text-xs font-black text-[var(--color-ink)] uppercase outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] transition-colors"
-                />
+                <div className="flex items-start gap-2">
+                  <input 
+                    id="input-precio-mayorista-producto"
+                    type="number"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    name="prod_precio_mayorista_no_history"
+                    data-lpignore="true"
+                    data-form-type="other"
+                    placeholder="0.00 (Opcional)"
+                    value={formData.precioMayorista}
+                    onChange={(e) => setFormData({...formData, precioMayorista: e.target.value})}
+                    readOnly={precioBloqueado}
+                    title={precioBloqueado ? 'Necesitas el permiso "Modificar precios" para cambiar el precio' : undefined}
+                    className="min-w-0 flex-1 bg-[var(--color-surface)] read-only:opacity-60 read-only:cursor-not-allowed border-2 border-[#CBD5E1] p-2.5 text-xs font-black text-[var(--color-ink)] uppercase outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] transition-colors"
+                  />
+                  <SelectorMonedaPrecio id="moneda-mayorista" moneda={monedaDe('mayorista')} cambio={cambioDe('mayorista')}
+                    onMoneda={(m) => ponerMonedaPrecio('mayorista', m)} onCambio={(c) => ponerCambioPrecio('mayorista', c)}
+                    deshabilitado={precioBloqueado} claseControl={claseSelectorProducto} anchoMoneda="w-[104px]" anchoCambio="w-[84px]"
+                    etiqueta="mayorista" />
+                </div>
               </div>
 
               {nature !== 'CONSUMO' && (
@@ -2507,6 +2557,10 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
                               value={f.precio} onChange={(e) => cambiarEscala(i, 'precio', e.target.value)} onKeyDown={(e) => teclasEscala(e, i, 'precio')}
                               readOnly={precioBloqueado} aria-label={`Escala ${i + 1}: precio`}
                               className="w-28 bg-[var(--color-surface)] border-2 border-[#CBD5E1] p-2 text-xs font-black text-right outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] read-only:opacity-60" />
+                            <SelectorMonedaPrecio id={`moneda-escala-${i}`} moneda={monedaDe(`escala-${i}`)} cambio={cambioDe(`escala-${i}`)}
+                              onMoneda={(m) => ponerMonedaPrecio(`escala-${i}`, m)} onCambio={(c) => ponerCambioPrecio(`escala-${i}`, c)}
+                              deshabilitado={precioBloqueado} compacto soloSimbolo claseControl={claseSelectorProducto}
+                              anchoMoneda="w-[78px]" anchoCambio="w-[72px]" etiqueta={`la escala ${i + 1}`} />
                           </div>
                         ))}
                       </div>
@@ -2541,6 +2595,10 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
                               value={f.precio} onChange={(e) => cambiarPres(i, 'precio', e.target.value)} onKeyDown={(e) => teclasPres(e, i, 'precio')}
                               readOnly={precioBloqueado} aria-label={`Presentación ${i + 1}: precio`}
                               className="w-24 bg-[var(--color-surface)] border-2 border-[#CBD5E1] p-2 text-xs font-black text-right outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] read-only:opacity-60" />
+                            <SelectorMonedaPrecio id={`moneda-pres-${i}`} moneda={monedaDe(`pres-${i}`)} cambio={cambioDe(`pres-${i}`)}
+                              onMoneda={(m) => ponerMonedaPrecio(`pres-${i}`, m)} onCambio={(c) => ponerCambioPrecio(`pres-${i}`, c)}
+                              deshabilitado={precioBloqueado} compacto soloSimbolo claseControl={claseSelectorProducto}
+                              anchoMoneda="w-[78px]" anchoCambio="w-[72px]" etiqueta={`la presentación ${i + 1}`} />
                             <div className="w-full sm:flex-1 min-w-[140px] flex items-stretch gap-1">
                               <input id={`pres-barcode-${i}`} type="text" autoComplete="off" data-lpignore="true" placeholder="Código de barras (opcional)"
                                 value={f.barcode} onChange={(e) => cambiarPres(i, 'barcode', e.target.value)} onKeyDown={(e) => teclasPres(e, i, 'barcode')}

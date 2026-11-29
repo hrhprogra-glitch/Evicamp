@@ -22,6 +22,8 @@ import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
 import { PaginacionSobrio } from '../../../components/PaginacionSobrio';
 import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
+import SelectorMonedaPrecio from '../../../components/SelectorMonedaPrecio';
+import { esOtraMoneda, precioEnSoles, simboloMonedaPrecio, tipoCambioValido, type MonedaPrecio } from '../../../utils/monedaPrecio';
 import type { Product } from '../types';
 import { esDecimal, unidadDe as unidadDeProducto } from '../../../utils/unidades';
 import { presentacionesValidas, nombrePresentacion } from '../../../utils/presentaciones';
@@ -144,6 +146,7 @@ const sugerida = (p: Product) => {
 const totalDe = (items: Pick<Item, 'cantidad' | 'costo_unit'>[]) => items.reduce((t, i) => t + (Number(i.cantidad) || 0) * (Number(i.costo_unit) || 0), 0);
 
 const claseInput = 'w-full border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-2 text-xs font-black text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]';
+const claseSelectorCompra = 'border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-1 text-[10px] font-black text-[var(--color-ink)] uppercase outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)] disabled:opacity-50';
 // 28/11/2026: la cantidad de "Pedir" comparte celda con el desplegable de presentación. Sin `min-w-0 flex-1`
 // el select se comía el campo y no se podía ver ni escribir (por ejemplo, 12.5 metros).
 const claseInputCantidad = 'min-w-0 flex-1 border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-2 text-xs font-black text-[var(--color-ink)] outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]';
@@ -1359,6 +1362,11 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
   // Lo que se está escribiendo en cada campo se guarda como TEXTO mientras tanto: antes se guardaba el número y,
   // al borrar, volvía a salir 0 (y al escribir quedaba "05"). Un campo en 0 se ve vacío (con un "0" gris de ayuda).
   const [borrador, setBorrador] = useState<Record<string, string>>({});
+  // 28/11/2026: moneda al escribir el costo unitario de cada línea. Siempre se guarda en soles.
+  const [monedaCosto, setMonedaCosto] = useState<Record<string, MonedaPrecio>>({});
+  const [cambioCosto, setCambioCosto] = useState<Record<string, string>>({});
+  const monedaDe = (id: string): MonedaPrecio => monedaCosto[id] || 'PEN';
+  const cambioDe = (id: string): string => cambioCosto[id] || '';
   // Fase 1.2b: si la línea se pide por presentación (CAJA x12), se escribe en cajas y en costo por caja; se guarda en unidades
   const factorDe = (id: string) => Number(items.find((i) => i.product_id === id)?.factor) || 1;
   const valorCampo = (id: string, campo: 'cantidad' | 'costo_unit', numero: number) => {
@@ -1366,11 +1374,39 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
     const mostrar = campo === 'cantidad' ? Math.round((numero / f) * 100) / 100 : Math.round(numero * f * 100) / 100;
     return borrador[`${id}:${campo}`] ?? (mostrar === 0 ? '' : String(mostrar));
   };
+  const costoEnSoles = (id: string, valor: string, moneda: MonedaPrecio, cambio: string) => {
+    const f = factorDe(id);
+    return Math.round((precioEnSoles(valor, moneda, cambio, 4) / f) * 10000) / 10000;
+  };
+  // Mientras no esté escrito el cambio, no se convierte nada: el número visible se conserva
+  // (antes, al elegir USD se ponía a 0 y el dueño perdía lo que había escrito).
+  const aplicarCosto = (id: string, valor: string, moneda: MonedaPrecio, cambio: string) => {
+    if (esOtraMoneda(moneda) && !tipoCambioValido(moneda, cambio)) return;
+    setItems((prev) => prev.map((i) => (i.product_id === id ? { ...i, costo_unit: costoEnSoles(id, valor, moneda, cambio) } : i)));
+  };
+  const valorCostoEscrito = (id: string) =>
+    borrador[`${id}:costo_unit`] ?? valorCampo(id, 'costo_unit', items.find((i) => i.product_id === id)?.costo_unit || 0);
+  const ponerMoneda = (id: string, moneda: MonedaPrecio) => {
+    setMonedaCosto((prev) => ({ ...prev, [id]: moneda }));
+    const valor = valorCostoEscrito(id);
+    setBorrador((prev) => ({ ...prev, [`${id}:costo_unit`]: valor }));
+    aplicarCosto(id, valor, moneda, cambioDe(id));
+  };
+  const ponerCambio = (id: string, cambio: string) => {
+    setCambioCosto((prev) => ({ ...prev, [id]: cambio }));
+    const valor = valorCostoEscrito(id);
+    setBorrador((prev) => ({ ...prev, [`${id}:costo_unit`]: valor }));
+    aplicarCosto(id, valor, monedaDe(id), cambio);
+  };
   const cambiar = (id: string, campo: 'cantidad' | 'costo_unit', valor: string) => {
     setBorrador((prev) => ({ ...prev, [`${id}:${campo}`]: valor }));
     const f = factorDe(id);
     const n = Math.max(0, Number(valor) || 0);
-    setItems((prev) => prev.map((i) => (i.product_id === id ? { ...i, [campo]: campo === 'cantidad' ? n * f : Math.round((n / f) * 10000) / 10000 } : i)));
+    if (campo === 'cantidad') {
+      setItems((prev) => prev.map((i) => (i.product_id === id ? { ...i, cantidad: n * f } : i)));
+    } else {
+      aplicarCosto(id, valor, monedaDe(id), cambioDe(id));
+    }
   };
   // Pedir en unidades o en una presentación del producto (no cambia lo pedido: 5 cajas x12 siguen siendo 60 unidades)
   const cambiarPresentacion = (id: string, valor: string) => {
@@ -1449,6 +1485,14 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
     if (ocupado.current) return;
     const validos = items.filter((i) => i.cantidad > 0);
     if (!validos.length) { void avisar('Agrega al menos un producto con cantidad.'); return; }
+    for (const i of validos) {
+      const moneda = monedaDe(i.product_id);
+      if (esOtraMoneda(moneda) && !tipoCambioValido(moneda, cambioDe(i.product_id))) {
+        void avisar(`Escribe cuántos soles vale 1 ${simboloMonedaPrecio(moneda)} para ${i.product_name}.`);
+        setTimeout(() => document.getElementById(`moneda-costo-${items.indexOf(i)}-cambio`)?.focus(), 30);
+        return;
+      }
+    }
     ocupado.current = true;
     setGuardando(true);
     try {
@@ -1574,7 +1618,7 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
         <div className="overflow-auto min-h-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <table className="w-full text-xs">
             <thead className="sticky top-0 z-10 bg-white"><tr className="text-left text-[10px] uppercase tracking-widest text-[var(--color-muted)] border-b-2 border-[var(--color-border)]">
-              <th className="p-2">Producto</th><th className="p-2 w-44">Stock</th><th className="p-2 w-56">Pedir</th><th className="p-2 w-28">Costo u.</th><th className="p-2 w-28 text-right">Subtotal</th><th className="w-10" />
+              <th className="p-2">Producto</th><th className="p-2 w-44">Stock</th><th className="p-2 w-56">Pedir</th><th className="p-2 w-56">Costo u.</th><th className="p-2 w-28 text-right">Subtotal</th><th className="w-10" />
             </tr></thead>
             <tbody>
               {items.map((i, n) => {
@@ -1598,11 +1642,19 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
                         </select>
                       ) : <span className="w-8 shrink-0 text-[10px] font-black text-[var(--color-muted)]">{unidadDe(p)}</span>}
                       </div>{i.presentacion && <span className="block text-[10px] font-bold text-[var(--color-info)]">= {i.cantidad} {unidadDe(p)}</span>}</td>
-                    <td className="p-2"><input type="number" data-nav={`${fila},1`} min="0" step="0.01"
-                      value={valorCampo(i.product_id, 'costo_unit', i.costo_unit)} placeholder="0"
-                      onChange={(e) => cambiar(i.product_id, 'costo_unit', e.target.value)} onBlur={() => soltarCampo(i.product_id, 'costo_unit')}
-                      onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => siguienteCampo(e, cuerpo.current, 'btn-guardar-compra')}
-                      className={claseInput} aria-label={`Costo de ${i.product_name}`} /></td>
+                    <td className="p-2">
+                      <div className="min-w-0"><input type="number" data-nav={`${fila},1`} min="0" step="0.01"
+                        value={valorCampo(i.product_id, 'costo_unit', i.costo_unit)} placeholder="0"
+                        onChange={(e) => cambiar(i.product_id, 'costo_unit', e.target.value)}
+                        onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => siguienteCampo(e, cuerpo.current, 'btn-guardar-compra')}
+                        className={claseInput} aria-label={`Costo de ${i.product_name}`} /></div>
+                      <div className="mt-1">
+                        <SelectorMonedaPrecio id={`moneda-costo-${n}`} moneda={monedaDe(i.product_id)} cambio={cambioDe(i.product_id)}
+                          onMoneda={(m) => ponerMoneda(i.product_id, m)} onCambio={(c) => ponerCambio(i.product_id, c)}
+                          compacto soloSimbolo claseControl={claseSelectorCompra} anchoMoneda="w-[60px]" anchoCambio="w-[64px]"
+                          dataNavMoneda={`${fila},1.2`} dataNavCambio={`${fila},1.4`} etiqueta={`costo de ${i.product_name}`} />
+                      </div>
+                    </td>
                     <td className="p-2 text-right font-black whitespace-nowrap">{soles(i.cantidad * i.costo_unit)}</td>
                     <td className="p-2"><button type="button" data-nav={`${fila},2`} onClick={() => quitar(i.product_id, fila)} aria-label={`Quitar ${i.product_name}`} title="Quitar (Enter)"
                       className="p-1 text-[var(--color-muted)] hover:text-[var(--color-danger)] focus:outline-none focus:ring-2 focus:ring-[var(--color-danger)] cursor-pointer"><Trash2 size={14} /></button></td>
@@ -1630,12 +1682,18 @@ const RecibirCompra: React.FC<{
     vino: true, // casilla "¿Llegó?": desmarcado = no vino (cantidad 0, sus campos se apagan)
   })));
   const [documento, setDocumento] = useState('');
+  // La moneda se elige al revisar la factura; el lote se crea siempre con el costo en soles.
+  const [monedaCosto, setMonedaCosto] = useState<Record<string, MonedaPrecio>>({});
+  const [cambioCosto, setCambioCosto] = useState<Record<string, string>>({});
+  const monedaDe = (id: string): MonedaPrecio => monedaCosto[id] || 'PEN';
+  const cambioDe = (id: string): string => cambioCosto[id] || '';
   const [guardando, setGuardando] = useState(false);
   const ocupado = useRef(false); // un segundo Enter mientras ingresa no hace nada (no duplica lotes)
   const porId = useMemo(() => new Map(productos.map((p) => [String(p.id), p])), [productos]);
   const cambiar = (i: number, campo: 'llego' | 'costo' | 'vence', valor: string) => setFilas((prev) => prev.map((f, j) => (j === i ? { ...f, [campo]: valor } : f)));
   const cantidadDe = (f: (typeof filas)[number]) => (f.vino ? Math.max(0, Number(f.llego) || 0) : 0);
-  const total = filas.reduce((t, f) => t + cantidadDe(f) * (Number(f.costo) || 0), 0);
+  const costoEnSoles = (f: (typeof filas)[number]) => precioEnSoles(f.costo, monedaDe(String(f.detalle_id)), cambioDe(String(f.detalle_id)), 4);
+  const total = filas.reduce((t, f) => t + cantidadDe(f) * costoEnSoles(f), 0);
   const todos = filas.length > 0 && filas.every((f) => f.vino);
   const algunos = filas.some((f) => f.vino);
   const marcar = (i: number) => setFilas((prev) => prev.map((f, j) => (j === i ? { ...f, vino: !f.vino } : f)));
@@ -1665,6 +1723,14 @@ const RecibirCompra: React.FC<{
     if (ocupado.current) return;
     const llegan = filas.filter((f) => cantidadDe(f) > 0);
     if (!llegan.length) { void avisar('Escribe cuánto llegó de al menos un producto.'); return; }
+    for (const f of llegan) {
+      const moneda = monedaDe(String(f.detalle_id));
+      if (!soloRecibe && esOtraMoneda(moneda) && !tipoCambioValido(moneda, cambioDe(String(f.detalle_id)))) {
+        void avisar(`Escribe cuántos soles vale 1 ${simboloMonedaPrecio(moneda)} para ${f.product_name}.`);
+        setTimeout(() => document.getElementById(`moneda-costo-${filas.indexOf(f)}-cambio`)?.focus(), 30);
+        return;
+      }
+    }
     ocupado.current = true;
     const pregunta = soloRecibe
       ? `¿Confirmas que llegaron ${llegan.length} producto(s)?\nSe ingresarán al inventario con tu nombre.`
@@ -1673,7 +1739,7 @@ const RecibirCompra: React.FC<{
     setGuardando(true);
     const items = filas.map((f) => ({
       detalle_id: f.detalle_id, cantidad: cantidadDe(f), vence: f.vino ? f.vence || null : null,
-      ...(soloRecibe ? {} : { costo: Math.max(0, Number(f.costo) || 0) }),
+      ...(soloRecibe ? {} : { costo: costoEnSoles(f) }),
     }));
     const { data, error } = await supabase.rpc('fn_recibir_compra', { p_compra_id: compra.id, p_items: items, p_documento: documento.trim() || null });
     setGuardando(false);
@@ -1714,7 +1780,7 @@ const RecibirCompra: React.FC<{
               </label>
             </th>
             <th className="p-1">Producto</th><th className="p-1 w-16">Pedido</th><th className="p-1 w-32">Llegó</th>
-            {!soloRecibe && <th className="p-1 w-24">Costo u.</th>}
+            {!soloRecibe && <th className="p-1 w-56">Costo u.</th>}
             <th className="p-1 w-48">Vence (opcional)</th>
           </tr></thead>
           <tbody>
@@ -1732,7 +1798,17 @@ const RecibirCompra: React.FC<{
                   <td className="p-1 font-bold text-[var(--color-muted)] whitespace-nowrap">{f.pedida} {unidadDe(p)}</td>
                   <td className="p-1"><div className="flex items-center gap-1"><input type="number" data-nav={`${fila},1`} min="0" step={esPeso(p) ? '0.01' : '1'} value={f.vino ? f.llego : '0'} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'llego', e.target.value)} onKeyDown={enter} className={`${claseInput} min-w-[4.5rem]`} aria-label={`Llegó de ${f.product_name}`} />
                     <span className="w-8 shrink-0 text-[10px] font-black text-[var(--color-muted)]">{unidadDe(p)}</span></div></td>
-                  {!soloRecibe && <td className="p-1"><input type="number" data-nav={`${fila},2`} min="0" step="0.01" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo de ${f.product_name}`} /></td>}
+                  {!soloRecibe && <td className="p-1">
+                    <div className="min-w-0"><input type="number" data-nav={`${fila},2`} min="0" step="0.01" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo de ${f.product_name}`} /></div>
+                    <div className="mt-1">
+                      <SelectorMonedaPrecio id={`moneda-costo-${i}`} moneda={monedaDe(String(f.detalle_id))} cambio={cambioDe(String(f.detalle_id))}
+                        onMoneda={(m) => setMonedaCosto((prev) => ({ ...prev, [String(f.detalle_id)]: m }))}
+                        onCambio={(c) => setCambioCosto((prev) => ({ ...prev, [String(f.detalle_id)]: c }))}
+                        deshabilitado={!f.vino} compacto soloSimbolo claseControl={claseSelectorCompra}
+                        anchoMoneda="w-[60px]" anchoCambio="w-[64px]" dataNavMoneda={`${fila},2.2`} dataNavCambio={`${fila},2.4`}
+                        etiqueta={`costo de ${f.product_name}`} />
+                    </div>
+                  </td>}
                   <td className="p-1"><div className="flex items-center gap-1">
                     <input type="date" data-nav={`${fila},3`} value={f.vence} disabled={!f.vino} onChange={(e) => cambiar(i, 'vence', e.target.value)} onKeyDown={(e) => teclaFecha(e, i)} className={claseInput} aria-label={`Vencimiento de ${f.product_name}`} />
                     {/* Limpiar la fecha (apagado si no hay fecha: el selector lo salta) */}

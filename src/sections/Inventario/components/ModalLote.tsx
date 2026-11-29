@@ -1,5 +1,7 @@
 import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
+import SelectorMonedaPrecio from '../../../components/SelectorMonedaPrecio';
+import { esOtraMoneda, nombreMonedaPrecio, precioEnSoles, simboloMonedaPrecio, tipoCambioValido, type MonedaPrecio } from '../../../utils/monedaPrecio';
 import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Save, Database, Search, Calculator, FileText, Calendar, Loader2, Truck, Layers } from 'lucide-react';
@@ -35,6 +37,10 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
 
   const [cantidad, setCantidad] = useState('');
   const [costoTotal, setCostoTotal] = useState('');
+  // El dueño puede escribir el costo en otra moneda; el lote siempre se guarda en soles.
+  const [monedaCosto, setMonedaCosto] = useState<MonedaPrecio>('PEN');
+  const [cambioCosto, setCambioCosto] = useState('');
+  const claseSelectorLote = 'border-2 border-[#CBD5E1] bg-white p-2 text-xs font-black text-[var(--color-ink)] uppercase outline-none focus:border-[var(--color-success)] focus:ring-2 focus:ring-[var(--color-success)] disabled:opacity-60 disabled:cursor-not-allowed';
   const [sustento, setSustento] = useState(''); // N° de factura o guía (opcional)
   // Proveedor (opcional): el texto que se ve y, si se eligió de la lista, su id (igual que los lotes de Compras)
   const [proveedor, setProveedor] = useState('');
@@ -78,6 +84,8 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
     if (isOpen) {
       setSearchQuery('');
       setShowDropdown(false);
+      setMonedaCosto('PEN');
+      setCambioCosto('');
 
       if (initialLote) {
         // === MODO EDICIÓN ===
@@ -234,6 +242,10 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
 
     const handleFormKeyDown = (e: KeyboardEvent) => {
       const active = document.activeElement as HTMLElement;
+
+      // Dentro del selector de moneda las flechas cambian la opción o el cambio:
+      // el modal no debe mover el foco ni interpretar esas teclas.
+      if (active?.closest('[data-selector-moneda]') && e.key !== 'Tab' && e.key !== 'Escape') return;
 
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -430,6 +442,11 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
           target?.select();
           return;
         }
+        if (active?.id === 'input-costo-total-lote') {
+          e.preventDefault();
+          document.getElementById('moneda-costo-lote')?.focus();
+          return;
+        }
         if (active?.id === 'input-proveedor-lote') {
           e.preventDefault();
           setShowProviderDropdown(false);
@@ -532,12 +549,19 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
   };
 
   // FÓRMULA MATEMÁTICA AUTOMÁTICA (Costo Unitario)
-  const costoUnitario = (Number(costoTotal) > 0 && Number(cantidad) > 0) 
-    ? (Number(costoTotal) / Number(cantidad)).toFixed(2) 
+  // Todo se guarda en soles: si eligió otra moneda, se convierte antes de calcular el unitario y los payloads.
+  const costoTotalSoles = precioEnSoles(costoTotal, monedaCosto, cambioCosto);
+  const costoUnitario = (costoTotalSoles > 0 && Number(cantidad) > 0)
+    ? (costoTotalSoles / Number(cantidad)).toFixed(2)
     : '0.00';
 
   const handleSave = async () => {
     if (isSubmitting) return;
+    if (esOtraMoneda(monedaCosto) && !tipoCambioValido(monedaCosto, cambioCosto)) {
+      void avisar(`Escribe cuántos soles vale 1 ${simboloMonedaPrecio(monedaCosto)} (${nombreMonedaPrecio(monedaCosto)}) para el costo del lote.`);
+      setTimeout(() => document.getElementById('moneda-costo-lote-cambio')?.focus(), 30);
+      return;
+    }
     setIsSubmitting(true);
     const documento = sustento.trim() || 'SIN SUSTENTO';
     // Proveedor opcional: si se escribió sin elegirlo de la lista pero coincide exacto con uno, se enlaza igual
@@ -560,7 +584,7 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
           .update({
             initial_quantity: cantidadNueva,
             expiration_date: expiration || null,
-            cost_total: Number(costoTotal) || 0,
+            cost_total: costoTotalSoles,
             document_ref: documento,
             supplier,
             provider_id: providerId,
@@ -587,7 +611,7 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
             initial_quantity: cantidadNueva,
             expiration_date: expiration, 
             cost_unit: Number(costoUnitario),
-            cost_total: Number(costoTotal),
+            cost_total: costoTotalSoles,
             document_ref: documento,
             supplier: supplier || '',
             provider_id: providerId
@@ -606,7 +630,7 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
         }
 
         const cantTotalNum = Number(cantidad) || 0;
-        const costoTotalNum = Number(costoTotal) || 0;
+        const costoTotalNum = costoTotalSoles;
         const costoUnitNum = cantTotalNum > 0 ? Number((costoTotalNum / cantTotalNum).toFixed(2)) : 0;
 
         let index = 0;
@@ -702,7 +726,7 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
             quantity: Number(cantidad), 
             initial_quantity: Number(cantidad),
             expiration_date: expiration || null,
-            cost_total: Number(costoTotal),
+            cost_total: costoTotalSoles,
             cost_unit: Number(costoUnitario),
             document_ref: documento,
             supplier,
@@ -1039,9 +1063,12 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                   <label className="text-[10px] font-black text-[var(--color-ink)] uppercase tracking-widest">
                     3. Costo Compra (Total)
                   </label>
-                  <div className="flex border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
-                    <div className="bg-[#F8FAFC] px-4 border-r-2 border-[#E2E8F0] flex items-center justify-center text-[10px] font-black text-[#64748B] shrink-0">
-                      S/
+                  <div className="flex flex-wrap items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
+                    <div className="border-r-2 border-[#E2E8F0] p-2 flex items-center shrink-0">
+                      <SelectorMonedaPrecio id="moneda-costo-lote" moneda={monedaCosto} cambio={cambioCosto}
+                        onMoneda={setMonedaCosto} onCambio={setCambioCosto}
+                        deshabilitado={!selectedProduct} compacto claseControl={claseSelectorLote}
+                        anchoMoneda="w-[92px]" anchoCambio="w-[80px]" etiqueta="compra" />
                     </div>
                     <input 
                       id="input-costo-total-lote"
@@ -1068,9 +1095,12 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                         }
                       }}
                       disabled={!selectedProduct}
-                      className="w-full p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
+                      className="min-w-[7rem] flex-1 p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
                     />
                   </div>
+                  {esOtraMoneda(monedaCosto) && (
+                    <p className="text-[10px] font-bold text-[var(--color-muted)]">Se registra como S/ {costoTotalSoles.toFixed(2)}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -1081,7 +1111,7 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                   <span>2. Cantidad *</span>
                   <span className="text-[var(--color-success)]">{selectedProduct ? `(${selectedProduct.unit})` : ''}</span>
                 </label>
-                <div className="flex border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
+                <div className="flex flex-wrap items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
                   <input 
                     id="input-cantidad-lote"
                     type="number"
@@ -1119,9 +1149,12 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                 <label className="text-[10px] font-black text-[var(--color-ink)] uppercase tracking-widest">
                   3. Costo Compra (Total)
                 </label>
-                <div className="flex border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
-                  <div className="bg-[#F8FAFC] px-4 border-r-2 border-[#E2E8F0] flex items-center justify-center text-[10px] font-black text-[#64748B] shrink-0">
-                    S/
+                <div className="flex flex-wrap items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
+                  <div className="border-r-2 border-[#E2E8F0] p-2 flex items-center shrink-0">
+                    <SelectorMonedaPrecio id="moneda-costo-lote" moneda={monedaCosto} cambio={cambioCosto}
+                      onMoneda={setMonedaCosto} onCambio={setCambioCosto}
+                      deshabilitado={!selectedProduct} compacto claseControl={claseSelectorLote}
+                      anchoMoneda="w-[92px]" anchoCambio="w-[80px]" etiqueta="compra" />
                   </div>
                   <input 
                     id="input-costo-total-lote"
@@ -1148,9 +1181,12 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                       }
                     }}
                     disabled={!selectedProduct}
-                    className="w-full p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
+                    className="min-w-[7rem] flex-1 p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
                   />
                 </div>
+                {esOtraMoneda(monedaCosto) && (
+                  <p className="text-[10px] font-bold text-[var(--color-muted)]">Se registra como S/ {costoTotalSoles.toFixed(2)}</p>
+                )}
               </div>
             </div>
           )}
