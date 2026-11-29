@@ -47,7 +47,7 @@ const compraRecibida = {
 const compraPendienteDecimal = {
   id: 800040, provider_id: null, proveedor: 'FERRETERA DECIMAL IA', estado: 'PENDIENTE', notas: '',
   autor: 'PRUEBA IA', created_at: '2026-11-29T12:00:00.000Z',
-  compras_detalle: [{ id: 990101, product_id: '990150', product_name: 'MANGUERA PRUEBA IA', cantidad: 100, costo_unit: 4.7116, batch_id: null }],
+  compras_detalle: [{ id: 990101, product_id: '990150', product_name: 'MANGUERA PRUEBA IA', cantidad: 100, costo_unit: 4.7116, presentacion: 'ROLLO x100 MT', presentacion_factor: 100, batch_id: null }],
   archivos: null,
 };
 // Pedido ya armado en rollos: 1 ROLLO x100 MT a S/ 50 por rollo (S/ 0.50 por metro en la base).
@@ -271,10 +271,12 @@ try {
       .find((x) => (x.textContent || '').includes('CABLE VULCANIZADO NLT-PC 3 X 14'));
     return [...(tr?.querySelectorAll('td') || [])].map((td) => (td.textContent || '').trim());
   });
-  ok('Detalle muestra el costo unitario con 4 decimales (S/ 4.7116)',
-    filaCosto.some((t) => t.includes('4.7116')), JSON.stringify(filaCosto));
-  ok('Detalle: 100 M × S/ 4.7116 = S/ 471.16 (cuadra con el subtotal)',
-    filaCosto.some((t) => t.includes('471.16')), JSON.stringify(filaCosto));
+  ok('Detalle muestra el PRECIO DEL ROLLO con 2 decimales (S/ 471.16)',
+    filaCosto.some((t) => t === 'S/ 471.16'), JSON.stringify(filaCosto));
+  ok('Detalle ya no muestra 4.7116 como si fuera el precio del rollo',
+    !filaCosto.some((t) => t.includes('4.7116')), JSON.stringify(filaCosto));
+  ok('Detalle: 1 rollo × S/ 471.16 = S/ 471.16 (cuadra con el subtotal)',
+    filaCosto.filter((t) => t === 'S/ 471.16').length >= 2, JSON.stringify(filaCosto));
   await tecla('Escape');
   await pausa(200);
 
@@ -285,9 +287,9 @@ try {
   await abrir('#btn-detalle-editar');
   await page.waitForSelector('input[aria-label^="Costo de "]', { timeout: 10000 });
   const campoCosto = await page.$eval('input[aria-label^="Costo de "]', (e) => ({ valor: e.value, paso: e.getAttribute('step') }));
-  ok('Editar compra ya ingresada muestra el costo completo (4.7116, no 4.71)',
-    campoCosto.valor === '4.7116', JSON.stringify(campoCosto));
-  ok('El campo de costo acepta 4 decimales (step 0.0001)', campoCosto.paso === '0.0001', JSON.stringify(campoCosto));
+  ok('Editar compra ya ingresada muestra el precio del rollo (471.16, no 4.7116)',
+    campoCosto.valor === '471.16', JSON.stringify(campoCosto));
+  ok('El campo de dinero usa 2 decimales (step 0.01)', campoCosto.paso === '0.01', JSON.stringify(campoCosto));
   await tecla('Escape');
   await pausa(200);
   await tecla('Escape');

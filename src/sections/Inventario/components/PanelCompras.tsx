@@ -37,6 +37,12 @@ const cantidadPedida = (d: { presentacion?: string | null; presentacion_factor?:
   d.presentacion && Number(d.presentacion_factor) > 1
     ? `${Math.round((cant / Number(d.presentacion_factor)) * 100) / 100} ${d.presentacion} (${cant} ${unidad})`
     : `${cant} ${unidad}`;
+// 29/11/2026: el dinero se muestra con 2 decimales. Si la línea se pidió por presentación
+// (1 ROLLO x100 MT), el precio visible es el del rollo, no el del metro: 4.7116/M → S/ 471.16 por rollo.
+const factorPresentacion = (d: { presentacion?: string | null; presentacion_factor?: number | null }) =>
+  d.presentacion && Number(d.presentacion_factor) > 1 ? Number(d.presentacion_factor) : 1;
+const precioMostrado = (d: { costo_unit: number; presentacion?: string | null; presentacion_factor?: number | null }) =>
+  (Number(d.costo_unit) || 0) * factorPresentacion(d);
 import { formatearMonto } from '../../../utils/formato';
 interface Compra {
   id: number; provider_id: string | null; proveedor: string | null; estado: 'PENDIENTE' | 'RECIBIDO' | 'ANULADO';
@@ -136,7 +142,8 @@ const soles = (n: number) => `S/ ${formatearMonto((Number(n) || 0))}`;
 // 29/11/2026: el costo unitario se guarda con hasta 4 decimales (ej. S/ 4.7116 por metro).
 // Mostrarlo solo con 2 (S/ 4.71) hacía que 100 x 4.71 diera 471.00 mientras el subtotal decía 471.16.
 // Los subtotales y el total siguen calculándose con el número completo; aquí solo se muestra.
-const solesCosto = (n: number) => `S/ ${(Number(n) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+// El precio visible es dinero: siempre 2 decimales. La precisión de 4 decimales sigue en la base y en los cálculos.
+const solesCosto = (n: number) => soles(n);
 const fecha = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-');
 // Fase 1.1: con decimales = cualquier unidad decimal (kilo, litro, metro…; src/utils/unidades.ts)
 const esPeso = (p?: Pick<Product, 'unit' | 'control_type'>) => esDecimal(p);
@@ -317,7 +324,7 @@ const pdfDeCompra = async (c: Compra, empresa: string, unidades: Map<string, str
     doc.text(nombre, col.prod + 2, y);
     doc.text(`${cant} ${unidades.get(String(d.product_id)) || ''}`.trim(), col.cant, y, { align: 'right' });
     if (conPrecios) {
-      doc.text(solesCosto(Number(d.costo_unit || 0)), col.costo, y, { align: 'right' });
+      doc.text(solesCosto(precioMostrado(d)), col.costo, y, { align: 'right' });
       doc.text(soles(sub), col.sub - 2, y, { align: 'right' });
     }
     y += nombre.length * 5 + 2;
@@ -344,7 +351,7 @@ const htmlDeCompra = (c: Compra, empresa: string, unidades: Map<string, string>,
     const sub = cant * Number(d.costo_unit || 0);
     total += sub;
     return `<tr><td>${esc(d.product_name)}</td><td class="n">${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))}</td>`
-      + (conPrecios ? `<td class="n">${solesCosto(Number(d.costo_unit || 0))}</td><td class="n b">${soles(sub)}</td>` : '') + '</tr>';
+      + (conPrecios ? `<td class="n">${solesCosto(precioMostrado(d))}</td><td class="n b">${soles(sub)}</td>` : '') + '</tr>';
   }).join('');
   const datos = [
     ['Proveedor', c.proveedor || 'Sin proveedor'],
@@ -397,7 +404,7 @@ const ticketDeCompra = async (c: Compra, empresa: string, unidades: Map<string, 
     total += sub;
     return `<div class="item"><div class="nom">${esc(d.product_name)}</div>`
       + (conPrecios
-        ? `<div class="fila"><span>${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))} x ${solesCosto(Number(d.costo_unit || 0))}</span><b>${soles(sub)}</b></div></div>`
+        ? `<div class="fila"><span>${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))} x ${solesCosto(precioMostrado(d))}</span><b>${soles(sub)}</b></div></div>`
         : `<div class="fila"><span>Cantidad</span><b>${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))}</b></div></div>`);
   }).join('');
   const datos = [
@@ -568,7 +575,7 @@ export const PanelCompras: React.FC<Props> = ({ productos, onStockActualizado })
     const recibida = c.estado === 'RECIBIDO';
     const lineas = c.compras_detalle.map((d) => {
       const cant = recibida ? (d.cantidad_recibida ?? 0) : d.cantidad;
-      return `- ${cantidadPedida(d, Number(cant), unidadPorId.get(String(d.product_id)) || '')} x ${d.product_name}${conPrecios ? ` (${solesCosto(Number(d.costo_unit) || 0)} c/u)` : ''}`;
+      return `- ${cantidadPedida(d, Number(cant), unidadPorId.get(String(d.product_id)) || '')} x ${d.product_name}${conPrecios ? ` (${solesCosto(precioMostrado(d))} c/u)` : ''}`;
     }).join('\n');
     const total = totalDe(c.compras_detalle.map((d) => ({ cantidad: recibida ? Number(d.cantidad_recibida ?? 0) : d.cantidad, costo_unit: d.costo_unit })));
     const texto = [
@@ -1120,7 +1127,7 @@ const DetalleCompra: React.FC<{
               <td className="py-2 px-2 text-right font-black whitespace-nowrap">{f.mostrar} <span className="text-[10px] text-[var(--color-muted)]">{unidades.get(String(f.product_id))}</span>
                 {f.presentacion && <span data-presentacion-pedido className="block text-[10px] font-bold text-[var(--color-info)]">{cantidadPedida(f, f.mostrar, unidades.get(String(f.product_id)) || '')}</span>}</td>
               {!soloRecibe && <>
-                <td className="py-2 px-2 text-right font-bold text-[var(--color-muted)]">{solesCosto(f.costo_unit)}</td>
+                <td className="py-2 px-2 text-right font-bold text-[var(--color-muted)]">{solesCosto(precioMostrado(f))}</td>
                 <td className="py-2 pl-2 text-right font-black">{soles(f.mostrar * Number(f.costo_unit))}</td>
               </>}
             </tr>
@@ -1375,11 +1382,11 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
   const factorDe = (id: string) => Number(items.find((i) => i.product_id === id)?.factor) || 1;
   const valorCampo = (id: string, campo: 'cantidad' | 'costo_unit', numero: number) => {
     const f = factorDe(id);
-    // 29/11/2026: el costo se guarda con hasta 4 decimales; mostrarlo con 2 hacía que una compra
-    // ya ingresada pareciera otro precio (4.7116 se veía 4.71) al volver a abrirla para editarla.
+    // 29/11/2026: lo que se escribe es DINERO y va por presentación (precio del rollo), con 2 decimales.
+    // Por detrás se convierte a soles por unidad con 4 decimales al guardar.
     const mostrar = campo === 'cantidad'
       ? Math.round((numero / f) * 100) / 100
-      : Math.round(numero * f * 10000) / 10000;
+      : Math.round(numero * f * 100) / 100;
     return borrador[`${id}:${campo}`] ?? (mostrar === 0 ? '' : String(mostrar));
   };
   const costoEnSoles = (id: string, valor: string, moneda: MonedaPrecio, cambio: string) => {
@@ -1651,7 +1658,7 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
                       ) : <span className="w-8 shrink-0 text-[10px] font-black text-[var(--color-muted)]">{unidadDe(p)}</span>}
                       </div>{i.presentacion && <span className="block text-[10px] font-bold text-[var(--color-info)]">= {i.cantidad} {unidadDe(p)}</span>}</td>
                     <td className="p-2">
-                      <div className="min-w-0"><input type="number" data-nav={`${fila},1`} min="0" step="0.0001"
+                      <div className="min-w-0"><input type="number" data-nav={`${fila},1`} min="0" step="0.01"
                         value={valorCampo(i.product_id, 'costo_unit', i.costo_unit)} placeholder="0"
                         onChange={(e) => cambiar(i.product_id, 'costo_unit', e.target.value)}
                         onFocus={(e) => e.currentTarget.select()} onKeyDown={(e) => siguienteCampo(e, cuerpo.current, 'btn-guardar-compra')}
@@ -1693,7 +1700,7 @@ const RecibirCompra: React.FC<{
       presentacion: d.presentacion ?? null, factor: Number(d.presentacion_factor) > 1 ? Number(d.presentacion_factor) : null,
       pedida: Number(d.cantidad),
       llego: String(Math.round((Number(d.cantidad) / factor) * 100) / 100),
-      costo: String(Math.round((Number(d.costo_unit) * factor) * 10000) / 10000), vence: '',
+      costo: String(Math.round((Number(d.costo_unit) * factor) * 100) / 100), vence: '',
       vino: true, // casilla "¿Llegó?": desmarcado = no vino (cantidad 0, sus campos se apagan)
     };
   }));
@@ -1823,7 +1830,7 @@ const RecibirCompra: React.FC<{
                     {factorDe(f) > 1 && <span data-llegado-unidades className="block text-[10px] font-bold text-[var(--color-info)]">= {cantidadDe(f)} {unidadDe(p)}</span>}</td>
                   {!soloRecibe && <td className="p-1">
                     {factorDe(f) > 1 && <span data-costo-presentacion className="block text-[10px] font-bold text-[var(--color-info)]">Costo por {f.presentacion}</span>}
-                    <div className="min-w-0"><input type="number" data-nav={`${fila},2`} min="0" step="0.0001" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo ${factorDe(f) > 1 ? `por ${f.presentacion} de` : 'de'} ${f.product_name}`} /></div>
+                    <div className="min-w-0"><input type="number" data-nav={`${fila},2`} min="0" step="0.01" value={f.costo} disabled={!f.vino} placeholder="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => cambiar(i, 'costo', e.target.value)} onKeyDown={enter} className={claseInput} aria-label={`Costo ${factorDe(f) > 1 ? `por ${f.presentacion} de` : 'de'} ${f.product_name}`} /></div>
                     <div className="mt-1">
                       <SelectorMonedaPrecio id={`moneda-costo-${i}`} moneda={monedaDe(String(f.detalle_id))} cambio={cambioDe(String(f.detalle_id))}
                         onMoneda={(m) => setMonedaCosto((prev) => ({ ...prev, [String(f.detalle_id)]: m }))}

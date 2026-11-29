@@ -57,9 +57,10 @@ for (const sitio of sitios) {
   // 29/11/2026: detalle del pedido a 1024 px y costo unitario mostrado hasta 4 decimales.
   comprobar(`${sitio}: el JS trae el pedido ancho y el costo con 4 decimales`,
     jsTxt.includes('ancho:"max-w-5xl",titulo:`Pedido #') && jsTxt.includes('maximumFractionDigits:4'));
-  // 29/11/2026: al editar una compra ya ingresada el campo de costo acepta/muestra 4 decimales.
-  comprobar(`${sitio}: el JS trae el campo de costo con 4 decimales al editar`,
-    jsTxt.includes('step:"0.0001"'));
+  // 29/11/2026: el dinero se muestra con 2 decimales y el precio se da por presentación (precio del rollo).
+  comprobar(`${sitio}: el JS trae el precio del rollo con 2 decimales`,
+    js === '/assets/index-BADcv3Gq.js' && jsTxt.includes('maximumFractionDigits:2')
+      && !jsTxt.includes('step:"0.0001"'));
   // 29/11/2026: el service worker pide JS/CSS al servidor antes que a la copia guardada,
   // para no quedarse con la versión anterior del sistema. Sin internet sigue usando la copia.
   const swTxt = await (await fetch(`${URLS[sitio]}/sw.js`, { cache: 'no-store' })).text();

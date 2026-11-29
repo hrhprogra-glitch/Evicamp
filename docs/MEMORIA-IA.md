@@ -8,6 +8,12 @@
 
 ---
 
+## 29/11/2026 — Dinero con 2 decimales y precio por presentación (no por unidad)
+- **Pedido del dueño:** *«ese no es el precio… 4.7116, ¿cómo un rollo va a costar solo 4.7 soles?… si es moneda máximo 1 o 2 decimales»*.
+- **Lección:** tener razón en el formato no basta: había que preguntarse **qué se está mostrando**. La columna decía «Costo u.» pero al lado ponía «1 ROLLO x100 MT»; el número era por **metro**, no por rollo. Un precio de dinero con 4 decimales es una señal de que se está mostrando la magnitud equivocada.
+- **Arreglo:** `factorPresentacion` / `precioMostrado` (costo_unit × factor) en detalle, PDF, HTML/WhatsApp y resumen; `solesCosto = soles` → 2 decimales siempre. Editor y Recibir trabajan en precio de presentación (`step="0.01"`) y convierten a 4 decimales por unidad al guardar. **No tocar lo guardado ni el total**: 1 rollo × 471.16 = 471.16.
+- **Prueba:** `verificar-monedas-precio-localhost.mjs` **27/27** (el detalle ya no contiene 4.7116 y el campo dice 471.16), regresión de facturas OK, build **`index-BADcv3Gq.js`**. Cambiar el marcador de `verificar-bundles-salidas.mjs`: ya no `step:"0.0001"`, ahora hash del bundle + `maximumFractionDigits:2`. Sin publicar ni push sin OK.
+
 ## 29/11/2026 — Escuchar la pista del dueño: «si ingreso uno nuevo no pasa»
 - **Pedido:** *«lo sigo viendo igual… solo era entrar a la base y corregirlo… si ingreso uno nuevo no pasara eso no?»*.
 - **Lección:** esa frase describía exactamente el bug. `valorCampo` en `PanelCompras.tsx` hacía `Math.round(numero * f * 100) / 100` para `costo_unit` al **cargar** una compra en el editor; con un dato nuevo el `borrador` conserva lo tecleado, por eso «uno nuevo sí se ve bien». **No era la base ni el caché en este punto**: era el redondeo del formulario. Cuando el dueño da una pista concreta, buscar esa diferencia (nuevo vs. ya guardado) antes de insistir en la explicación anterior.
