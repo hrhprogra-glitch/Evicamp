@@ -7,13 +7,19 @@
 
 ---
 
-## 28/11/2026 - Selector de moneda en precios (Productos, Compras y Lotes) — HECHO Y PROBADO, SIN PUBLICAR
+## 28/11/2026 - Selector de moneda PUBLICADO en Nego, ecosistema y Evicamp
+- El dueño revisó el local y dijo: *«perfecto subelo a negosiumax, evicamp y ecosistema»*. Con ese OK se subió el bundle **`index-2Q9RNwKM.js` / `index-DjLebmIB.css`** con `ai-scripts/publicar-bundle-combinado.cjs dist`.
+- **22 archivos por sitio** en `siumax`, `ecosistema` y `evicamp`, `chown www-data`, `systemctl reload nginx` e iconos de ecosistema repuestos (logo `c159d216…`). Los tres sirven el mismo JS/CSS.
+- Se amplió `verificar-bundles-salidas.mjs` con una comprobación del selector (`data-selector-moneda`, campo `-cambio` y códigos PEN/USD/EUR/JPY): **36 OK / 0 fallos** en los tres sitios, sin romper las 11 comprobaciones anteriores (columna Pedir, botones en fila, JSON de dirección limpio, etc.).
+- Sin SQL, sin push y sin reinicio de API. Falta la revisión visual del dueño con **Ctrl+F5** en los tres sitios.
+
+## 28/11/2026 - Selector de moneda en precios (Productos, Compras y Lotes) — HECHO, PROBADO Y PUBLICADO
 - El dueño pidió poder escribir los precios en soles, dólares, euros o yenes, poner el cambio a mano y que el sistema siempre guarde en soles. Aprobó el arranque con: *«sí, arranca pero agrega más precios todos los principales además de dólar euro o yen»*.
 - Archivos nuevos `src/utils/monedaPrecio.ts` y `src/components/SelectorMonedaPrecio.tsx`: **PEN (S/), USD (US$), EUR (€) y JPY (¥)**, sin cambio automático. Al elegir otra moneda se escribe cuántos soles vale 1 unidad; el foco va del precio al selector con Tab y las flechas cambian la moneda.
 - `ModalProducto.tsx`: selectores en **PVP, mayorista, escalas y presentaciones**; se convierten todos los importes antes de guardar. `PanelCompras.tsx`: costo unitario de cada línea en **Editor y Recepción**. `ModalLote.tsx`: costo total y unitario en las dos vistas. No se guarda moneda ni cambio en la base; `products`, `compras_detalle` y `batches` siguen igual.
 - Dos errores propios corregidos: el `useEffect` de teclado de `ModalProducto` no tenía `monedaPrecio` y `cambioPrecio` en los deps, así que Enter guardaba con la moneda anterior; en Compras, elegir USD con el cambio aún vacío convertía el precio a **0** y borraba lo escrito (ahora no se convierte hasta que haya cambio válido y se valida antes de guardar).
 - Prueba nueva `verificar-monedas-precio-localhost.mjs`, con datos falsos y escrituras interceptadas: **14/14**, 0 errores JS y 6 escrituras esperadas. Cubre USD, EUR y JPY, teclado puro y los botones del pie de Compras en una fila. `tsc -b` OK y build local **`index-2Q9RNwKM.js` / `index-DjLebmIB.css`**.
-- `graphify update . --force`: el update normal fue rechazado por la guarda de encogimiento; se hizo respaldo en `graphify-out/2026-11-28/`. Sin publicar en Nego/ecosistema/Evicamp, sin SQL y sin push. Falta la revisión visual del dueño y su OK para publicar.
+- `graphify update . --force`: el update normal fue rechazado por la guarda de encogimiento; se hizo respaldo en `graphify-out/2026-11-28/`. Sin SQL y sin push; la publicación quedó registrada en la entrada de arriba.
 
 ## 28/11/2026 - Compras: cantidad en metros visible y botones en una fila (publicado en los 3)
 - El dueño avisó: *«ENCONTRE Errores en compras cuando registre una compra que es en metros no puedo poner la cantidad y la parte de importar denuevo guardar lista y quitar no estan en una fila ajustar eso»* y luego aclaró que la cantidad *«no sale completo tapando o no dejandome ver para poner la cantidad»*. Aprobó «Sí, ajustar y probar».

@@ -46,6 +46,10 @@ for (const sitio of sitios) {
   comprobar(`${sitio}: el JS trae la columna Pedir ancha y los 3 botones en una fila`,
     iCompras >= 0 && jsTxt.includes('p-2 w-56') && antesCompras.includes('flex items-center gap-2 shrink-0')
       && despuesCompras.includes('btn-guardar-compra') && despuesCompras.includes('btn-quitar-importado-compra'));
+  // 28/11/2026: selector de moneda (PEN/USD/EUR/JPY) junto a los precios.
+  comprobar(`${sitio}: el JS trae el selector de moneda y su campo de cambio`,
+    jsTxt.includes('data-selector-moneda') && jsTxt.includes('-cambio')
+      && ['PEN', 'USD', 'EUR', 'JPY'].every((m) => jsTxt.includes(`codigo:"${m}"`)));
 }
 
 console.log(`\nRESULTADO: ${ok} OK, ${fallos} fallos`);
