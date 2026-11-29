@@ -54,9 +54,9 @@ for (const sitio of sitios) {
   comprobar(`${sitio}: el JS trae las flechas que salen y el rollo al recibir`,
     jsTxt.includes('campo vecino') && jsTxt.includes('data-presentacion-recibir')
       && jsTxt.includes('data-llegado-unidades') && jsTxt.includes('data-costo-presentacion'));
-  // 29/11/2026: detalle del pedido a 1024 px y costo unitario mostrado hasta 4 decimales.
-  comprobar(`${sitio}: el JS trae el pedido ancho y el costo con 4 decimales`,
-    jsTxt.includes('ancho:"max-w-5xl",titulo:`Pedido #') && jsTxt.includes('maximumFractionDigits:4'));
+  // 29/11/2026: detalle del pedido a 1024 px (el dinero ya se muestra con 2 decimales, ver check siguiente).
+  comprobar(`${sitio}: el JS trae el pedido ancho`,
+    jsTxt.includes('ancho:"max-w-5xl",titulo:`Pedido #'));
   // 29/11/2026: el dinero se muestra con 2 decimales y el precio se da por presentación (precio del rollo).
   comprobar(`${sitio}: el JS trae el precio del rollo con 2 decimales`,
     js === '/assets/index-BADcv3Gq.js' && jsTxt.includes('maximumFractionDigits:2')

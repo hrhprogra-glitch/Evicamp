@@ -7,11 +7,11 @@
 
 ---
 
-## 29/11/2026 - Precio del rollo y dinero con 2 decimales (corrección a lo anterior) — HECHO Y PROBADO, SIN PUBLICAR
+## 29/11/2026 - Precio del rollo y dinero con 2 decimales (corrección a lo anterior) — HECHO Y PUBLICADO en los 3
 - El dueño: *«ese no es el precio mira el caso de PROMHIL SAC sigue diciendo 4.7116, ¿cómo un rollo va a costar solo 4.7 soles, no tiene sentido?... si es moneda no tiene cuadro decimales, máximo 1 o 2, ajustar eso no muestra bien el precio»*.
 - Tenía razón otra vez: estábamos mostrando el **costo por metro (S/ 4.7116)** en la columna del precio, al lado de «1 ROLLO x100 MT (100 M)». El precio del rollo es **S/ 471.16**. Además, dinero con 4 decimales no es presentable.
 - **Cambio:** nuevo `precioMostrado` (costo por unidad × factor de presentación) en detalle, PDF, HTML de WhatsApp y resumen; `solesCosto = soles` → siempre **2 decimales**. En el editor el campo muestra **471.16** con `step="0.01"` y al guardar se convierte de vuelta a **4.7116 por metro**. En Recibir el precio del rollo también se envía con 2 decimales. Lo guardado y los totales no cambian: **1 rollo × S/ 471.16 = S/ 471.16**.
-- **Probado:** `verificar-monedas-precio-localhost.mjs` **27/27** (ya no aparece 4.7116, el campo dice 471.16), regresión `verificar-facturas-compras-localhost.mjs` **TODO BIEN**, `tsc -b` y build local **`index-BADcv3Gq.js`** / `index-DjLebmIB.css`. Sin publicar ni push: esperando el OK del dueño.
+- **Probado:** `verificar-monedas-precio-localhost.mjs` **27/27** (ya no aparece 4.7116, el campo dice 471.16), regresión `verificar-facturas-compras-localhost.mjs` **TODO BIEN**, `tsc -b` y build local **`index-BADcv3Gq.js`** / `index-DjLebmIB.css`. Con OK del dueño (*«Sí, publicar en los 3»*) se subió a Nego, ecosistema y Evicamp: 22 archivos por sitio, nginx recargado e iconos repuestos. `verificar-bundles-salidas.mjs` se ajustó: el viejo marcador `maximumFractionDigits:4` ya no aplica (ahora el dinero lleva 2), se cambio por el hash del bundle + `maximumFractionDigits:2` ⇒ **48 OK / 0 fallos**. Sin SQL ni push; falta su revisión con Ctrl+F5.
 
 ## 29/11/2026 - El dueño tenía razón: faltaba el redondeo al EDITAR una compra ya ingresada — PUBLICADO en los 3
 - El dueño insistió: *«lo sigo viendo igual creo que no era necesario eso solo era entrar a la base de datos y corregirlo nada mas ya que eso estaba ingresado ya que si ingreso uno nuevo no pasara eso no?»*. Su pista **«si ingreso uno nuevo no pasara eso»** resultó cierta y reveló el faltante.
