@@ -1951,3 +1951,9 @@
 - **Ventana:** se agrandó solo el detalle del pedido de 768 a 1024 px; el dueño no pidió cambiar Recibir ni Enviar/Imprimir.
 - **Costo:** la captura mostraba cable NLT-PC 3 x 14, 100 M, «Costo u. S/ 4.71» y «Subtotal S/ 471.16». Explicado en simple: el número guardado era **4.7116** y la columna solo mostraba **4.71**; el subtotal sí usaba los 4 decimales. No era cambio de moneda ni error al recibir. Se decidió **mostrar el costo completo (hasta 4 decimales)** y no redondear el subtotal, para no cambiar el total ni la base.
 - **Hecho y probado:** 24/24 con ese dato falso, regresión de facturas OK, `tsc -b` OK, bundle local `index-BeMEGdsh.js`. Sin SQL ni push. El dueño eligió **«Sí, publicar en los 3»**: se subió a Nego, ecosistema y Evicamp con iconos repuestos y verificación **42 OK / 0 fallos**. Falta su revisión con Ctrl+F5.
+
+## 29/11/2026 (dueño: lo sigue viendo igual en ecosistema)
+- **Dueño:** *«lo sigo viendo igual en ecosistema»*. Al preguntarle, confirmó que era en el **navegador web** y que lo que seguía igual era el **costo unitario**. Después preguntó: *«es porque ya esta recibido ?? seria corregirlo nomas?»*.
+- **Comprobación (solo lectura):** el servidor de ecosistema sirve el bundle nuevo y la base tiene la compra #452920 con `costo_unit = 4.7116`. En un navegador limpio el detalle muestra **S/ 4.7116** y **S/ 471.16**, ventana de 1024 px. **No era por estar recibida** y no hay que corregir datos.
+- **Explicación en simple:** su navegador tenía guardada la copia vieja del sistema; el service worker la mostraba antes de ir al servidor.
+- **Decisión del dueño:** *«Sí, cámbialo y publícalo»*. Se cambió `public/sw.js` para pedir JS/CSS primero al servidor y usar la copia solo sin internet; se publicó en los 3 con verificación **45 OK / 0 fallos** y prueba sin internet 3/4 (fallo viejo, no regresión). Sin SQL ni push. Falta que cierre y abra la pestaña una vez.

@@ -8,6 +8,13 @@
 
 ---
 
+## 29/11/2026 — Queja que parecía de datos y era de caché (comprobar antes de corregir)
+- **Pedido del dueño:** *«lo sigo viendo igual en ecosistema»* y *«es porque ya está recibido?? sería corregirlo nomás?»*.
+- **Aciertos a repetir:** antes de tocar datos, comprobar por tres lados: (1) HTTP al servidor (`index.html`, bundle y `sw.js`), (2) lectura sola a la base con `fn_login` + REST (`costo_unit = 4.7116` en la compra #452920), y (3) **navegador limpio con puppeteer** leyendo el DOM del detalle: celda «S/ 4.7116», subtotal «S/ 471.16», ventana 1024 px. Eso demostró que servidor y base estaban bien y que la culpa era del caché del navegador. No cambiar datos porque el dueño lo pida: primero verificar.
+- **Trampa de esta máquina:** `fn_login` devuelve un **array** `[{token: ...}]`, no un objeto; leer `datos[0].token`. El path es `/rest/v1/rpc/fn_login` (no `/rpc/fn_login`, que devuelve HTML). Credenciales leídas de `.env.vps` y nunca impresas. Los `data-compra` son ids largos que terminan en el número del pedido (`1795895452920` → #452920).
+- **Arreglo:** `public/sw.js` pasó de copia-primero a **servidor-primero** con límite de 4 s para JS/CSS (las páginas ya lo eran); si falla, `caches.match(req)`. La copia se refresca con `cache.put` cuando llega respuesta OK. El hash del bundle **no cambió**, sí el contenido del SW; el número de versión sale de la lista de archivos, así que sigue `f7b18eec063f`. El SW nuevo toma control recién en la siguiente carga de la pestaña.
+- **Verificación:** ampliar `verificar-bundles-salidas.mjs` con marcadores del SW (el comentario y los dos `conLimite(fetch(req)...`) → **45 OK / 0 fallos** en los 3. Prueba sin internet `prueba-sin-internet-web.mjs` dio **3/4**: el 4.º («Caja busca AUTOTEST con copia local») ya fallaba antes, no es regresión. Sin SQL ni push.
+
 ## 29/11/2026 — Ventana del pedido y costo unitario con decimales (lección: medir antes de suponer)
 - **Pedido del dueño:** *«solo agranda mas la ventana flotante del pedido pendiente»* y, después de haber recibido una compra, *«el costo unitario no es el correcto… para ver de nuevo el detalle el costo unitario es otro»* con una captura.
 - **Aciertos a repetir:** medir la ventana en el DOM antes de tocarla (`getBoundingClientRect`): era 768 px y pasó a 1023 px con `max-w-5xl`. Leer la captura con visión para sacar los números exactos: cable NLT-PC 3 x 14, 100 M, «Costo u. S/ 4.71» y «Subtotal S/ 471.16». La queja parecía de moneda o de recepción, pero era **solo de formato**: el costo guardado tiene 4 decimales (4.7116) y la columna mostraba 2. Comprobar siempre que `cantidad × costo mostrado` cuadre con el subtotal mostrado.

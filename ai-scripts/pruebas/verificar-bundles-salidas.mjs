@@ -57,6 +57,13 @@ for (const sitio of sitios) {
   // 29/11/2026: detalle del pedido a 1024 px y costo unitario mostrado hasta 4 decimales.
   comprobar(`${sitio}: el JS trae el pedido ancho y el costo con 4 decimales`,
     jsTxt.includes('ancho:"max-w-5xl",titulo:`Pedido #') && jsTxt.includes('maximumFractionDigits:4'));
+  // 29/11/2026: el service worker pide JS/CSS al servidor antes que a la copia guardada,
+  // para no quedarse con la versión anterior del sistema. Sin internet sigue usando la copia.
+  const swTxt = await (await fetch(`${URLS[sitio]}/sw.js`, { cache: 'no-store' })).text();
+  const alServidor = (swTxt.match(/conLimite\(fetch\(req\), ESPERA_MAXIMA_MS\)/g) || []).length;
+  comprobar(`${sitio}: el SW trae lo nuevo primero y la copia solo sin internet`,
+    swTxt.includes('primero el servidor, para ver siempre la versión nueva')
+      && alServidor >= 2 && swTxt.includes('.catch(() => caches.match(req)'));
 }
 
 console.log(`\nRESULTADO: ${ok} OK, ${fallos} fallos`);

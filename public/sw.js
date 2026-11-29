@@ -49,6 +49,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Archivos del sistema (JS, CSS, imágenes): la copia guardada; si no está, el servidor
-  event.respondWith(caches.match(req).then((guardado) => guardado || fetch(req)));
+  // Archivos del sistema (JS, CSS, imágenes): primero el servidor, para ver siempre la versión nueva
+  // (29/11/2026: con la copia primero, el navegador seguía mostrando el bundle anterior aunque el
+  //  servidor ya tuviera el nuevo). Si no hay internet o tarda más de 4 s, se usa la copia guardada.
+  event.respondWith(
+    conLimite(fetch(req), ESPERA_MAXIMA_MS)
+      .then((respuesta) => {
+        if (respuesta && respuesta.ok) {
+          const copia = respuesta.clone();
+          void caches.open(CACHE).then((cache) => cache.put(req, copia));
+        }
+        return respuesta;
+      })
+      .catch(() => caches.match(req).then((guardado) => guardado || fetch(req)))
+  );
 });

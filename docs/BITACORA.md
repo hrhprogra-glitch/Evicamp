@@ -7,6 +7,12 @@
 
 ---
 
+## 29/11/2026 - El navegador mostraba la versión vieja en ecosistema — SW arreglado y publicado
+- El dueño dijo *«lo sigo viendo igual en ecosistema»* y preguntó si era *«porque ya está recibido?? sería corregirlo nomás?»*. Confirmó que era en el **navegador web** y que lo que seguía igual era el **costo unitario**.
+- **Comprobado sin escribir nada:** el servidor de ecosistema sirve el bundle nuevo `index-BeMEGdsh.js` y su `sw.js` también lo trae; la compra #452920 tiene `costo_unit = 4.7116` en la base. Abrí el sitio en un navegador limpio (solo lectura) y el detalle muestra **S/ 4.7116**, subtotal **S/ 471.16** y ventana de **1024 px**. O sea: **no es porque ya esté recibido**, no hay dato que corregir. Era la **copia vieja guardada en su navegador**: el service worker servía el JS/CSS de la copia antes de preguntar al servidor.
+- **Cambio con OK del dueño:** en `public/sw.js` los archivos del sistema (JS/CSS/imágenes) se piden **primero al servidor**, con el mismo límite de 4 s; la copia guardada se usa solo si no hay internet o el servidor no responde, y se refresca con la respuesta nueva. Las páginas ya funcionaban así. Sin SQL, sin tocar la API y sin push.
+- **Probado:** build OK (bundle sin cambios `index-BeMEGdsh.js`, SW versión `f7b18eec063f`); publicado en Nego, ecosistema y Evicamp con iconos repuestos; `verificar-bundles-salidas.mjs` ampliado con el marcador del SW → **45 OK / 0 fallos**. Prueba sin internet: **3/4** (el cuarto, «Caja busca AUTOTEST con copia local», ya fallaba antes de este cambio); sin errores JS. Falta que el dueño cierre y vuelva a abrir la pestaña una vez para que el SW nuevo tome control.
+
 ## 29/11/2026 - Ventana del pedido más grande y costo unitario con sus decimales — HECHO, PROBADO Y PUBLICADO en los 3
 - El dueño confirmó los arreglos anteriores (*«perfecto quedo perfecto»*) y pidió: *«solo agranda mas la ventana flotante del pedido pendiente»*. Después reportó: *«encontre otro error el costo unitario no es el correcto mira el caso de la ultima compra que registre»* y aclaró *«le puse que recibi pero para ver de nuevo el detalle el costo unitario es otro»*.
 - **Ventana:** la del detalle del pedido era la única que seguía con `max-w-3xl` (768 px); ahora usa `max-w-5xl` (**1024 px**), igual que el editor. Medido con datos falsos: 768 → 1023 px. No se tocó la ventana de Recibir ni la de enviar/imprimir.
