@@ -31,6 +31,18 @@ const compraPendiente = {
   compras_detalle: [{ id: 990099, product_id: '990150', product_name: 'MANGUERA PRUEBA IA', cantidad: 2, costo_unit: 75, batch_id: null }],
   archivos: null,
 };
+// Pedido ya recibido con costo con 4 decimales: 100 M x S/ 4.7116 = S/ 471.16 (caso de la captura del dueño 29/11).
+const compraRecibida = {
+  id: 800037, provider_id: null, proveedor: 'PROMAHIL S.A.C', estado: 'RECIBIDO', notas: '',
+  autor: 'PRUEBA IA', created_at: '2026-11-29T10:00:00.000Z', recibido_at: '2026-11-29T11:00:00.000Z',
+  recibido_por: 'Billy', documento: 'F001-1',
+  compras_detalle: [{
+    id: 990098, product_id: '990150', product_name: 'CABLE VULCANIZADO NLT-PC 3 X 14',
+    cantidad: 100, cantidad_recibida: 100, costo_unit: 4.7116,
+    presentacion: 'ROLLO x100 MT', presentacion_factor: 100, batch_id: 990098,
+  }],
+  archivos: null,
+};
 // Pedido ya armado en rollos: 1 ROLLO x100 MT a S/ 50 por rollo (S/ 0.50 por metro en la base).
 const compraRollo = {
   id: 800039, provider_id: null, proveedor: 'FERRETERA ROLLO IA', estado: 'PENDIENTE', notas: '',
@@ -115,7 +127,7 @@ try {
           escrituras.push({ ruta, metodo, cuerpo: fila });
           return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify(objetoOLista(req, { ...compraPendiente, ...fila })) });
         }
-        return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify([compraPendiente, compraRollo]) });
+        return responder(req, { status: 200, contentType: 'application/json', body: JSON.stringify([compraPendiente, compraRollo, compraRecibida]) });
       }
       if (ruta === '/rest/v1/compras_detalle' && metodo === 'POST') {
         const cuerpo = JSON.parse(req.postData() || '[]');
@@ -240,6 +252,24 @@ try {
   await pausa(500);
   const det = ultimo('/rest/v1/compras_detalle', 'POST');
   ok('Compras: US$ 20 × 3.75 se guarda como costo_unit 75', (Array.isArray(det) ? det[0] : det)?.costo_unit === 75, JSON.stringify(det));
+
+  // ---------- 2b) Costo con decimales: el detalle debe mostrarlo completo para que cuadre el subtotal ----------
+  // Al guardar, la lista queda en "Pendientes"; volvemos a "Todas" para ver la compra ya recibida.
+  await page.select('#filtro-compras', 'TODAS'); await pausa(200);
+  await page.waitForSelector('[data-compra="800037"]', { timeout: 10000 });
+  await abrir('[data-compra="800037"]');
+  await page.waitForSelector('[role="dialog"] table tbody tr', { timeout: 10000 });
+  const filaCosto = await page.evaluate(() => {
+    const tr = [...document.querySelectorAll('[role="dialog"] table tbody tr')]
+      .find((x) => (x.textContent || '').includes('CABLE VULCANIZADO NLT-PC 3 X 14'));
+    return [...(tr?.querySelectorAll('td') || [])].map((td) => (td.textContent || '').trim());
+  });
+  ok('Detalle muestra el costo unitario con 4 decimales (S/ 4.7116)',
+    filaCosto.some((t) => t.includes('4.7116')), JSON.stringify(filaCosto));
+  ok('Detalle: 100 M × S/ 4.7116 = S/ 471.16 (cuadra con el subtotal)',
+    filaCosto.some((t) => t.includes('471.16')), JSON.stringify(filaCosto));
+  await tecla('Escape');
+  await pausa(200);
 
   // ---------- 3) Compras: costo al recibir (va a fn_recibir_compra) ----------
   await page.waitForSelector('[data-compra="800038"]', { timeout: 10000 });

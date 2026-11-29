@@ -133,6 +133,10 @@ const prepararArchivo = async (a: ArchivoCompra): Promise<PreparadoArchivo> => {
 };
 
 const soles = (n: number) => `S/ ${formatearMonto((Number(n) || 0))}`;
+// 29/11/2026: el costo unitario se guarda con hasta 4 decimales (ej. S/ 4.7116 por metro).
+// Mostrarlo solo con 2 (S/ 4.71) hacía que 100 x 4.71 diera 471.00 mientras el subtotal decía 471.16.
+// Los subtotales y el total siguen calculándose con el número completo; aquí solo se muestra.
+const solesCosto = (n: number) => `S/ ${(Number(n) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 const fecha = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-');
 // Fase 1.1: con decimales = cualquier unidad decimal (kilo, litro, metro…; src/utils/unidades.ts)
 const esPeso = (p?: Pick<Product, 'unit' | 'control_type'>) => esDecimal(p);
@@ -313,7 +317,7 @@ const pdfDeCompra = async (c: Compra, empresa: string, unidades: Map<string, str
     doc.text(nombre, col.prod + 2, y);
     doc.text(`${cant} ${unidades.get(String(d.product_id)) || ''}`.trim(), col.cant, y, { align: 'right' });
     if (conPrecios) {
-      doc.text(soles(Number(d.costo_unit || 0)), col.costo, y, { align: 'right' });
+      doc.text(solesCosto(Number(d.costo_unit || 0)), col.costo, y, { align: 'right' });
       doc.text(soles(sub), col.sub - 2, y, { align: 'right' });
     }
     y += nombre.length * 5 + 2;
@@ -340,7 +344,7 @@ const htmlDeCompra = (c: Compra, empresa: string, unidades: Map<string, string>,
     const sub = cant * Number(d.costo_unit || 0);
     total += sub;
     return `<tr><td>${esc(d.product_name)}</td><td class="n">${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))}</td>`
-      + (conPrecios ? `<td class="n">${soles(Number(d.costo_unit || 0))}</td><td class="n b">${soles(sub)}</td>` : '') + '</tr>';
+      + (conPrecios ? `<td class="n">${solesCosto(Number(d.costo_unit || 0))}</td><td class="n b">${soles(sub)}</td>` : '') + '</tr>';
   }).join('');
   const datos = [
     ['Proveedor', c.proveedor || 'Sin proveedor'],
@@ -393,7 +397,7 @@ const ticketDeCompra = async (c: Compra, empresa: string, unidades: Map<string, 
     total += sub;
     return `<div class="item"><div class="nom">${esc(d.product_name)}</div>`
       + (conPrecios
-        ? `<div class="fila"><span>${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))} x ${soles(Number(d.costo_unit || 0))}</span><b>${soles(sub)}</b></div></div>`
+        ? `<div class="fila"><span>${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))} x ${solesCosto(Number(d.costo_unit || 0))}</span><b>${soles(sub)}</b></div></div>`
         : `<div class="fila"><span>Cantidad</span><b>${esc(cantidadPedida(d, cant, unidades.get(String(d.product_id)) || ''))}</b></div></div>`);
   }).join('');
   const datos = [
@@ -564,7 +568,7 @@ export const PanelCompras: React.FC<Props> = ({ productos, onStockActualizado })
     const recibida = c.estado === 'RECIBIDO';
     const lineas = c.compras_detalle.map((d) => {
       const cant = recibida ? (d.cantidad_recibida ?? 0) : d.cantidad;
-      return `- ${cantidadPedida(d, Number(cant), unidadPorId.get(String(d.product_id)) || '')} x ${d.product_name}${conPrecios ? ` (S/ ${formatearMonto((Number(d.costo_unit) || 0))} c/u)` : ''}`;
+      return `- ${cantidadPedida(d, Number(cant), unidadPorId.get(String(d.product_id)) || '')} x ${d.product_name}${conPrecios ? ` (${solesCosto(Number(d.costo_unit) || 0)} c/u)` : ''}`;
     }).join('\n');
     const total = totalDe(c.compras_detalle.map((d) => ({ cantidad: recibida ? Number(d.cantidad_recibida ?? 0) : d.cantidad, costo_unit: d.costo_unit })));
     const texto = [
@@ -1051,7 +1055,7 @@ const DetalleCompra: React.FC<{
 
   return (
     <>
-    <Ventana cuerpo={cuerpo} titulo={`Pedido #${String(c.id).slice(-6)} · ${c.estado}`} onCerrar={onCerrar}
+    <Ventana cuerpo={cuerpo} ancho="max-w-5xl" titulo={`Pedido #${String(c.id).slice(-6)} · ${c.estado}`} onCerrar={onCerrar}
       pie={<>{botones.length === 0 && <span className="mr-auto self-center text-[10px] font-bold uppercase text-[var(--color-muted)]">Solo lectura · Esc para cerrar</span>}
         {botones.map((b, i) => (
           <button key={b.clave} id={`btn-detalle-${b.clave}`} type="button" data-nav={`${FILA_PIE},${i}`} onClick={b.hacer}
@@ -1116,7 +1120,7 @@ const DetalleCompra: React.FC<{
               <td className="py-2 px-2 text-right font-black whitespace-nowrap">{f.mostrar} <span className="text-[10px] text-[var(--color-muted)]">{unidades.get(String(f.product_id))}</span>
                 {f.presentacion && <span data-presentacion-pedido className="block text-[10px] font-bold text-[var(--color-info)]">{cantidadPedida(f, f.mostrar, unidades.get(String(f.product_id)) || '')}</span>}</td>
               {!soloRecibe && <>
-                <td className="py-2 px-2 text-right font-bold text-[var(--color-muted)]">{soles(f.costo_unit)}</td>
+                <td className="py-2 px-2 text-right font-bold text-[var(--color-muted)]">{solesCosto(f.costo_unit)}</td>
                 <td className="py-2 pl-2 text-right font-black">{soles(f.mostrar * Number(f.costo_unit))}</td>
               </>}
             </tr>

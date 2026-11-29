@@ -7,6 +7,14 @@
 
 ---
 
+## 29/11/2026 - Ventana del pedido más grande y costo unitario con sus decimales — HECHO Y PROBADO, SIN PUBLICAR
+- El dueño confirmó los arreglos anteriores (*«perfecto quedo perfecto»*) y pidió: *«solo agranda mas la ventana flotante del pedido pendiente»*. Después reportó: *«encontre otro error el costo unitario no es el correcto mira el caso de la ultima compra que registre»* y aclaró *«le puse que recibi pero para ver de nuevo el detalle el costo unitario es otro»*.
+- **Ventana:** la del detalle del pedido era la única que seguía con `max-w-3xl` (768 px); ahora usa `max-w-5xl` (**1024 px**), igual que el editor. Medido con datos falsos: 768 → 1023 px. No se tocó la ventana de Recibir ni la de enviar/imprimir.
+- **Costo unitario:** no era problema de moneda ni de la recepción. El sistema guarda el costo con hasta 4 decimales (ej. **S/ 4.7116** por metro), pero la columna «Costo u.» lo mostraba con 2 (**S/ 4.71**); el subtotal sí usaba el número completo (**100 M × 4.7116 = S/ 471.16**), por eso no cuadraba. Se añadió `solesCosto` (2 a 4 decimales, sin ceros sobrantes) en el detalle, el PDF, el HTML de WhatsApp y el resumen de texto. Los cálculos y lo que se guarda no cambian.
+- Caso de la captura: pedido #452920 de PROMAHIL, cable NLT-PC 3 x 14, 100 M, antes «S/ 4.71 / S/ 471.16»; ahora «S/ 4.7116 / S/ 471.16».
+- Prueba ampliada `verificar-monedas-precio-localhost.mjs` con esa compra falsa: **24/24**, 0 errores JS, 6 escrituras esperadas. Regresión `verificar-facturas-compras-localhost.mjs` OK (botones en una fila y visor de facturas intactos). `tsc -b` y build local **`index-BeMEGdsh.js` / `index-DjLebmIB.css`**.
+- `graphify update .` rechazado otra vez por la guarda de encogimiento (4779 vs 5412 nodos); caché restaurada con `git checkout -- graphify-out`, sin `--force`. **Sin SQL, sin publicar y sin push**: esperando el OK del dueño para subir el bundle a los 3 sitios.
+
 ## 29/11/2026 - Flechas del selector y precio/rollo al recibir — HECHO Y PROBADO, SIN PUBLICAR
 - El dueño reportó: *«cuando seleciono el simbolo de soles para cambiar la moneda y presiono las flechas de arriba y al costado se queda atrapado no puedo ni subir y bajar arreglar eso»* y *«agregue un precio a la hora de crear la lista pero cuando pongo recibir el precio cambia arreglar eso tambien se mantiene en precio y no dice rollo y la cantidad arregla eso tambien»*.
 - Preguntado con un ejemplo (1 ROLLO de 100 m a S/ 50), eligió **«Rollo y su precio»**: en Recibir se dice «1 ROLLO x100 MT (100 M)», se escriben rollos y precio por rollo; por detrás se siguen guardando metros y soles por metro.

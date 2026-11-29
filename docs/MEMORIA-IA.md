@@ -8,6 +8,14 @@
 
 ---
 
+## 29/11/2026 — Ventana del pedido y costo unitario con decimales (lección: medir antes de suponer)
+- **Pedido del dueño:** *«solo agranda mas la ventana flotante del pedido pendiente»* y, después de haber recibido una compra, *«el costo unitario no es el correcto… para ver de nuevo el detalle el costo unitario es otro»* con una captura.
+- **Aciertos a repetir:** medir la ventana en el DOM antes de tocarla (`getBoundingClientRect`): era 768 px y pasó a 1023 px con `max-w-5xl`. Leer la captura con visión para sacar los números exactos: cable NLT-PC 3 x 14, 100 M, «Costo u. S/ 4.71» y «Subtotal S/ 471.16». La queja parecía de moneda o de recepción, pero era **solo de formato**: el costo guardado tiene 4 decimales (4.7116) y la columna mostraba 2. Comprobar siempre que `cantidad × costo mostrado` cuadre con el subtotal mostrado.
+- **Arreglo:** `solesCosto` (2 a 4 decimales, sin ceros sobrantes) en el detalle, PDF, HTML de WhatsApp y resumen de texto. **No** redondear el subtotal ni tocar lo guardado: el total de la compra se mantiene. La ventana agrandada es solo la del detalle; Recibir y Enviar se dejaron igual porque el dueño no los pidió.
+- **Error propio de la prueba:** al buscar la compra recibida falsa no aparecía. Causa: al guardar una lista, `PanelCompras` pone el filtro en `PENDIENTE` (línea ~845); había que seleccionar `TODAS` en `#filtro-compras` antes de buscar. Resultado final **24/24**, regresión de facturas OK, bundle **`index-BeMEGdsh.js`**.
+- **Compilación en esta máquina:** `npm run build` y `tsc -b` fallan porque `tsc` no está en PATH y no hay `node_modules/.bin`. Usar `node node_modules/typescript/bin/tsc -b` y, si pasa, `node node_modules/vite/bin/vite.js build`.
+- **Repetir:** `graphify update .` sigue rechazado por la guarda de encogimiento (4779 vs 5412 nodos); restaurar con `git checkout -- graphify-out` y **nunca** `--force`. Sin SQL, sin publicar y sin push sin el OK del dueño en ese momento.
+
 ## 29/11/2026 — Flechas y presentación al recibir (trampas nuevas)
 - **Pedido del dueño:** al elegir soles en el selector y apretar flechas de arriba/lado, el foco quedaba atrapado y no podía subir ni bajar por el formulario. Además, al crear una lista con precio y luego «Recibir», el precio cambiaba y no decía rollo ni la cantidad.
 - **Lo que funcionó:** en `SelectorMonedaPrecio.tsx` las flechas van al campo vecino (`↑`/`←` al anterior, `↓`/`→` al siguiente) usando la lista de enfocables dentro del `[role="dialog"]`; `Enter`/`Espacio` llama a `showPicker()`. El foco ya no se queda en el `<select>`. En `PanelCompras.tsx` las filas de Recibir se convierten a la presentación pedida (`cantidad / factor`, `costo × factor`) y al enviar se vuelve a metros y soles por metro.

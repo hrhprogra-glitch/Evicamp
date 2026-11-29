@@ -1945,3 +1945,9 @@
 - **Decisión:** con el ejemplo «1 ROLLO de 100 m a S/ 50» eligió **«Rollo y su precio»**: en Recibir se ve y se escribe en rollos; el sistema sigue guardando metros y soles por metro, sin tocar la base.
 - **Comportamiento nuevo:** las flechas salen al campo vecino y no atrapan el foco; para cambiar moneda con teclado se abre la lista con Enter/Espacio, se elige con flechas y se confirma con Enter. Falta que el dueño lo confirme en pantalla.
 - **Hecho y probado:** 22/22 con datos falsos, 0 errores JS, regresión de Compras OK, `tsc -b` OK, build local `index-1gvr_IDC.js`. Sin SQL ni push. El dueño eligió **«Sí, publicar en los 3»**: se subió a Nego, ecosistema y Evicamp con iconos repuestos y verificación **39 OK / 0 fallos**. Falta su revisión con Ctrl+F5.
+
+## 29/11/2026 (dueño: ventana más grande y costo unitario que no cuadraba)
+- **Dueño:** *«perfecto quedo perfecto solo agranda mas la ventana flotante del pedido pendiente»*. Después: *«encontre otro error el costo unitario no es el correcto mira el caso de la ultima compra que registre»* y, al aclarar, *«le puse que recibi pero para ver de nuevo el detalle el costo unitario es otro»* (envió una captura del pedido #452920 de PROMAHIL).
+- **Ventana:** se agrandó solo el detalle del pedido de 768 a 1024 px; el dueño no pidió cambiar Recibir ni Enviar/Imprimir.
+- **Costo:** la captura mostraba cable NLT-PC 3 x 14, 100 M, «Costo u. S/ 4.71» y «Subtotal S/ 471.16». Explicado en simple: el número guardado era **4.7116** y la columna solo mostraba **4.71**; el subtotal sí usaba los 4 decimales. No era cambio de moneda ni error al recibir. Se decidió **mostrar el costo completo (hasta 4 decimales)** y no redondear el subtotal, para no cambiar el total ni la base.
+- **Hecho y probado:** 24/24 con ese dato falso, regresión de facturas OK, `tsc -b` OK, bundle local `index-BeMEGdsh.js`. Sin SQL ni push; falta el OK del dueño para publicar en los 3 sitios.
