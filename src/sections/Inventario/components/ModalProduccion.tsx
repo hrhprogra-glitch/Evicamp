@@ -16,7 +16,7 @@ import { ChefHat, Boxes, Plus, Trash2, X, Search, ChevronDown, Layers } from 'lu
 import { supabase } from '../../../db/supabase';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
 import { avisar, confirmar } from '../../../utils/dialogos';
-import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
+import { buscarYOrdenar } from '../../../utils/busqueda';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
 import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
 import { formatearCantidad } from '../../../utils/formato';
@@ -183,11 +183,8 @@ export const ModalProduccion: React.FC<Props> = ({ isOpen, onClose, onSuccess, p
   const candidatos = useMemo(() => {
     const t = busqueda.trim();
     if (!t) return [];
-    return productos
-      .filter((p) => p.activo !== false && String(p.id) !== editId && p.tipoCompuesto !== 'COMBO')
-      .filter((p) => coincideBusqueda([p.name, p.code, p.barcode, p.marca], t))
-      .sort((a, b) => puntajeBusqueda([b.name, b.code, b.barcode, b.marca], t) - puntajeBusqueda([a.name, a.code, a.barcode, a.marca], t))
-      .slice(0, 12);
+    const base = productos.filter((p) => p.activo !== false && String(p.id) !== editId && p.tipoCompuesto !== 'COMBO');
+    return buscarYOrdenar(base, t, (p) => [p.name, p.code, p.barcode, p.marca]).slice(0, 12);
   }, [productos, busqueda, editId]);
 
   const elegirInsumo = (p: Product) => {

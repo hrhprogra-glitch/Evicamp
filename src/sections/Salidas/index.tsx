@@ -7,7 +7,7 @@ import { ModalFusionarSalidas } from './components/ModalFusionarSalidas';
 import { ModalDetalleSalida } from './components/ModalDetalleSalida';
 import { conNombreClienteNota } from './clienteNota';
 import type { Salida, SalidaFusion, TipoSalida, EstadoSalida } from './types';
-import { coincideBusqueda, puntajeBusqueda } from '../../utils/busqueda';
+import { buscarYOrdenar } from '../../utils/busqueda';
 
 interface SalidasProps {
   salidaIdInicial?: number;
@@ -132,7 +132,6 @@ export const Salidas: React.FC<SalidasProps> = ({ salidaIdInicial, onVolver }) =
 
   // Filtrado
   const salidasFiltradas = useMemo(() => {
-    const q = busqueda.trim();
     const camposSalida = (s: Salida) => [
       s.codigo, s.customer?.name, s.customer?.dni, s.customer?.ruc, s.bien?.nombre, s.direccion,
       ...(s.trabajadores || []).map((t) => t.trabajador?.nombre),
@@ -142,11 +141,10 @@ export const Salidas: React.FC<SalidasProps> = ({ salidaIdInicial, onVolver }) =
       if (filtroTipo !== 'TODOS' && s.tipo !== filtroTipo) return false;
       if (filtroEstado !== 'TODOS' && s.estado !== filtroEstado) return false;
       if (filtroFecha && String(s.fecha || '').slice(0, 10) !== filtroFecha) return false;
-      if (q) return coincideBusqueda(camposSalida(s), q);
       return true;
     });
-    if (q) result.sort((a, b) => puntajeBusqueda(camposSalida(b), q) - puntajeBusqueda(camposSalida(a), q));
-    return result;
+    // Puntaje una sola vez por salida (antes se recalculaba en cada comparación: segundos por tecla)
+    return buscarYOrdenar(result, busqueda, camposSalida);
   }, [salidas, filtroTipo, filtroEstado, filtroFecha, busqueda]);
 
   // Métricas (cuadros de la cabecera)

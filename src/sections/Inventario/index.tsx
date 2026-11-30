@@ -4,7 +4,7 @@ import { BOTONES_INVENTARIO } from './tecladoInventario';
 import { escalasValidas } from '../../utils/preciosCantidad';
 import { presentacionesValidas } from '../../utils/presentaciones';
 import { traerTodo } from '../../utils/traerTodo';
-import { coincideBusqueda, puntajeBusqueda } from '../../utils/busqueda';
+import { buscarYOrdenar } from '../../utils/busqueda';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Package, Layers, Box, AlertTriangle, LayoutGrid, Plus, Database, Activity, Users, ShoppingCart, ChefHat, ArrowRightLeft, Wrench } from 'lucide-react';
 import { supabase } from '../../db/supabase';
@@ -263,15 +263,7 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
   // LÓGICA MAESTRA DE FILTRADO Y ORDENAMIENTOñ
   const filteredProducts = useMemo(() => {
     let result = [...products];
-    const hayBusqueda = Boolean(searchQuery && searchQuery.trim());
     const camposBusqueda = (p: any) => [p.name, p.code, p.barcode, p.marca, p.modelo, p.medida, p.laboratorio, p.ubicacion];
-
-    if (hayBusqueda) {
-      result = result.filter(p => {
-        if (!p) return false;
-        return coincideBusqueda(camposBusqueda(p), searchQuery);
-      });
-    }
 
     if (filtroCategoria) {
       const catSel = filtroCategoria.trim().toUpperCase();
@@ -293,13 +285,7 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
       result = result.filter(p => p.unit !== 'CONSUMO' && p.quantity > 0 && p.vendido30 === 0);
     }
 
-    result.sort((a, b) => {
-      // Con búsqueda activa, lo más parecido va primero; el orden elegido desempata.
-      if (hayBusqueda) {
-        const pb = puntajeBusqueda(camposBusqueda(b), searchQuery);
-        const pa = puntajeBusqueda(camposBusqueda(a), searchQuery);
-        if (pb !== pa) return pb - pa;
-      }
+    return buscarYOrdenar(result, searchQuery, camposBusqueda, (a, b) => {
       if (filtroOrden === 'RECIENTES') return (Number(b.id) || 0) - (Number(a.id) || 0);
       if (filtroOrden === 'NOMBRE_ASC') return a.name.localeCompare(b.name);
       if (filtroOrden === 'NOMBRE_DESC') return b.name.localeCompare(a.name);
@@ -311,8 +297,6 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
       if (filtroOrden === 'PLATA_PARADA') return (b.quantity * b.cost) - (a.quantity * a.cost);
       return (Number(b.id) || 0) - (Number(a.id) || 0);
     });
-
-    return result;
   }, [products, searchQuery, filtroCategoria, filtroEstado, filtroOrden]);
 
   // Fase 2.4: para el filtro "Sin ventas (30 días)" de la pestaña Lotes

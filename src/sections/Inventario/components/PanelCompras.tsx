@@ -18,7 +18,7 @@ import { imprimirTicket80mm } from '../../../utils/impresion';
 import { supabase } from '../../../db/supabase';
 import { usePermiso, useEmpleado, avisarSinPermiso } from '../../../utils/permisos';
 import { avisar, confirmar } from '../../../utils/dialogos';
-import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
+import { buscarYOrdenar, coincideBusqueda } from '../../../utils/busqueda';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
 import { PaginacionSobrio } from '../../../components/PaginacionSobrio';
 import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
@@ -1471,9 +1471,11 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
   const enLista = new Set(items.map((i) => i.product_id));
   const disponibles = productos;
   const resultados = !abierto ? [] : busqueda.trim()
-    ? disponibles
-        .filter((p) => coincideBusqueda([p.name, p.code, p.barcode, (p as any).marca, (p as any).modelo, (p as any).medida, (p as any).laboratorio, (p as any).ubicacion], busqueda))
-        .sort((a, b) => puntajeBusqueda([b.name, b.code, b.barcode, (b as any).marca, (b as any).modelo, (b as any).medida, (b as any).laboratorio, (b as any).ubicacion], busqueda) - puntajeBusqueda([a.name, a.code, a.barcode, (a as any).marca, (a as any).modelo, (a as any).medida, (a as any).laboratorio, (a as any).ubicacion], busqueda))
+    ? buscarYOrdenar(
+        disponibles,
+        busqueda,
+        (p) => [p.name, p.code, p.barcode, (p as any).marca, (p as any).modelo, (p as any).medida, (p as any).laboratorio, (p as any).ubicacion],
+      )
     : [...disponibles].sort((a, b) => Number(b.unit !== 'CONSUMO' && Number(b.quantity) <= Number(b.minStock)) - Number(a.unit !== 'CONSUMO' && Number(a.quantity) <= Number(a.minStock))
       || a.name.localeCompare(b.name));
   useEffect(() => { setMarcado(-1); }, [busqueda]);

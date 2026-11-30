@@ -8,6 +8,14 @@
 
 ---
 
+## 30/11/2026 — Antes de "optimizar", medir: la lentitud estaba en la búsqueda tolerante, no en el teclado
+- **Pedido del dueño:** al escribir en los buscadores de las sesiones, sobre todo en ecosistema, *«las letras se sienten lentas y la operación torpe»*; pidió revisar primero y corregir con cuidado.
+- **Cómo se encontró:** con 4000 salidas falsas (sin tocar la base) medí **15 124 ms por letra** y usé el perfil de Chrome. El 82 % del tiempo estaba en `contieneAprox` (`src/utils/busqueda.ts`), que probaba la distancia de edición en **todas las posiciones y largos** de cada palabra. Las pantallas además hacían `filter(coincide).sort((a,b) => puntaje(b) - puntaje(a))`, que **recalcula el puntaje dos veces por comparación**, y reconstruían la lista de campos en cada llamada. No era el service worker ni los oyentes de teclado: eso ya se había descartado midiendo Inventario (2–15 ms).
+- **Lección:** un buscador "inteligente" (tolera letras faltantes, palabras en cualquier orden, símbolos) puede ser carísimo si compara cada pedazo de texto contra el término. Antes de tocar la interfaz, perfilar y atacar la función que acumula tiempo.
+- **Arreglo:** `contieneAprox` en una sola pasada texto × término (se permite empezar en cualquier posición, igual que antes); término preparado **una vez por búsqueda**; caché con tope de texto normalizado/compactado; nuevo `buscarYOrdenar()` que puntúa una sola vez por fila y usa el orden de la pantalla como desempate. Se aplicó a ~30 buscadores. Se quitaron dos comparaciones con errores sobre el texto combinado (el más largo y el que más pesaba); cada campo ya se revisa con tolerancia.
+- **Comprobación de que no cambia nada visible:** comparé el motor de `HEAD` contra el nuevo en **1 056 casos** (productos/salidas, tildes, códigos, typos, multi-palabra): mismas coincidencias y **0 diferencias de orden** en 50 términos.
+- **Resultado:** Salidas 4000 filas **15 124 → 72 ms** por letra; con CPU 4× **~5 600 → ~400 ms**; Inventario 3000 productos **6–16 ms**. Prueba funcional: solo salen coincidencias, el aviso de vacío aparece y las flechas no rompen el foco. `tsc -b` limpio, build **`index-IKwH3v8-.js` / `index-DjLebmIB.css`**, regresiones 30/30 y facturas OK. Sin publicar: **pedir OK antes de subir el bundle a los 3 sitios**.
+
 ## 29/11/2026 — Si algo "no se actualiza hasta recargar", revisar el filtro antes de culpar al dato
 - **Pedido del dueño:** *«cuando ingreso una compra y pongo que ya la recibí no se actualiza el costo unitario ni el total... para verlo tengo que recargar... puede confundir que no lo ingresé»*.
 - **Lección:** la queja describía una desaparición, no un dato viejo. `setFiltro('PENDIENTE')` al guardar una compra nueva + pasar a RECIBIDO al recibirla = la fila se oculta. Recargar reinicia el filtro a `'TODAS'` y "milagrosamente" aparece correcta. **Ante un "hay que recargar", mirar el estado del filtro**: suele ser la vista, no la base.

@@ -7,7 +7,7 @@ import { filaEnMedio } from '../../../utils/flechasEspaciales';
 import React, { useMemo, useState } from 'react';
 import { Edit, Plus, Trash2, ChevronLeft, ChevronRight, FilterX, MapPin, Search, X } from 'lucide-react';
 import type { Cliente, Fiado, GrupoClientes } from '../types';
-import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
+import { buscarYOrdenar } from '../../../utils/busqueda';
 import { formatearMonto } from '../../../utils/formato';
 
 interface Props {
@@ -48,23 +48,18 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, fiados, grupos = []
   const [orden, setOrden] = useState<'RECIENTES' | 'A-Z' | 'DEUDA'>('RECIENTES');
   const [pagina, setPagina] = useState(1);
 
-  const filas = useMemo(() => {
+  // La deuda y el último crédito se calculan UNA vez por datos (no en cada letra que se escribe).
+  const conResumen = useMemo(() => {
     const nombreGrupo = new Map(grupos.map((g) => [g.id, g.nombre]));
-    const conResumen = clientes.map((c) => ({ c, grupo: c.grupoId ? nombreGrupo.get(c.grupoId) || '' : '', ...resumenDeCliente(c, fiados) }));
-    const texto = busqueda.trim();
-    let lista = texto
-      ? conResumen
-          .filter(({ c, grupo }) => coincideBusqueda([c.nombre, c.dni, c.ruc, c.telefono, c.referencia, c.direccion, grupo], texto))
-          .sort((a, b) => puntajeBusqueda([b.c.nombre, b.c.dni, b.c.ruc, b.c.telefono, b.c.referencia, b.c.direccion, b.grupo], texto) - puntajeBusqueda([a.c.nombre, a.c.dni, a.c.ruc, a.c.telefono, a.c.referencia, a.c.direccion, a.grupo], texto))
-      : conResumen;
+    return clientes.map((c) => ({ c, grupo: c.grupoId ? nombreGrupo.get(c.grupoId) || '' : '', ...resumenDeCliente(c, fiados) }));
+  }, [clientes, fiados, grupos]);
+
+  const filas = useMemo(() => {
+    const campos = ({ c, grupo }: (typeof conResumen)[number]) => [c.nombre, c.dni, c.ruc, c.telefono, c.referencia, c.direccion, grupo];
+    let lista = conResumen;
     if (filtro === 'CON_DEUDA') lista = lista.filter((x) => x.deuda > 0.05);
     if (filtro === 'SIN_DEUDA') lista = lista.filter((x) => x.deuda <= 0.05);
-    return [...lista].sort((a, b) => {
-      if (texto) {
-        const pb = puntajeBusqueda([b.c.nombre, b.c.dni, b.c.ruc, b.c.telefono, b.c.referencia, b.c.direccion, b.grupo], texto);
-        const pa = puntajeBusqueda([a.c.nombre, a.c.dni, a.c.ruc, a.c.telefono, a.c.referencia, a.c.direccion, a.grupo], texto);
-        if (pb !== pa) return pb - pa;
-      }
+    return buscarYOrdenar(lista, busqueda, campos, (a, b) => {
       if (orden === 'RECIENTES') return (Number(b.c.id) || 0) - (Number(a.c.id) || 0);
       if (orden === 'DEUDA') {
         const diff = b.deuda - a.deuda;
@@ -73,7 +68,7 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, fiados, grupos = []
       }
       return a.c.nombre.localeCompare(b.c.nombre, 'es');
     });
-  }, [clientes, fiados, grupos, busqueda, filtro, orden]);
+  }, [conResumen, busqueda, filtro, orden]);
 
   const totalPaginas = Math.max(1, Math.ceil(filas.length / POR_PAGINA));
   const paginaReal = Math.min(pagina, totalPaginas);

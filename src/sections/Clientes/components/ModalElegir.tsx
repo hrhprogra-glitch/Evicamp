@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
-import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
+import { buscarYOrdenar } from '../../../utils/busqueda';
 import { CuerpoVentana, CajaLista, FilaLista, LineaDato, claseBuscadorBarra } from '../../../components/ListaVentana';
 
 export interface OpcionElegir { id: string; titulo: string; subtitulo?: string; buscar?: (string | undefined)[] }
@@ -32,12 +32,8 @@ export const ModalElegir: React.FC<Props> = ({ abierta, titulo, ayuda, opciones,
   }, [abierta]);
 
   const visibles = useMemo(() => {
-    const texto = busqueda.trim();
-    const base = texto
-      ? opciones
-          .filter((o) => coincideBusqueda([o.titulo, o.subtitulo, ...(o.buscar || [])], texto))
-          .sort((a, b) => puntajeBusqueda([b.titulo, b.subtitulo, ...(b.buscar || [])], texto) - puntajeBusqueda([a.titulo, a.subtitulo, ...(a.buscar || [])], texto))
-      : opciones;
+    // Puntaje una sola vez por opción (antes se recalculaba en cada comparación)
+    const base = buscarYOrdenar(opciones, busqueda, (o) => [o.titulo, o.subtitulo, ...(o.buscar || [])]);
     return base.slice(0, 150);
   }, [opciones, busqueda]);
 

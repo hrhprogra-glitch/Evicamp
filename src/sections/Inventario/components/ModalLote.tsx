@@ -1,4 +1,4 @@
-import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
+import { buscarYOrdenar, coincideBusqueda } from '../../../utils/busqueda';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
 import SelectorMonedaPrecio from '../../../components/SelectorMonedaPrecio';
 import { esOtraMoneda, nombreMonedaPrecio, precioEnSoles, simboloMonedaPrecio, tipoCambioValido, type MonedaPrecio } from '../../../utils/monedaPrecio';
@@ -492,16 +492,11 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
   if (!isOpen) return null;
 
   // Motor de filtrado ultra-rápido (EXCLUYE LOS PRODUCTOS DE CONSUMO INTERNO)
-  const filteredProducts = productos
-    .filter(p => {
-      if (p.unit === 'CONSUMO') return false; // <-- BLOQUEO ESTRICTO: NO MOSTRAR CONSUMO AQUÍ
-      if (!searchQuery.trim()) return true;
-      return coincideBusqueda([p.name, p.code, p.barcode, p.marca, p.modelo, p.medida, p.laboratorio, p.ubicacion], searchQuery);
-    })
-    .sort((a, b) => {
-      if (!searchQuery.trim()) return 0;
-      return puntajeBusqueda([b.name, b.code, b.barcode, b.marca, b.modelo, b.medida, b.laboratorio, b.ubicacion], searchQuery) - puntajeBusqueda([a.name, a.code, a.barcode, a.marca, a.modelo, a.medida, a.laboratorio, a.ubicacion], searchQuery);
-    });
+  const filteredProducts = buscarYOrdenar(
+    productos.filter((p) => p.unit !== 'CONSUMO'), // <-- BLOQUEO ESTRICTO: NO MOSTRAR CONSUMO AQUÍ
+    searchQuery,
+    (p) => [p.name, p.code, p.barcode, p.marca, p.modelo, p.medida, p.laboratorio, p.ubicacion],
+  );
 
   const textoProveedor = proveedor.trim().toUpperCase();
   const filteredProveedores = proveedoresActivos

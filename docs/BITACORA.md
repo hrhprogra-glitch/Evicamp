@@ -7,6 +7,19 @@
 
 ---
 
+## 30/11/2026 - Los buscadores ya no se traban al escribir (motor reescrito) — HECHO Y PROBADO, SIN PUBLICAR
+- El dueño: al escribir en los buscadores de las sesiones (sobre todo en ecosistema) *«las letras se sienten lentas y la operación torpe»*. Pidió revisar qué pasaba antes de tocar y corregir con cuidado.
+- **Medido primero, sin adivinar.** En local con 4000 salidas falsas cada letra tardaba **15 124 ms**; el perfil mostró que la mayor parte del tiempo estaba en `contieneAprox` de `src/utils/busqueda.ts`: la búsqueda "con letras faltantes" probaba la distancia de edición en **todas las posiciones y largos** de cada palabra, miles de veces por tecla. Además cada pantalla calculaba el puntaje **2 veces por comparación** del ordenamiento y reconstruía la lista de campos en cada llamada. No era el service worker ni los oyentes de teclado.
+- **Arreglo (sin cambiar lo que encuentra):**
+  1. `contieneAprox` pasó a una sola pasada texto × término que permite empezar en cualquier posición: mismo resultado, mucho menos trabajo.
+  2. El término se prepara **una vez por búsqueda** (no una vez por fila).
+  3. Caché de texto normalizado y compactado (con tope de 120 000, se reinicia solo), porque al escribir se repiten las mismas palabras miles de veces.
+  4. Nuevo `buscarYOrdenar()`: filtra y ordena calculando el puntaje **una sola vez por fila**, con el orden elegido como desempate. Aplicado a Salidas, Inventario, Clientes, Proveedores, Cotizaciones, Conteos, Caja (Terminal, Cobro, Elegir cliente), Fiado, Encargos, Lotes, Traspasos, Producción, Compras y las ventanas de detalle/devolución.
+  5. Se quitaron dos comparaciones "con errores" sobre el texto combinado de todos los campos (el texto más largo era el que más trababa); cada campo ya se revisa con tolerancia.
+- **Comprobado que no cambia el comportamiento:** comparé el motor anterior (`HEAD`) con el nuevo en **1 056 casos** (productos y salidas, tildes, códigos, typos, multi-palabra): **1 056 coinciden** (encuentra / no encuentra) y **0 diferencias de orden** en los 50 términos probados.
+- **Medición después:** Salidas con 4000 filas: **15 124 ms → 72 ms por letra** (CPU normal); con CPU frenada 4× (celular lento): **~5 600 ms → ~400 ms**. Inventario con 3000 productos: **6–16 ms por letra**. Búsqueda funcional: «andes» y «billy» muestran solo coincidencias (0 filas erradas), un término inexistente da 0 filas con aviso, y las flechas no rompen el foco. La primera medición mejoró a ~500 ms y seguía pesada por la segunda pasada "con errores" sobre el texto combinado; al quitarla bajó a 67 ms.
+- **Probado:** `tsc -b` limpio y build local **`index-IKwH3v8-.js` / `index-DjLebmIB.css`**. Regresión `verificar-monedas-precio-localhost.mjs` **30/30** (0 errores JS, 6 escrituras esperadas) y `verificar-facturas-compras-localhost.mjs` **TODO BIEN** (la primera corrida falló por tiempo de espera de la fila; la segunda pasó completa: es inestable, no regresión). Sin SQL, sin publicar y sin push: falta el OK del dueño para subir el bundle.
+
 ## 30/11/2026 - La compra recién recibida desaparecía de la lista — HECHO Y PUBLICADO en los 3
 - El dueño: *«cuando ingreso una compra y pongo que ya la recibí no se actualiza el costo unitario ni el total, para verlo tengo que recargar... tiene que verse ni bien se ingresa porque puede confundir que no lo ingresé»*.
 - **Causa encontrada y reproducida:** al guardar una compra nueva el filtro queda en **PENDIENTES** (`setFiltro('PENDIENTE')` en `onCerrar` del editor). Al recibirla pasa a **RECIBIDO**, el filtro la oculta y desaparece de la lista. Al recargar, el filtro vuelve a "Todas" y reaparece con el costo y total ya actualizados: justo lo que describió.

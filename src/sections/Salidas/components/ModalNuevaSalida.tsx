@@ -9,7 +9,7 @@ import { avisar } from '../../../utils/dialogos';
 import { useEmpleado } from '../../../utils/permisos';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
 import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
-import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
+import { buscarYOrdenar, coincideBusqueda } from '../../../utils/busqueda';
 import { presentacionesValidas, type Presentacion } from '../../../utils/presentaciones';
 import { VistaPreviaSalida } from './VistaPreviaSalida';
 import { UnidadMaterial } from './UnidadMaterial';
@@ -506,10 +506,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
   // hacía que no apareciera un producto con el nombre casi igual.
   const termino = busquedaProd.trim();
   const prodsFiltrados = termino
-    ? productosBuscables
-        .filter((p) => coincideBusqueda([p.name, p.code], termino))
-        .sort((a, b) => puntajeBusqueda([b.name, b.code], termino) - puntajeBusqueda([a.name, a.code], termino))
-        .slice(0, 8)
+    ? buscarYOrdenar(productosBuscables, termino, (p) => [p.name, p.code]).slice(0, 8)
     : [];
 
   useEffect(() => {

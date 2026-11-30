@@ -1,4 +1,4 @@
-import { coincideBusqueda, puntajeBusqueda } from '../../../utils/busqueda';
+import { buscarYOrdenar } from '../../../utils/busqueda';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
 import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
 import { flechasCaja, irA } from '../tecladoCaja';
@@ -83,15 +83,11 @@ export const TerminalBusqueda: React.FC<Props> = ({
   // MOTOR DE BÚSQUEDA ULTRARRÁPIDO
   const filteredProducts = searchQuery.trim() === '' 
     ? [] 
-    : productos.filter(p => {
-        return coincideBusqueda([p.name, p.code, p.barcode, p.marca, p.modelo, p.medida, p.laboratorio, p.ubicacion], searchQuery);
-      })
-      // El más parecido primero; código/barras exacto gana por el puntaje del motor.
-      .sort((a, b) => {
-        const campos = (p: typeof a) => [p.name, p.code, p.barcode, p.marca, p.modelo, p.medida, p.laboratorio, p.ubicacion];
-        return puntajeBusqueda(campos(b), searchQuery) - puntajeBusqueda(campos(a), searchQuery);
-      })
-      .slice(0, 48);
+    : buscarYOrdenar(
+        productos,
+        searchQuery,
+        (p) => [p.name, p.code, p.barcode, p.marca, p.modelo, p.medida, p.laboratorio, p.ubicacion],
+      ).slice(0, 48);
 
   // 🔥 NUEVO: Resetear el selector cuando se busca algo nuevo
   useEffect(() => {
