@@ -14,6 +14,7 @@
 - **Lección 2:** un `flex-wrap` en una caja con campos (moneda + cambio + monto) se parte en dos líneas sin avisar y descuadra la columna de al lado. Medido: 104 px contra 64 px. Mejor **medir con el navegador** (rectángulos) que suponer, y usar columnas de distinto peso + altura mínima común.
 - **Cómo se probó:** `herramientas-pruebas/verificar-devoluciones-decimales-localhost.mjs` (nueva, 8/8) con salida falsa de 2 materiales (UNID y M); `verificar-devoluciones-entradas-localhost.mjs` TODO BIEN; `verificar-monedas-precio-localhost.mjs` 30/30. Lote medido a 1437/1100/800 px: 1 línea, 64 px, 0 px de desnivel en PEN y USD.
 - **Ojo:** este modelo no puede leer imágenes; la captura del dueño se interpretó midiendo la pantalla real. Si algo no cuadra, pedirle que lo diga con palabras.
+- **Publicado:** el dueño dio el OK y el bundle **`index-nwqkTSjK.js` / `index-CalcoPa3.css`** quedó en los 3 sitios (verificación **51 OK / 0 fallos**).
 
 ## 30/11/2026 — Antes de "optimizar", medir: la lentitud estaba en la búsqueda tolerante, no en el teclado
 - **Pedido del dueño:** al escribir en los buscadores de las sesiones, sobre todo en ecosistema, *«las letras se sienten lentas y la operación torpe»*; pidió revisar primero y corregir con cuidado.

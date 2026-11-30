@@ -58,9 +58,9 @@ for (const sitio of sitios) {
   comprobar(`${sitio}: el JS trae el pedido ancho`,
     jsTxt.includes('ancho:"max-w-5xl",titulo:`Pedido #'));
   // 29/11/2026: el dinero se muestra con 2 decimales y el precio se da por presentación (precio del rollo).
-  // 30/11/2026: se actualiza el hash al bundle del motor de búsqueda fluido (mismos marcadores de dinero).
+  // 30/11/2026: hash del bundle con devoluciones por unidad sin decimales y el lote alineado.
   comprobar(`${sitio}: el JS es el bundle nuevo con el dinero en 2 decimales`,
-    js === '/assets/index-IKwH3v8-.js' && jsTxt.includes('maximumFractionDigits:2')
+    js === '/assets/index-nwqkTSjK.js' && jsTxt.includes('maximumFractionDigits:2')
       && !jsTxt.includes('step:"0.0001"'));
   // 29/11/2026: al recibir con el filtro PENDIENTES, la compra recién recibida sigue visible (pasa a "Todas").
   comprobar(`${sitio}: el JS trae el arreglo de la compra que desaparecía al recibir`,
