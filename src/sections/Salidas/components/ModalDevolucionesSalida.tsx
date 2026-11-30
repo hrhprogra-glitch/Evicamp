@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { RotateCcw, X, Search } from 'lucide-react';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
 import { buscarYOrdenar } from '../../../utils/busqueda';
+import { esDecimal } from '../../../utils/unidades';
 import { UnidadMaterial } from './UnidadMaterial';
 
 export type MaterialDevolucion = {
@@ -183,6 +184,9 @@ export const ModalDevolucionesSalida: React.FC<ModalDevolucionesSalidaProps> = (
                   const pendiente = Math.max(0, Number(m.cantidad || 0) - Number(m.cantidad_devuelta || 0));
                   const cant = Number(devolver[Number(m.id)] || 0);
                   const valida = Math.min(cant, pendiente);
+                  // 30/11/2026: si el material es por unidad (UND, CAJA, ROLLO…) no se aceptan decimales;
+                  // antes se podía devolver "0.5" y rompía el stock. Los metros, kilos y litros sí llevan decimales.
+                  const admiteDecimales = esDecimal({ unit: m.unidad });
                   return (
                     <tr key={m.id || `dev-${idx}`} className="hover:bg-black/5">
                       <td className="p-2 font-bold uppercase">{m.descripcion}</td>
@@ -195,12 +199,27 @@ export const ModalDevolucionesSalida: React.FC<ModalDevolucionesSalidaProps> = (
                           id={`input-devolver-${idx}`}
                           data-devolver="true"
                           type="number"
-                          step="any"
+                          inputMode={admiteDecimales ? 'decimal' : 'numeric'}
+                          step={admiteDecimales ? 'any' : '1'}
                           min="0"
                           max={pendiente}
                           value={devolver[Number(m.id)] ?? ''}
                           disabled={pendiente <= 0}
-                          onChange={(e) => setDevolver((d) => ({ ...d, [Number(m.id)]: e.target.value }))}
+                          onChange={(e) => {
+                            const escrito = e.target.value;
+                            // Unidades enteras: se corta la parte decimal si algo la dejó entrar (ej. pegado "1.5" → 1).
+                            if (admiteDecimales) {
+                              setDevolver((d) => ({ ...d, [Number(m.id)]: escrito }));
+                              return;
+                            }
+                            const n = Number(escrito);
+                            const limpio = escrito === '' || !Number.isFinite(n) ? '' : String(Math.trunc(n));
+                            setDevolver((d) => ({ ...d, [Number(m.id)]: limpio }));
+                          }}
+                          onKeyDown={(e) => {
+                            // En unidades enteras no se acepta notación científica ni signos; el decimal se corta al escribir.
+                            if (!admiteDecimales && ['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                          }}
                           className={`${inputCls} text-right`}
                           placeholder={pendiente > 0 ? `Máx ${pendiente}` : '—'}
                         />

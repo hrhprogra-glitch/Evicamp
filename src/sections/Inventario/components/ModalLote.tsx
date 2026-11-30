@@ -1042,28 +1042,28 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
               </div>
 
               {/* Total Unidades + Costo Total */}
-              <div className="grid grid-cols-2 gap-4 pt-2">
-                <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4 pt-2">
+                <div className="flex flex-col gap-2">
                   <label className="text-[10px] font-black text-[var(--color-ink)] uppercase tracking-widest flex justify-between">
                     <span>Total Unidades del Lote</span>
                     <span className="text-[var(--color-success)] font-bold">({selectedProduct?.unit || 'UND'})</span>
                   </label>
-                  <div className="flex border-2 border-[#E2E8F0] bg-slate-100 p-3 items-center justify-between">
+                  <div className="flex min-h-16 min-w-0 border-2 border-[#E2E8F0] bg-slate-100 p-3 items-center justify-between">
                     <span className="text-xs font-black text-slate-500 uppercase">Suma de Variantes:</span>
                     <span className="text-sm font-black text-[var(--color-ink)]">{cantidad || '0'} {selectedProduct?.unit || 'UND'}</span>
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <label className="text-[10px] font-black text-[var(--color-ink)] uppercase tracking-widest">
                     3. Costo Compra (Total)
                   </label>
-                  <div className="flex flex-wrap items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
+                  <div className="flex min-h-16 items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
                     <div className="border-r-2 border-[#E2E8F0] p-2 flex items-center shrink-0">
                       <SelectorMonedaPrecio id="moneda-costo-lote" moneda={monedaCosto} cambio={cambioCosto}
                         onMoneda={setMonedaCosto} onCambio={setCambioCosto}
                         deshabilitado={!selectedProduct} compacto claseControl={claseSelectorLote}
-                        anchoMoneda="w-[92px]" anchoCambio="w-[80px]" etiqueta="compra" />
+                        anchoMoneda="w-[84px]" anchoCambio="w-[72px]" etiqueta="compra" />
                     </div>
                     <input 
                       id="input-costo-total-lote"
@@ -1090,7 +1090,7 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                         }
                       }}
                       disabled={!selectedProduct}
-                      className="min-w-[7rem] flex-1 p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
+                      className="min-w-0 flex-1 p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
                     />
                   </div>
                   {esOtraMoneda(monedaCosto) && (
@@ -1100,13 +1100,13 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 border-t-2 border-[#E2E8F0] pt-6">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4 border-t-2 border-[#E2E8F0] pt-6">
+              <div className="flex flex-col gap-2">
                 <label className="text-[10px] font-black text-[var(--color-ink)] uppercase tracking-widest flex justify-between">
                   <span>2. Cantidad *</span>
                   <span className="text-[var(--color-success)]">{selectedProduct ? `(${selectedProduct.unit})` : ''}</span>
                 </label>
-                <div className="flex flex-wrap items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
+                <div className="flex min-h-16 items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
                   <input 
                     id="input-cantidad-lote"
                     type="number"
@@ -1140,16 +1140,16 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="flex flex-col gap-2">
                 <label className="text-[10px] font-black text-[var(--color-ink)] uppercase tracking-widest">
                   3. Costo Compra (Total)
                 </label>
-                <div className="flex flex-wrap items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
+                <div className="flex min-h-16 items-stretch border-2 border-[#E2E8F0] bg-[var(--color-surface)] focus-within:border-[var(--color-success)] transition-colors">
                   <div className="border-r-2 border-[#E2E8F0] p-2 flex items-center shrink-0">
                     <SelectorMonedaPrecio id="moneda-costo-lote" moneda={monedaCosto} cambio={cambioCosto}
                       onMoneda={setMonedaCosto} onCambio={setCambioCosto}
                       deshabilitado={!selectedProduct} compacto claseControl={claseSelectorLote}
-                      anchoMoneda="w-[92px]" anchoCambio="w-[80px]" etiqueta="compra" />
+                      anchoMoneda="w-[84px]" anchoCambio="w-[72px]" etiqueta="compra" />
                   </div>
                   <input 
                     id="input-costo-total-lote"
@@ -1176,7 +1176,7 @@ export const ModalLote: React.FC<Props> = ({ isOpen, onClose, productos, initial
                       }
                     }}
                     disabled={!selectedProduct}
-                    className="min-w-[7rem] flex-1 p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
+                    className="min-w-0 flex-1 p-3 text-sm font-black text-[var(--color-ink)] outline-none disabled:bg-[#F1F5F9] disabled:cursor-not-allowed focus:ring-2 focus:ring-[var(--color-success)]"
                   />
                 </div>
                 {esOtraMoneda(monedaCosto) && (

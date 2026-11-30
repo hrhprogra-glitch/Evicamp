@@ -8,6 +8,7 @@ import { ArrowLeft, Check, Layers, Printer, RotateCcw, Search, Unlink, X } from 
 import { supabase } from '../../../db/supabase';
 import { avisar, confirmar } from '../../../utils/dialogos';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
+import { esDecimal } from '../../../utils/unidades';
 import { conNombreClienteNota, nombreClienteSalida } from '../clienteNota';
 import { useEmpresaComprobante } from '../empresa';
 import type { Salida, SalidaFusion, SalidaItem } from '../types';
@@ -246,6 +247,15 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
 
   const devolverTodo = async () => {
     if (procesando) return;
+    // 30/11/2026: igual que en el detalle, los materiales por unidad no aceptan decimales.
+    const decimalEnUnidad = filas.find((it) => {
+      const cant = Math.min(numero(devolver[Number(it.id)]), it.pendiente);
+      return cant > 0 && !esDecimal({ unit: it.unidad }) && !Number.isInteger(cant);
+    });
+    if (decimalEnUnidad) {
+      avisar(`«${decimalEnUnidad.descripcion}» se devuelve por unidad: escribe un número entero (sin decimales).`);
+      return;
+    }
     const grupos = new Map<Salida, { item_id: number; cantidad: number }[]>();
     filas.forEach((it) => {
       const cant = Math.min(numero(devolver[Number(it.id)]), it.pendiente);
@@ -538,13 +548,25 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
                             <input
                               id={`input-devolver-fusion-${it.id}`}
                               type="number"
+                              inputMode={esDecimal({ unit: it.unidad }) ? 'decimal' : 'numeric'}
                               min="0"
                               max={it.pendiente}
-                              step="0.001"
+                              step={esDecimal({ unit: it.unidad }) ? '0.001' : '1'}
                               disabled={it.pendiente <= 0}
                               value={devolver[Number(it.id)] || ''}
-                              onChange={(e) => setDevolver((prev) => ({ ...prev, [Number(it.id)]: e.target.value }))}
-                              data-nav-fusion={`${idx + 2},0`}
+                              onChange={(e) => {
+                                const escrito = e.target.value;
+                                if (esDecimal({ unit: it.unidad })) {
+                                  setDevolver((prev) => ({ ...prev, [Number(it.id)]: escrito }));
+                                  return;
+                                }
+                                const n = Number(escrito);
+                                const limpio = escrito === '' || !Number.isFinite(n) ? '' : String(Math.trunc(n));
+                                setDevolver((prev) => ({ ...prev, [Number(it.id)]: limpio }));
+                              }}
+                              onKeyDown={(e) => {
+                                if (!esDecimal({ unit: it.unidad }) && ['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
+                              }}                              data-nav-fusion={`${idx + 2},0`}
                               className={`${campoCls} w-24`}
                             />
                           </td>

@@ -5,6 +5,7 @@ import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
 import { avisar, confirmar } from '../../../utils/dialogos';
 import { direccionLegible } from '../../../utils/direccion';
 import { buscarYOrdenar } from '../../../utils/busqueda';
+import { esDecimal } from '../../../utils/unidades';
 import { VistaPreviaSalida } from './VistaPreviaSalida';
 import { ModalDevolucionesSalida } from './ModalDevolucionesSalida';
 import { UnidadMaterial } from './UnidadMaterial';
@@ -119,6 +120,17 @@ export const ModalDetalleSalida: React.FC<ModalDetalleSalidaProps> = ({
       .map((m) => ({ item_id: Number(m.id), cantidad: Number(devolver[Number(m.id)]) }));
     if (pendientes.length === 0) {
       avisar('Escribe la cantidad que quieres devolver');
+      return;
+    }
+    // 30/11/2026: los materiales por unidad (UND, CAJA, ROLLO…) no aceptan decimales.
+    // Se comprueba aquí también, porque un navegador o el teclado podrían dejar pasar "0.5".
+    const conDecimales = pendientes.find((d) => {
+      const it = materialesRef.current.find((m) => Number(m.id) === d.item_id);
+      return it && !esDecimal({ unit: it.unidad }) && !Number.isInteger(d.cantidad);
+    });
+    if (conDecimales) {
+      const it = materialesRef.current.find((m) => Number(m.id) === conDecimales.item_id);
+      avisar(`«${it?.descripcion || 'Material'}» se devuelve por unidad: escribe un número entero (sin decimales).`);
       return;
     }
     const total = pendientes.reduce((sum, d) => {

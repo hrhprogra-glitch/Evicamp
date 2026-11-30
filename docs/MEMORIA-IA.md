@@ -8,6 +8,13 @@
 
 ---
 
+## 30/11/2026 — Los errores que "rompen el sistema" empiezan por la unidad del producto
+- **Pedido del dueño:** dos errores encontrados en las sesiones. (1) *«A la hora de devolver, permite ingresar decimales cuando el producto es por unidad… error crítico, rompe el sistema»*. (2) *«En el ingreso de lote, en la parte de cantidad y costo no se acomoda bien, rompiendo la estética»* (envió una captura).
+- **Lección 1:** en todo campo de cantidad hay que preguntar **primero por la unidad**. La regla del proyecto ya existe: `esDecimal()` de `src/utils/unidades.ts` (UND, CAJA, ROLLO, BOLSA… son enteras; M, KG, LT, ML llevan decimales). Poner `step="any"` a todo es lo que rompe. Además del campo, hace falta un **candado al confirmar**, porque un pegado o un navegador distinto puede colar «0.5».
+- **Lección 2:** un `flex-wrap` en una caja con campos (moneda + cambio + monto) se parte en dos líneas sin avisar y descuadra la columna de al lado. Medido: 104 px contra 64 px. Mejor **medir con el navegador** (rectángulos) que suponer, y usar columnas de distinto peso + altura mínima común.
+- **Cómo se probó:** `herramientas-pruebas/verificar-devoluciones-decimales-localhost.mjs` (nueva, 8/8) con salida falsa de 2 materiales (UNID y M); `verificar-devoluciones-entradas-localhost.mjs` TODO BIEN; `verificar-monedas-precio-localhost.mjs` 30/30. Lote medido a 1437/1100/800 px: 1 línea, 64 px, 0 px de desnivel en PEN y USD.
+- **Ojo:** este modelo no puede leer imágenes; la captura del dueño se interpretó midiendo la pantalla real. Si algo no cuadra, pedirle que lo diga con palabras.
+
 ## 30/11/2026 — Antes de "optimizar", medir: la lentitud estaba en la búsqueda tolerante, no en el teclado
 - **Pedido del dueño:** al escribir en los buscadores de las sesiones, sobre todo en ecosistema, *«las letras se sienten lentas y la operación torpe»*; pidió revisar primero y corregir con cuidado.
 - **Cómo se encontró:** con 4000 salidas falsas (sin tocar la base) medí **15 124 ms por letra** y usé el perfil de Chrome. El 82 % del tiempo estaba en `contieneAprox` (`src/utils/busqueda.ts`), que probaba la distancia de edición en **todas las posiciones y largos** de cada palabra. Las pantallas además hacían `filter(coincide).sort((a,b) => puntaje(b) - puntaje(a))`, que **recalcula el puntaje dos veces por comparación**, y reconstruían la lista de campos en cada llamada. No era el service worker ni los oyentes de teclado: eso ya se había descartado midiendo Inventario (2–15 ms).
