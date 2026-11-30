@@ -7,11 +7,11 @@
 
 ---
 
-## 29/11/2026 - La compra recién recibida desaparecía de la lista — HECHO Y PROBADO, SIN PUBLICAR
+## 30/11/2026 - La compra recién recibida desaparecía de la lista — HECHO Y PUBLICADO en los 3
 - El dueño: *«cuando ingreso una compra y pongo que ya la recibí no se actualiza el costo unitario ni el total, para verlo tengo que recargar... tiene que verse ni bien se ingresa porque puede confundir que no lo ingresé»*.
 - **Causa encontrada y reproducida:** al guardar una compra nueva el filtro queda en **PENDIENTES** (`setFiltro('PENDIENTE')` en `onCerrar` del editor). Al recibirla pasa a **RECIBIDO**, el filtro la oculta y desaparece de la lista. Al recargar, el filtro vuelve a "Todas" y reaparece con el costo y total ya actualizados: justo lo que describió.
 - **Arreglo:** al cerrar la recepción, si el filtro está en PENDIENTES se cambia a **TODAS** (`setFiltro((f) => (f === 'PENDIENTE' ? 'TODAS' : f))`). Así se ve la compra recién recibida con su fila RECIBIDO, costo y total nuevos, sin ocultar las que siguen pendientes. El `cargar()` de siempre trae los datos frescos del servidor; sin tocar SQL ni lo guardado.
-- **Probado:** prueba ampliada con el filtro en PENDIENTES antes de recibir: reproduce el fallo (fila desaparece) y con el arreglo **30/30**, 0 errores JS, 6 escrituras esperadas. Regresión `verificar-facturas-compras-localhost.mjs` **TODO BIEN**. `tsc -b` y build local **`index-BjROFLDI.js`** / `index-DjLebmIB.css`. Sin publicar ni push: esperando el OK del dueño.
+- **Probado:** prueba ampliada con el filtro en PENDIENTES antes de recibir: reproduce el fallo (fila desaparece) y con el arreglo **30/30**, 0 errores JS, 6 escrituras esperadas. Regresión `verificar-facturas-compras-localhost.mjs` **TODO BIEN**. `tsc -b` y build local **`index-BjROFLDI.js`** / `index-DjLebmIB.css`. El 30/11, con OK del dueño (*«Sí, publicar en los 3»*), se subió a Nego, ecosistema y Evicamp: 22 archivos por sitio, nginx recargado e iconos repuestos. `verificar-bundles-salidas.mjs` ampliado con el marcador minificado `===\"PENDIENTE\"?\"TODAS\":` ⇒ **51 OK / 0 fallos**. Sin SQL ni push; falta su revisión con Ctrl+F5.
 
 ## 29/11/2026 - Precio del rollo y dinero con 2 decimales (corrección a lo anterior) — HECHO Y PUBLICADO en los 3
 - El dueño: *«ese no es el precio mira el caso de PROMHIL SAC sigue diciendo 4.7116, ¿cómo un rollo va a costar solo 4.7 soles, no tiene sentido?... si es moneda no tiene cuadro decimales, máximo 1 o 2, ajustar eso no muestra bien el precio»*.
