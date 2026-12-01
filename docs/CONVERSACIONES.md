@@ -2002,4 +2002,7 @@
 ## 01/12/2026 (dueño: error al imprimir la última salida en el .exe)
 - **Dueño:** «cuando intente imprimir la ultima salida me salio esto no se puede imprimir el ticket: print job canceled, revisa que la ticketera esta encendida pero si lo esta; cuando imprimi en otra salida que tiene un producto imprimio y cuando imprimi en la web imprimio; ese error paso en .exe, quiero saber porque no me deja imprimir, revisalo».
 - **Diagnóstico:** la última salida (SAL-0047) tiene 15 materiales; el ticket mide ~282 mm. El .exe lo envía como una hoja única extra larga y la ticketera/spooler cancela el trabajo. Los tickets de 1 producto (~77 mm) salen y la web usa otro camino de impresión.
-- **Pendiente:** el dueño debe dar OK para arreglar solo el caso largo en el .exe (partir en hojas de 80×150 mm) y probar una versión nueva. Todavía no se tocó código ni se publicó.
+- **Dueño (después del diagnóstico):** «si hazlo pero ojo tiene que permitirme imprimir la 80 x 3276 mm». Es decir: **no quiere que se parta el ticket**; debe seguir siendo rollo continuo.
+- **Hecho:** arreglo solo para tickets largos en `escritorio/main.js` con `@page size:80mm auto` + `preferCSSPageSize` (mismo rollo de la web, hasta 3276 mm). Los tickets cortos quedan exactamente como en la versión 1.2.25 que aprobó. Prueba 18/18 sin impresora.
+- **Publicado:** versión 1.2.26 **solo en ecosistema**. Además se corrigió el nginx del sitio porque su canal de actualizaciones apuntaba al de SiuMax (config respaldado); ya sirve 1.2.26 con nombre ECO.
+- **Pendiente:** que el dueño instale/actualice a 1.2.26 y pruebe en la ticketera el ticket largo (SAL-0047) y uno corto. Sin SQL, sin push.

@@ -7,12 +7,15 @@
 
 ---
 
-## 01/12/2026 - Ticket largo de Salidas se cancela en el .exe — DIAGNOSTICADO, FALTA OK PARA ARREGLAR
+## 01/12/2026 - Ticket largo de Salidas se cancela en el .exe — ARREGLADO Y PUBLICADO, FALTA PRUEBA EN LA TICKETERA
 - El dueño: *«cuando intenté imprimir la última salida me salió 'no se puede imprimir el ticket: print job canceled'; la ticketera sí está encendida, pero otra salida que tiene un producto imprimió y en la web imprimió; ese error pasó en el .exe»*.
 - Revisado (solo lectura): la última salida de ecosistema es **SAL-0047**, con **15 materiales** y descripciones largas (aspersores, boquillas, difusores, tubos). Medimos el HTML real del ticket: **1067 px ≈ 282 mm** de alto. Un ticket de **1 producto** mide **290 px ≈ 77 mm**.
 - Causa: el motor del `.exe` (`escritorio/main.js`) agranda la ventana invisible a **todo** el alto del ticket y manda `@page size:auto` con `pageRanges:[{from:0,to:0}]`, es decir **una sola página extra larga**. El driver/spooler de la Epson TM-T20IV cancela ese trabajo (`Print job canceled`). Los tickets cortos caben en una página normal y salen bien. La web no pasa por ahí: usa el iframe + diálogo del navegador, por eso imprimió.
 - **No es** la impresora, ni el logo, ni el HTML del ticket; es el tamaño de página que genera el `.exe` para tickets largos.
-- Propuesta (sin ejecutar): tocar **solo** el caso largo en `main.js` — partir el ticket en hojas de 80 mm × ~150 mm, evitar cortar un material a mitad y quitar «solo la página 1» en ese caso; los tickets cortos quedan **exactamente igual** (boceto 1.2.25 que el dueño aprobó). Requiere nueva versión del `.exe` y prueba en la ticketera real. Sin SQL, sin publicar y sin push.
+- El dueño dio el OK pero aclaró: **«tiene que permitirme imprimir la 80 x 3276 mm»**. Por eso NO se partió el ticket. Arreglo aplicado en `escritorio/main.js`: los tickets cortos (≤ ~185 mm) siguen **exactamente** con el boceto 1.2.25; los largos usan `@page{size:80mm auto}` + `preferCSSPageSize:true`, o sea el mismo rollo continuo de la web (ancho 80 mm, alto automático hasta **3276 mm**) para que la Epson no cancele el trabajo. Se conservan márgenes 0, `padding-left:4mm`, `pageRanges 0-0` y `scaleFactor:100`.
+- Prueba nueva `ai-scripts/pruebas/verificar-impresion-ticket-largo.cjs`: ejecuta el handler real con Electron falso y comprueba **18/18** (9 chequeos para el ticket de 1 producto y 9 para el de 15). `node --check` limpio.
+- **Versión 1.2.26 publicada solo en ecosistema**: instalador en `/descargas/Ecosistema-Setup.exe` y canal de actualizaciones. Se encontró y corrigió un detalle del servidor: nginx tenía `location /actualizaciones/` apuntando al canal compartido de SiuMax, por eso la web seguía mostrando 1.2.25; ahora apunta a `/var/www/ecosistema123/html/actualizaciones/` (respaldo del config en `ecosistema123.antes-canal-1.2.26`). Verificado en vivo: `latest.yml` dice **1.2.26 / Ecosistema-Setup.exe** y el exe responde 200. No se tocó SQL ni se reinició la API; sin push.
+- **Falta:** que el dueño instale/actualice a 1.2.26 y pruebe el ticket largo (SAL-0047) y uno corto en la ticketera real.
 
 ## 01/12/2026 - En ecosistema el icono de la pestaña era de SiuMax — HECHO Y PUBLICADO SOLO EN ECOSISTEMA
 - El dueño: *«en la web en la parte de arriba del navegador sale el logo de SiuMax»*, y aclaró: *«eso pasa en ecosistema»*.

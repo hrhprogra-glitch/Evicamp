@@ -177,10 +177,23 @@ ipcMain.handle('imprimir', async (_e, { html, titulo }) => {
     await oculta.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
     await new Promise((r) => setTimeout(r, 450));
 
-    // Ticket 80mm térmico: medir alto real del BODY. No usar preferCSSPageSize
-    // ni pageSize custom en micras con esta térmica Epson: desplaza el contenido.
-    // Estrategia segura: imprimir 1 página con márgenes 0; el alto de ventana se
-    // ajusta al contenido para que no haya paginación extra.
+    // CSS del boceto 1.2.25 aprobado por el dueño: NO tocar. Quita el blanco de arriba
+    // y compensa los 2-3 mm que la Epson TM-T20IV recorta a la izquierda (sin scale).
+    const cssBase = 'html,body{margin:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}html{padding:0!important}body{padding:0 0 0 4mm!important;box-sizing:border-box!important}body>*:first-child{margin-top:0!important}';
+    const paginaCorta = '@page{margin:0!important;size:auto}';
+    // 01/12/2026: igual que la web, el rollo es 80 mm de ancho y alto "auto"
+    // (la Epson admite hasta 3276 mm). Con size:auto + ventana gigante, los tickets
+    // largos venían como una página prohibida y el spooler cancelaba el trabajo.
+    const paginaLarga = '@page{size:80mm auto;margin:0!important}';
+    const inyectarEstilo = (pagina) => `(() => {
+      document.querySelectorAll('style[data-siumax-print]').forEach((s) => s.remove());
+      const st = document.createElement('style');
+      st.setAttribute('data-siumax-print', '1');
+      st.textContent = ${JSON.stringify(pagina + cssBase)};
+      document.head.appendChild(st);
+      void (document.body && document.body.offsetHeight);
+    })();`;
+
     const altoPx = await oculta.webContents.executeJavaScript(`(() => {
       const b = document.body, d = document.documentElement;
       [d, b].forEach((el) => {
@@ -193,15 +206,7 @@ ipcMain.handle('imprimir', async (_e, { html, titulo }) => {
         el.style.maxHeight = 'none';
         el.style.overflow = 'visible';
       });
-      document.querySelectorAll('style[data-siumax-print]').forEach((s) => s.remove());
-      const st = document.createElement('style');
-      st.setAttribute('data-siumax-print', '1');
-      // Base 1.2.20 (sin blanco arriba): margins none + pageRanges 0-0 + size:auto.
-      // Epson TM-T20IV: el driver recorta ~2-3mm a la izquierda; compensamos con
-      // padding-left en body sin escalar (el scale movía el encabezado).
-      st.textContent = '@page{margin:0!important;size:auto}html,body{margin:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}html{padding:0!important}body{padding:0 0 0 4mm!important;box-sizing:border-box!important}body>*:first-child{margin-top:0!important}';
-      document.head.appendChild(st);
-      void (b && b.offsetHeight);
+      ${inyectarEstilo(paginaCorta)}
       window.scrollTo(0, 0);
       return Math.ceil(Math.max(
         b?.getBoundingClientRect?.().bottom || 0,
@@ -209,6 +214,11 @@ ipcMain.handle('imprimir', async (_e, { html, titulo }) => {
         b?.offsetHeight || 0
       ));
     })()`).catch(() => 0);
+
+    // Solo cambia el modo en tickets largos (más de ~185 mm). Los cortos siguen
+    // exactamente con el modo 1.2.25 que el dueño ya probó y aprobó.
+    const ticketLargo = altoPx > 700;
+    if (ticketLargo) await oculta.webContents.executeJavaScript(inyectarEstilo(paginaLarga));
 
     const altoFinal = altoPx > 0 ? Math.max(altoPx + 20, 200) : 1200;
     oculta.setContentSize(ancho80mm, altoFinal);
@@ -223,6 +233,8 @@ ipcMain.handle('imprimir', async (_e, { html, titulo }) => {
           margins: { marginType: 'none' },
           pageRanges: [{ from: 0, to: 0 }],
           scaleFactor: 100,
+          // En largos: @page 80mm auto manda el rollo continuo (hasta 3276 mm), como la web.
+          ...(ticketLargo ? { preferCSSPageSize: true, header: '', footer: '' } : {}),
         },
         (ok, motivo) => resolve({ ok, motivo: ok ? null : motivo || 'No se pudo imprimir' })
       );
