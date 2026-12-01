@@ -1996,3 +1996,5 @@
 - **Causa:** la compilación es única para los 3 sitios y el favicon era siempre el de SiuMax; el script de ecosistema cambiaba el título pero no el icono.
 - **Arreglo en local:** solo en ecosistema se usa el logo ECO que ya estaba en el proyecto, también para la app instalada. Los otros sitios quedan intactos. Prueba 11/11 y build sin cambiar el hash del JS.
 - **Pendiente:** falta el OK del dueño para publicar. Sin SQL ni push.
+
+- **Publicación (01/12):** el dueño preguntó si no era solo ecosistema, porque es el único que necesita su logo. Sí: se ajustó el guion de publicación para elegir sitios y se subió **solo ecosistema** (24 archivos). Verificado en la web: pestaña con logo ECO, manifiesto y título ECO; Nego y Evicamp quedaron intactos. Falta revisión con Ctrl+F5. Sin SQL ni push.
