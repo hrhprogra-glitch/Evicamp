@@ -8,6 +8,11 @@
 
 ---
 
+## 01/12/2026 — Cambiar permisos en producción: por la pantalla, con respaldo y verificado
+- El dueño pidió que jhon pasara a **Administrador con acceso total** en ecosistema. Se hizo en **Ajustes › Usuarios** (no con SQL directo): fila → Enter, Rol `Administrador` con flechas, Guardar con Enter. Elegir ese rol marca automáticamente los 45 permisos (`sistema_acceso_total` incluido); no hace falta tocar las casillas una por una.
+- Antes de escribir en la base: **respaldo** de `empleados` en el VPS y copia local del estado anterior del usuario. Después: lectura por API con la sesión real para confirmar rol, estado y todos los permisos en `true`. Así se puede revertir sin adivinar.
+- Para contar usuarios, la pantalla lee `empleados_publico`; la API necesita la sesión en la cabecera **`x-sesion`** (token de `fn_login`), no `Authorization: Bearer`. Evicamp no tiene credenciales en `.env.vps`: para contar ahí se hizo `SELECT count(*)` de solo lectura por ssh/psql con `lock_timeout`.
+
 ## 30/11/2026 — Los errores que "rompen el sistema" empiezan por la unidad del producto
 - **Pedido del dueño:** dos errores encontrados en las sesiones. (1) *«A la hora de devolver, permite ingresar decimales cuando el producto es por unidad… error crítico, rompe el sistema»*. (2) *«En el ingreso de lote, en la parte de cantidad y costo no se acomoda bien, rompiendo la estética»* (envió una captura).
 - **Lección 1:** en todo campo de cantidad hay que preguntar **primero por la unidad**. La regla del proyecto ya existe: `esDecimal()` de `src/utils/unidades.ts` (UND, CAJA, ROLLO, BOLSA… son enteras; M, KG, LT, ML llevan decimales). Poner `step="any"` a todo es lo que rompe. Además del campo, hace falta un **candado al confirmar**, porque un pegado o un navegador distinto puede colar «0.5».

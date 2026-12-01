@@ -1985,3 +1985,8 @@
 - **Devoluciones:** el campo «A devolver» aceptaba decimales siempre. Ahora las unidades (UND, CAJA, ROLLO, BOLSA…) piden entero, cortan el decimal mientras escribe y hay un candado al confirmar; los metros, kilos y litros siguen con decimales. También en **Fusionar salidas**.
 - **Lote:** medido en la pantalla real: al elegir USD/EUR/JPY el monto del costo se iba a una segunda línea (104 px contra 64 px de Cantidad). Ahora queda en una línea y las dos cajas miden lo mismo (64 px), también en celular.
 - **Probado:** prueba nueva **8/8**, regresión de devoluciones **TODO BIEN**, monedas **30/30**, `tsc -b` limpio, build local **`index-nwqkTSjK.js` / `index-CalcoPa3.css`**. El dueño dijo **«sí, hazlo»**: publicado en Nego, ecosistema y Evicamp, verificación **51 OK / 0 fallos**. Sin SQL ni push; falta su revisión con Ctrl+F5. Aviso: no pude ver la foto (este modelo no lee imágenes); el lote se corrigió midiendo la pantalla.
+
+## 01/12/2026 (dueño: darle acceso total a jhon)
+- **Dueño:** primero preguntó cuántos usuarios tenía y si el Administrador y billy eran admin con total permisos; luego: «mejor dale acceso total a jhon como administrador».
+- **Hecho:** en ecosistema, Ajustes › Usuarios, fila de jhon → Enter → Rol Administrador con flechas → Guardar con Enter. Antes: respaldo de empleados en el VPS y copia del estado anterior.
+- **Verificado:** jhon quedó Administrador, ACTIVO, con 45/45 permisos en true y acceso total. Sin errores JS, sin tocar código, sin publicar y sin push.

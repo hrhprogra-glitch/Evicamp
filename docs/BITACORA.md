@@ -7,6 +7,13 @@
 
 ---
 
+## 01/12/2026 - jhon pasa a Administrador con acceso total en ecosistema — HECHO EN LA BASE
+- El dueño preguntó cuántos usuarios había y qué podía ver cada uno. En ecosistema hay **3**: Administrador SiuHub y billy (los dos con `sistema_acceso_total`), y jhon (Técnico con solo 10 permisos de lectura y crear salidas/editar taller).
+- Decisión del dueño: *«mejor dale acceso total a jhon como administrador»*. Se hizo **en Ajustes › Usuarios**, con teclado: fila de jhon → Enter → Rol **Administrador** con flechas (eso marca los 45 permisos) → Guardar con Enter.
+- **Antes de tocar:** respaldo de la tabla `empleados` en el VPS (`respaldo-ecosistema-empleados-antes-admin-jhon-20261201134616..dump`) y copia del estado anterior de jhon en la carpeta temporal de OpenCode.
+- **Verificado:** jhon quedó `Administrador`, `ACTIVO`, con **45/45 permisos en true** y `sistema_acceso_total: true`; la fila en pantalla dice «Administrador ACTIVO» y no hubo errores JS. No se tocó código, no se publicó nada y no hubo push.
+- Guion usado: `ai-scripts/dar-acceso-total-jhon-ecosistema.cjs` (lee credenciales de `.env.vps`, no las imprime).
+
 ## 30/11/2026 - Devolver por unidad ya no acepta decimales + Cantidad/Costo del lote alineados — HECHO Y PUBLICADO en los 3
 - El dueño reportó dos errores: *«A la hora de devolver permita ingresar decimales cuando el producto es por unidad… (error crítico rompe el sistema)»* y *«En el ingreso de lote en la parte de cantidad y costo no se acomoda bien rompiendo la estética»*.
 - **1) Devoluciones (Salidas).** El campo «A devolver» tenía `step="any"` para todo: se podía devolver 0.5 UND y el stock quedaba roto. Ahora, si el material es por unidad (UND, CAJA, ROLLO, BOLSA…), el campo pide **número entero**, corta el decimal al escribir (`1.5` → `1`, `0.5` → `0`) y bloquea `e`, `+` y `-`. Los materiales por metro, kilo o litro **siguen aceptando decimales** (`1.5` se conserva). Se agregó un **segundo candado al confirmar**: si llegara un decimal en una unidad, avisa con el nombre del material y no registra nada. Se aplicó igual en la ventana **Fusionar salidas**, que también registra devoluciones. La regla sale de `esDecimal()` de `src/utils/unidades.ts`, no de comparar con «KG».
