@@ -33,6 +33,12 @@
             if (apple) apple.setAttribute('content', window.SIUMAX_NOMBRE_SITIO);
             var manifest = document.querySelector('link[rel="manifest"]');
             if (manifest) manifest.setAttribute('href', '/manifest-ecosistema.json');
+            // 01/12/2026: en la pestaña del navegador y al instalar la app debe verse el logo de ECO,
+            // no el de SiuMax. El resto de sitios siguen con su icono de siempre.
+            var favicon = document.querySelector('link[rel="icon"]');
+            if (favicon) favicon.setAttribute('href', '/icons/icono-ecosistema-256.png');
+            var appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+            if (appleIcon) appleIcon.setAttribute('href', '/icons/icono-ecosistema-192.png');
           }
           var tema = localStorage.getItem('gestorpro_theme') || window.SIUMAX_TEMA_PREDETERMINADO;
           if (tema === 'monochrome' || tema === 'dark') {

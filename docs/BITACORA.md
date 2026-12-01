@@ -7,6 +7,12 @@
 
 ---
 
+## 01/12/2026 - En ecosistema el icono de la pestaña era de SiuMax — HECHO EN LOCAL, FALTA PUBLICAR
+- El dueño: *«en la web en la parte de arriba del navegador sale el logo de SiuMax»*, y aclaró: *«eso pasa en ecosistema»*.
+- Causa: los 3 sitios comparten la misma compilación y `index.html` siempre ponía `/icons/favicon-32.png` (logo de SiuMax). El script ya cambiaba el **título** y el **manifiesto** en ecosistema, pero no el icono de la pestaña ni el icono al instalar la app.
+- Arreglo: en `index.html`, solo cuando el dominio es `ecosistema123.duckdns.org`, se cambian el favicon y el `apple-touch-icon` a los iconos de ECO que ya estaban en `escritorio/` (copiados a `public/icons/icono-ecosistema-256.png` y `-192.png`). También se actualizó `public/manifest-ecosistema.json` para que la app instalada use esos iconos. **Los otros dos sitios no cambian.**
+- Probado con `ai-scripts/pruebas/verificar-icono-ecosistema.mjs` **11/11** (ecosistema usa ECO; Nego y Evicamp siguen con SiuMax; archivos existen). `tsc -b` limpio y build local **`index-nwqkTSjK.js` / `index-CalcoPa3.css`** (hash igual, solo cambió `index.html` y los iconos). Falta el OK del dueño para publicar; sin SQL, sin push.
+
 ## 01/12/2026 - jhon pasa a Administrador con acceso total en ecosistema — HECHO EN LA BASE
 - El dueño preguntó cuántos usuarios había y qué podía ver cada uno. En ecosistema hay **3**: Administrador SiuHub y billy (los dos con `sistema_acceso_total`), y jhon (Técnico con solo 10 permisos de lectura y crear salidas/editar taller).
 - Decisión del dueño: *«mejor dale acceso total a jhon como administrador»*. Se hizo **en Ajustes › Usuarios**, con teclado: fila de jhon → Enter → Rol **Administrador** con flechas (eso marca los 45 permisos) → Guardar con Enter.

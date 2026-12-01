@@ -8,6 +8,11 @@
 
 ---
 
+## 01/12/2026 — Una sola compilación para 3 sitios: vigilar lo que NO cambia por dominio
+- Un mismo `dist/` sirve a Nego, ecosistema y Evicamp. `index.html` ya distinguía el dominio para el título, el tema y el manifiesto, pero se le olvidó el **favicon**: en ecosistema salía el logo de SiuMax en la pestaña. Al hacer cambios "de marca" por sitio, revisar **título + favicon + apple-touch-icon + manifest**, no solo el nombre.
+- Los iconos de ECO ya existían en `escritorio/icono-ecosistema*.png`; se copiaron a `public/icons/` y se referencian solo desde el bloque `esOficial` del script. Así no se tocan los iconos de los otros sitios.
+- Se probó ejecutando el script inline de `index.html` con un DOM falso (`vm`), porque en local el dominio no es el de ecosistema y en el navegador no se puede cambiar `location.hostname`. 11/11.
+
 ## 01/12/2026 — Cambiar permisos en producción: por la pantalla, con respaldo y verificado
 - El dueño pidió que jhon pasara a **Administrador con acceso total** en ecosistema. Se hizo en **Ajustes › Usuarios** (no con SQL directo): fila → Enter, Rol `Administrador` con flechas, Guardar con Enter. Elegir ese rol marca automáticamente los 45 permisos (`sistema_acceso_total` incluido); no hace falta tocar las casillas una por una.
 - Antes de escribir en la base: **respaldo** de `empleados` en el VPS y copia local del estado anterior del usuario. Después: lectura por API con la sesión real para confirmar rol, estado y todos los permisos en `true`. Así se puede revertir sin adivinar.

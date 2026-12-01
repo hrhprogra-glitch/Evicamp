@@ -1990,3 +1990,9 @@
 - **Dueño:** primero preguntó cuántos usuarios tenía y si el Administrador y billy eran admin con total permisos; luego: «mejor dale acceso total a jhon como administrador».
 - **Hecho:** en ecosistema, Ajustes › Usuarios, fila de jhon → Enter → Rol Administrador con flechas → Guardar con Enter. Antes: respaldo de empleados en el VPS y copia del estado anterior.
 - **Verificado:** jhon quedó Administrador, ACTIVO, con 45/45 permisos en true y acceso total. Sin errores JS, sin tocar código, sin publicar y sin push.
+
+## 01/12/2026 (dueño: el logo de SiuMax sale arriba del navegador en ecosistema)
+- **Dueño:** «en la web en la parte de arriba del navegador sale el logo de SiuMax» y, al preguntar, aclaró: «eso pasa en ecosistema».
+- **Causa:** la compilación es única para los 3 sitios y el favicon era siempre el de SiuMax; el script de ecosistema cambiaba el título pero no el icono.
+- **Arreglo en local:** solo en ecosistema se usa el logo ECO que ya estaba en el proyecto, también para la app instalada. Los otros sitios quedan intactos. Prueba 11/11 y build sin cambiar el hash del JS.
+- **Pendiente:** falta el OK del dueño para publicar. Sin SQL ni push.
