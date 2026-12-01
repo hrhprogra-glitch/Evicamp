@@ -1998,3 +1998,8 @@
 - **Pendiente:** falta el OK del dueño para publicar. Sin SQL ni push.
 
 - **Publicación (01/12):** el dueño preguntó si no era solo ecosistema, porque es el único que necesita su logo. Sí: se ajustó el guion de publicación para elegir sitios y se subió **solo ecosistema** (24 archivos). Verificado en la web: pestaña con logo ECO, manifiesto y título ECO; Nego y Evicamp quedaron intactos. Falta revisión con Ctrl+F5. Sin SQL ni push.
+
+## 01/12/2026 (dueño: error al imprimir la última salida en el .exe)
+- **Dueño:** «cuando intente imprimir la ultima salida me salio esto no se puede imprimir el ticket: print job canceled, revisa que la ticketera esta encendida pero si lo esta; cuando imprimi en otra salida que tiene un producto imprimio y cuando imprimi en la web imprimio; ese error paso en .exe, quiero saber porque no me deja imprimir, revisalo».
+- **Diagnóstico:** la última salida (SAL-0047) tiene 15 materiales; el ticket mide ~282 mm. El .exe lo envía como una hoja única extra larga y la ticketera/spooler cancela el trabajo. Los tickets de 1 producto (~77 mm) salen y la web usa otro camino de impresión.
+- **Pendiente:** el dueño debe dar OK para arreglar solo el caso largo en el .exe (partir en hojas de 80×150 mm) y probar una versión nueva. Todavía no se tocó código ni se publicó.

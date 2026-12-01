@@ -8,6 +8,11 @@
 
 ---
 
+## 01/12/2026 — El boceto de impresión 80mm está aprobado: no lo cambies por completo
+- El dueño confirmó en su Epson TM-T20IV la versión 1.2.25 del `.exe` y pidió *«ahora sí imprimió completo, no toques nada»*. Ese bloque de `escritorio/main.js` (medir alto del body, `@page size:auto`, `padding-left:4mm`, `pageRanges 0-0`, sin `pageSize` ni `preferCSSPageSize`) es sagrado para tickets cortos.
+- Apareció un caso nuevo: una salida con **15 materiales** (ticket de ~282 mm) devuelve `Print job canceled` solo en el `.exe`; con 1 producto (~77 mm) imprime y en la web imprime. La causa es la **página única extra larga**, no la impresora ni el HTML.
+- Si se arregla, que sea **solo para tickets largos** (partir en hojas de 80×150 mm, `break-inside:avoid` en cada material y quitar `pageRanges` en ese caso) y con OK del dueño; nunca reemplazar el camino que ya funciona. Verificar siempre con el ticket corto y con el largo en la ticketera real.
+
 ## 01/12/2026 — Una sola compilación para 3 sitios: vigilar lo que NO cambia por dominio
 - Un mismo `dist/` sirve a Nego, ecosistema y Evicamp. `index.html` ya distinguía el dominio para el título, el tema y el manifiesto, pero se le olvidó el **favicon**: en ecosistema salía el logo de SiuMax en la pestaña. Al hacer cambios "de marca" por sitio, revisar **título + favicon + apple-touch-icon + manifest**, no solo el nombre.
 - Los iconos de ECO ya existían en `escritorio/icono-ecosistema*.png`; se copiaron a `public/icons/` y se referencian solo desde el bloque `esOficial` del script. Así no se tocan los iconos de los otros sitios.

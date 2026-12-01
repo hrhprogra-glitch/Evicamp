@@ -7,6 +7,13 @@
 
 ---
 
+## 01/12/2026 - Ticket largo de Salidas se cancela en el .exe — DIAGNOSTICADO, FALTA OK PARA ARREGLAR
+- El dueño: *«cuando intenté imprimir la última salida me salió 'no se puede imprimir el ticket: print job canceled'; la ticketera sí está encendida, pero otra salida que tiene un producto imprimió y en la web imprimió; ese error pasó en el .exe»*.
+- Revisado (solo lectura): la última salida de ecosistema es **SAL-0047**, con **15 materiales** y descripciones largas (aspersores, boquillas, difusores, tubos). Medimos el HTML real del ticket: **1067 px ≈ 282 mm** de alto. Un ticket de **1 producto** mide **290 px ≈ 77 mm**.
+- Causa: el motor del `.exe` (`escritorio/main.js`) agranda la ventana invisible a **todo** el alto del ticket y manda `@page size:auto` con `pageRanges:[{from:0,to:0}]`, es decir **una sola página extra larga**. El driver/spooler de la Epson TM-T20IV cancela ese trabajo (`Print job canceled`). Los tickets cortos caben en una página normal y salen bien. La web no pasa por ahí: usa el iframe + diálogo del navegador, por eso imprimió.
+- **No es** la impresora, ni el logo, ni el HTML del ticket; es el tamaño de página que genera el `.exe` para tickets largos.
+- Propuesta (sin ejecutar): tocar **solo** el caso largo en `main.js` — partir el ticket en hojas de 80 mm × ~150 mm, evitar cortar un material a mitad y quitar «solo la página 1» en ese caso; los tickets cortos quedan **exactamente igual** (boceto 1.2.25 que el dueño aprobó). Requiere nueva versión del `.exe` y prueba en la ticketera real. Sin SQL, sin publicar y sin push.
+
 ## 01/12/2026 - En ecosistema el icono de la pestaña era de SiuMax — HECHO Y PUBLICADO SOLO EN ECOSISTEMA
 - El dueño: *«en la web en la parte de arriba del navegador sale el logo de SiuMax»*, y aclaró: *«eso pasa en ecosistema»*.
 - Causa: los 3 sitios comparten la misma compilación y `index.html` siempre ponía `/icons/favicon-32.png` (logo de SiuMax). El script ya cambiaba el **título** y el **manifiesto** en ecosistema, pero no el icono de la pestaña ni el icono al instalar la app.
