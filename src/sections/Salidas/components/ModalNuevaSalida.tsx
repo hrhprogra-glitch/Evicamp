@@ -65,6 +65,26 @@ let _cacheCatalogosServic: {
 
 const CLAVE_BORRADOR_SALIDA = 'siumax_servic_borrador_salida';
 
+// Al editar una salida, las etiquetas CLIENTE:/ATIENDE: se vuelven a armar desde los campos
+// (clienteLibre/bienLibre). Se quitan de la nota guardada para no duplicarlas.
+const sinEtiquetasNota = (texto?: string | null): string =>
+  String(texto || '')
+    .split('|')
+    .map((s) => s.trim())
+    .filter((s) => s && !/^(CLIENTE|ATIENDE)\s*:/i.test(s))
+    .join(' | ');
+
+// Lee el valor de una nota guardada como "CLIENTE: nombre" o "ATIENDE: nombre".
+// Se usa al editar para devolver ese nombre a su cuadro y que no se pierda.
+const valorEtiquetaNota = (texto: string | null | undefined, etiqueta: 'CLIENTE' | 'ATIENDE'): string => {
+  let valor = '';
+  for (const parte of String(texto || '').split('|')) {
+    const m = parte.trim().match(new RegExp(`^${etiqueta}\\s*:\\s*(.+)$`, 'i'));
+    if (m) valor = m[1].trim();
+  }
+  return valor;
+};
+
 export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
   isOpen,
   salidaRaiz,
@@ -132,6 +152,10 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
   // Items agregados
   const [items, setItems] = useState<{
+    // id: solo existe en materiales que ya estaban guardados (al editar con «Continuar salida»).
+    // Sirve para que fn_editar_salida ajuste el stock por diferencia en vez de crear otro material.
+    id?: number;
+    batch_id?: number | null;
     product_id: number | null;
     descripcion: string;
     unidad: string;
@@ -263,16 +287,27 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
         // Si se continúa una nota, se conserva el nombre que el dueño puso (224/esta corrección).
         setClienteLibre(esSalidaNota(salidaRaiz) ? nombreClienteSalida(salidaRaiz, '') : '');
         setBienId(salidaRaiz.bien_id || '');
-        setBienLibre('');
+        // Si el «bien» se guardó solo como nota (ATIENDE: …), el cuadro libre debe conservar el nombre.
+        setBienLibre(salidaRaiz.bien_id ? '' : valorEtiquetaNota(salidaRaiz.observaciones, 'ATIENDE'));
         setDireccion(direccionLegible(salidaRaiz.direccion));
         setUbicacion(salidaRaiz.ubicacion || '');
-        setObservaciones(`Continuación de ${salidaRaiz.codigo}`);
+        // Al editar se conservan la fecha y la nota originales. No se agrega una nueva etiqueta
+        // «Continuación de…»: solo se quitan CLIENTE:/ATIENDE: porque se vuelven a armar al guardar.
+        setFecha(String(salidaRaiz.fecha || '').slice(0, 10) || new Date().toISOString().slice(0, 10));
+        setObservaciones(sinEtiquetasNota(salidaRaiz.observaciones));
+        // Conservar el empleado responsable original si sigue activo en la lista.
+        const empleadoOriginal = empleados.find(
+          (e) => String(e.nombre || '').trim().toLowerCase() === String(salidaRaiz.usuario || '').trim().toLowerCase()
+        );
+        setEmpleadoId(String(empleadoOriginal?.id ?? yo?.id ?? ''));
         if (salidaRaiz.trabajadores) {
           setTrabajadoresSeleccionados(salidaRaiz.trabajadores.map((t) => t.trabajador_id));
         }
-        // 228 (dueño 24/11/2026): «Continuar salida» trae los materiales ya registrados
-        // a la tabla editable de esta ventana (se pueden cambiar o quitar con la X antes de guardar).
+        // «Continuar salida» ahora EDITAR la salida original (mismo código), no crea una copia.
+        // Por eso se conserva el id de cada material: fn_editar_salida ajusta el stock por diferencia.
         setItems((salidaRaiz.items || []).map((it) => ({
+          id: it.id,
+          batch_id: it.batch_id ?? null,
           product_id: it.product_id ?? null,
           descripcion: it.descripcion,
           unidad: it.unidad,
@@ -905,7 +940,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     guardandoRef.current = true;
     setGuardando(true);
     try {
-      const payload = {
+      const payload: any = {
         tipo,
         customer_id: Number(customerId),
         bien_id: bienId && bienId !== 'otro' ? Number(bienId) : null,
@@ -913,13 +948,15 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
         ubicacion: ubicacion.trim(),
         fecha,
         observaciones: obsFinal,
-        salida_raiz_id: salidaRaiz ? salidaRaiz.id : null,
         usuario: empleadoNombre,
         trabajadores: trabajadoresSeleccionados.map((tid, idx) => ({
           trabajador_id: tid,
           rol: idx === 0 ? 'RESPONSABLE' : 'AYUDANTE',
         })),
         items: items.map((it) => ({
+          // id solo va en materiales ya guardados: fn_editar_salida ajusta stock por diferencia.
+          id: it.id,
+          batch_id: it.batch_id ?? null,
           product_id: it.product_id,
           descripcion: it.descripcion,
           unidad: it.unidad,
@@ -928,12 +965,42 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
           es_externo: it.es_externo,
         })),
       };
+      if (!salidaRaiz) payload.salida_raiz_id = null;
 
-      const { data, error } = await supabase.rpc('fn_registrar_salida', {
-        p_datos: payload,
-      });
+      let data: any = null;
+      if (salidaRaiz) {
+        // «Continuar salida» = editar la MISMA salida (mismo código). No crear una copia.
+        const { data: dataEdit, error } = await supabase.rpc('fn_editar_salida', {
+          p_salida_id: salidaRaiz.id,
+          p_datos: payload,
+          p_usuario: empleadoNombre || 'Sistema',
+        });
+        if (error) throw error;
+        data = dataEdit;
 
-      if (error) throw error;
+        // Materiales quitados con la X: devolver al almacén lo pendiente y borrar la fila.
+        // Se hace después de editar para que un error no deje la salida a medias.
+        const idsActuales = new Set(
+          items.map((it) => Number(it.id)).filter((id) => Number.isFinite(id) && id > 0)
+        );
+        const idsQuitados = (salidaRaiz.items || [])
+          .map((it) => Number(it.id))
+          .filter((id) => id > 0 && !idsActuales.has(id));
+        for (const idQuitado of idsQuitados) {
+          const { error: errorQuitar } = await supabase.rpc('fn_quitar_material_salida', {
+            p_salida_id: salidaRaiz.id,
+            p_item_id: idQuitado,
+            p_usuario: empleadoNombre || 'Sistema',
+          });
+          if (errorQuitar) throw errorQuitar;
+        }
+      } else {
+        const { data: dataNew, error } = await supabase.rpc('fn_registrar_salida', {
+          p_datos: payload,
+        });
+        if (error) throw error;
+        data = dataNew;
+      }
 
       // Limpiar borrador al guardar con éxito
       try {
@@ -942,8 +1009,14 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
       setTieneBorrador(false);
 
       if (continuarConOtra) {
-        // No se abre la vista previa: el dueño quiere pasar a la siguiente salida de inmediato.
         onSuccess(data);
+        if (salidaRaiz) {
+          // Al editar no hay «otra salida»: se cierra y se vuelve a la lista ya actualizada.
+          await avisar(`Salida ${data?.codigo || salidaRaiz.codigo || ''} actualizada con éxito.`);
+          onClose();
+          return;
+        }
+        // No se abre la vista previa: el dueño quiere pasar a la siguiente salida de inmediato.
         await avisar(`Salida ${data?.codigo || ''} guardada. Formulario listo para otra.`);
         reiniciarFormulario();
         return;
@@ -957,10 +1030,11 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
           ? { id: ID_CLIENTE_NOTA, name: clienteLibre.trim().toUpperCase() }
           : null);
       const bienElegido = bienes.find((b) => String(b.id) === String(bienId));
-      const idSalida = Number(data?.id || 0);
+      const idSalida = Number(data?.id || salidaRaiz?.id || 0);
+      const codigoSalida = String(data?.codigo || salidaRaiz?.codigo || '');
       const salidaArmada: Salida = {
         id: idSalida,
-        codigo: String(data?.codigo || ''),
+        codigo: codigoSalida,
         tipo,
         customer_id: Number(customerId),
         customer: clienteElegido ? {
@@ -982,12 +1056,12 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
         direccion,
         ubicacion,
         fecha,
-        estado: 'EN_PROCESO',
-        salida_raiz_id: salidaRaiz?.id || null,
-        salida_raiz_codigo: salidaRaiz?.codigo || null,
+        estado: salidaRaiz?.estado || 'EN_PROCESO',
+        salida_raiz_id: salidaRaiz?.salida_raiz_id ?? null,
+        salida_raiz_codigo: salidaRaiz?.salida_raiz_codigo ?? null,
         observaciones: obsFinal,
         usuario: empleadoNombre,
-        created_at: new Date().toISOString(),
+        created_at: salidaRaiz?.created_at || new Date().toISOString(),
         trabajadores: trabajadoresSeleccionados.map((tid, idx) => {
           const t = trabajadores.find((x) => String(x.id) === String(tid));
           return {
@@ -1005,19 +1079,24 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
           };
         }),
         items: items.map((it, idx) => ({
-          id: idx + 1,
+          id: Number(it.id || idx + 1),
           salida_id: idSalida,
+          batch_id: it.batch_id ?? null,
           product_id: it.product_id,
           descripcion: it.descripcion,
           unidad: it.unidad,
           cantidad: it.cantidad,
-          cantidad_devuelta: 0,
+          cantidad_devuelta: Number(
+            (salidaRaiz?.items || []).find((x) => Number(x.id) === Number(it.id))?.cantidad_devuelta || 0
+          ),
           costo_unitario: it.costo_unitario || 0,
           es_externo: !!it.es_externo,
         })),
       };
 
-      avisar(`Salida ${data?.codigo || ''} registrada con éxito. Materiales descontados del almacén.`);
+      avisar(salidaRaiz
+        ? `Salida ${codigoSalida} actualizada con éxito. El stock se ajustó a los cambios.`
+        : `Salida ${codigoSalida} registrada con éxito. Materiales descontados del almacén.`);
       onSuccess(data);
       setSalidaParaPrevia(salidaArmada);
     } catch (err: any) {
@@ -1062,7 +1141,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="ventana-cabecera__titulo">
-                {salidaRaiz ? `Continuar Salida (${salidaRaiz.codigo})` : 'Punto de Salida a Obra / Servicio'}
+                {salidaRaiz ? `Editar Salida (${salidaRaiz.codigo})` : 'Punto de Salida a Obra / Servicio'}
               </h2>
               <p className="ventana-cabecera__subtitulo">
                 Registro rápido de materiales y asignación técnica
@@ -1766,7 +1845,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
               title="Guardar salida de inmediato (F10 o Ctrl+Enter)"
               className="px-6 py-2 bg-[var(--color-ink)] text-white font-black uppercase tracking-wider hover:bg-[var(--color-accent)] hover:text-[var(--color-ink)] cursor-pointer shadow-[3px_3px_0_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 rounded-none"
             >
-              {guardando ? 'Guardando...' : 'Confirmar Salida (F10)'}
+              {guardando ? 'Guardando...' : salidaRaiz ? 'Guardar cambios (F10)' : 'Confirmar Salida (F10)'}
             </button>
           </div>
         </div>

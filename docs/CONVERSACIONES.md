@@ -2006,3 +2006,10 @@
 - **Hecho:** arreglo solo para tickets largos en `escritorio/main.js` con `@page size:80mm auto` + `preferCSSPageSize` (mismo rollo de la web, hasta 3276 mm). Los tickets cortos quedan exactamente como en la versión 1.2.25 que aprobó. Prueba 18/18 sin impresora.
 - **Publicado:** versión 1.2.26 **solo en ecosistema**. Además se corrigió el nginx del sitio porque su canal de actualizaciones apuntaba al de SiuMax (config respaldado); ya sirve 1.2.26 con nombre ECO.
 - **Pendiente:** que el dueño instale/actualice a 1.2.26 y pruebe en la ticketera el ticket largo (SAL-0047) y uno corto. Sin SQL, sin push.
+
+## 03/12/2026 (dueño: URGENTE, «Continuar salida» crea una salida duplicada)
+- **Dueño:** *«hay un error gravísimo… arreglar eso urgente y subirlo a los 3 negosiumax, evicamp y ecosistema»*. Lo vio desde el .exe, pero el .exe solo carga la web.
+- **Causa:** al continuar una salida, el formulario guardaba con `fn_registrar_salida` y `salida_raiz_id`, así que la base creaba **otra salida** con su propio código. El arreglo del 26/11 se había perdido en `ModalNuevaSalida.tsx`.
+- **Decisión y hecho:** «Continuar salida» ahora **edita la salida original** con `fn_editar_salida` (mismo código). Conserva fecha, estado, los materiales con su `id` y ajusta el stock solo por la diferencia; lo que se quita con la X se devuelve con `fn_quitar_material_salida`. La nota no repite `CLIENTE:`/`ATIENDE:` ni escribe «Continuación de…».
+- **Probado:** navegador real con RPC falsas (sin escribir en la base) en Nego SAL-1538 y ecosistema SAL-0060: solo `fn_editar_salida`, nunca `fn_registrar_salida`; X → `fn_quitar_material_salida`; 0 errores JS. Funciones y permisos confirmados en las 3 bases.
+- **Publicado:** con su OK urgente, en **Nego, ecosistema y Evicamp**; bundle **`index-C_mEJJKH.js` / `index-ByWYtWhn.css`**, iconos de ecosistema repuestos y verificación en vivo en los 3. No se tocó el boceto 80mm del `.exe`. Sin SQL de escritura, sin reiniciar la API y sin push; falta revisión con **Ctrl+F5**.

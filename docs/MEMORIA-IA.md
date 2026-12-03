@@ -1644,3 +1644,24 @@ worktrees adentro. Si `git status` falla con una ruta de `worktrees/`, revisar `
 - **Este motor cubre todos los tickets 80mm del .exe** que usan window.siuhubEscritorio.imprimir(...) / imprimirTicket80mm(...): Caja/venta, Nota de crédito, Salidas ticket, Compras ticket, Taller, etc. La web/PWA usa iframe y es otro camino.
 - **Antes de publicar desktop**: confirmar versión, canal correcto (Ecosistema vs SiuMax), y no pisar el canal del otro. Después de publicar Ecosistema, revisar logo/iconos si hace falta.
 - **Antes de push a GitHub**: pedir OK explícito; revisar git status; no incluir temporales/WIP ajeno por accidente; si el dueño pide “todo”, aclarar qué entra y qué queda fuera.
+
+## 97. «Continuar salida» duplicaba: el arreglo se había perdido en el archivo (03/12/2026)
+
+### Qué pasó
+- El dueño avisó urgente que «Continuar salida» volvía a **crear otra salida**. La causa no era la base ni la RPC: `ModalNuevaSalida.tsx` había vuelto a guardar **siempre** con `fn_registrar_salida` + `salida_raiz_id`. El arreglo del 26/11 (`fn_editar_salida`) existía en el historial (commits `4610d6b`/`cd59c38`) pero **no estaba en el archivo actual**; alguna edición posterior lo pisó.
+- Lección: cuando el dueño diga «esto ya lo arreglaron y volvió a pasar», **primero mirar el código actual** (grep de la RPC), no asumir que el despliegue es viejo. Un arreglo documentado no garantiza que siga en el archivo.
+
+### Cómo quedó
+- Al continuar: `fn_editar_salida(p_salida_id, p_datos, p_usuario)`; se conservan `fecha`, `created_at`, `estado`, y en cada material `id` y `batch_id` (la función ajusta stock solo por diferencia). Materiales nuevos van sin `id` (se insertan y descuentan).
+- Materiales quitados con la X: se calculan contra `salidaRaiz.items` y, **después** de editar, se llaman uno por uno a `fn_quitar_material_salida` (devuelve stock y borra la fila).
+- La nota original se carga sin `CLIENTE:`/`ATIENDE:` (`sinEtiquetasNota`) y se vuelven a armar una sola vez al guardar; si el «bien» era solo nota (`bien_id` nulo), se recupera el nombre con `valorEtiquetaNota(..., 'ATIENDE')` para que no se pierda. No se escribe «Continuación de…».
+- Textos: «Editar Salida (código)» y «Guardar cambios (F10)». En la vista previa se conservan `cantidad_devuelta` de los materiales originales.
+
+### Trampas y datos útiles
+- **Base de Evicamp = `postgres`** (`/etc/postgrest.conf`); la base `evicamp` **no existe**. Nego/siumax = `siumax` (`/etc/postgrest_siuhub.conf`), ecosistema = `ecosistema`. Nginx `nego` sirve `/var/www/siuhub/html` (lo que el guion llama `siumax`).
+- `herramientas-pruebas/` está en `.git/info/exclude`: los guiones de prueba **no se commitean**; no perder tiempo intentando `git add` ahí.
+- Prueba sin escribir en la base: `node herramientas-pruebas/verificar-continuar-edita-salida.mjs <url> <nego|ecosistema>` con `SALIDA_CODIGO` (por ejemplo `SAL-1538`). Sustituye el JS/CSS del sitio vivo por `E:/Programacion/siumax/dist/assets` e intercepta `fn_editar_salida`/`fn_registrar_salida`/`fn_quitar_material_salida`; imprime qué RPC se llamó y el payload. Usar una salida con **2+ materiales** para probar la X (con 1 solo material, F10 avisa «agrega al menos un material» y no guarda).
+- Ensayo SQL seguro: `BEGIN; … fn_editar_salida(...); ROLLBACK;` con `SET LOCAL lock_timeout='3s'`. Comprobar `count(*)` de `salidas` antes/después para demostrar que no crea filas.
+- Powershell: `node node_modules/vite/bin/tsc -b` no; es `node node_modules/typescript/bin/tsc -b`; luego `node node_modules/vite/bin/vite.js build`. El build devuelve código 1 por el aviso de chunks grandes aunque `dist/` quede bien.
+- Publicar los 3: `node ai-scripts/publicar-bundle-combinado.cjs dist siumax,ecosistema,evicamp` y después `node ai-scripts/restaurar-iconos-ecosistema.cjs`. Verificar en vivo que los 3 sirven el mismo hash y que el JS trae las cadenas nuevas.
+- **No tocar** el boceto 80mm de `escritorio/main.js` (sección 96).
