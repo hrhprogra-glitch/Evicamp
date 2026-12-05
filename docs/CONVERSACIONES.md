@@ -2013,3 +2013,10 @@
 - **Decisión y hecho:** «Continuar salida» ahora **edita la salida original** con `fn_editar_salida` (mismo código). Conserva fecha, estado, los materiales con su `id` y ajusta el stock solo por la diferencia; lo que se quita con la X se devuelve con `fn_quitar_material_salida`. La nota no repite `CLIENTE:`/`ATIENDE:` ni escribe «Continuación de…».
 - **Probado:** navegador real con RPC falsas (sin escribir en la base) en Nego SAL-1538 y ecosistema SAL-0060: solo `fn_editar_salida`, nunca `fn_registrar_salida`; X → `fn_quitar_material_salida`; 0 errores JS. Funciones y permisos confirmados en las 3 bases.
 - **Publicado:** con su OK urgente, en **Nego, ecosistema y Evicamp**; bundle **`index-C_mEJJKH.js` / `index-ByWYtWhn.css`**, iconos de ecosistema repuestos y verificación en vivo en los 3. No se tocó el boceto 80mm del `.exe`. Sin SQL de escritura, sin reiniciar la API y sin push; falta revisión con **Ctrl+F5**.
+
+## 05/12/2026 (dueño: salida con fecha pasada se ponía adelante de todas)
+- **Dueño:** *«agregué una salida con fecha pasada pero se puso adelante de todas las salidas y no en orden de fecha; eso pasó en la sesión Salidas, revisa ese caso y corrígelo, es la salida SAL-0071»*.
+- **Causa:** la lista se pedía a la base por **id** (número de registro), no por fecha. SAL-0071 tiene fecha 01/12 pero fue la última en guardarse, así que subía por encima de SAL-0070 (05/12).
+- **Hecho:** la lista ahora va por **fecha, la más reciente arriba**; si empatan, primero la registrada después. También al buscar. Cambio solo en `src/sections/Salidas/index.tsx`.
+- **Probado:** navegador real, solo lectura. En ecosistema SAL-0071 baja a la fila 17 y la primera es SAL-0070 (05/12); en Nego el orden queda 26/11 → 24/11 → 23/11; 50 filas por sitio, 0 errores JS. `tsc` y build limpios.
+- **Publicado:** en **Nego, ecosistema y Evicamp**, bundle **`index-DZGvh7W0.js` / `index-ByWYtWhn.css`**, verificado en vivo en los 3. Sin SQL, sin reiniciar la API y sin push; falta revisión con **Ctrl+F5**.

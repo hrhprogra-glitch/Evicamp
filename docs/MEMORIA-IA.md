@@ -1665,3 +1665,19 @@ worktrees adentro. Si `git status` falla con una ruta de `worktrees/`, revisar `
 - Powershell: `node node_modules/vite/bin/tsc -b` no; es `node node_modules/typescript/bin/tsc -b`; luego `node node_modules/vite/bin/vite.js build`. El build devuelve código 1 por el aviso de chunks grandes aunque `dist/` quede bien.
 - Publicar los 3: `node ai-scripts/publicar-bundle-combinado.cjs dist siumax,ecosistema,evicamp` y después `node ai-scripts/restaurar-iconos-ecosistema.cjs`. Verificar en vivo que los 3 sirven el mismo hash y que el JS trae las cadenas nuevas.
 - **No tocar** el boceto 80mm de `escritorio/main.js` (sección 96).
+
+## 98. El orden de Salidas era por id, no por fecha (05/12/2026)
+
+### Qué pasó
+- El dueño registró una salida con fecha pasada (SAL-0071, 01/12/2026) y apareció **primera** en la sesión Salidas. No era la pantalla: `fetchSalidas` pedía `.order('id', { ascending: false })`, es decir, por **orden de registro**. Como esa salida fue la última en guardarse, tenía el id más alto y subía arriba.
+- Moraleja: cuando el dueño diga «no está en orden de fecha», revisar el `.order(...)` de la consulta **y** si la tabla reordena después. Aquí el `useMemo` llamaba `buscarYOrdenar(result, busqueda, camposSalida)` sin desempate, así que con la búsqueda vacía respetaba el orden de la base (id).
+
+### Cómo quedó
+- En `src/sections/Salidas/index.tsx` hay un `compararPorFecha`: compara `fecha` como texto (formato `AAAA-MM-DD`, que ordena solo) y, si empatan, deja primero el `id` mayor. Se pasa como desempate a `buscarYOrdenar`, con lo cual aplica tanto sin búsqueda como al buscar.
+- No hace falta tocar la base ni la consulta: el orden se corrige en memoria sobre las 50 filas de la página.
+
+### Trampas y datos útiles
+- **Evicamp no tiene credenciales de prueba** (usuario `evi` sin clave en el entorno). Para comprobar que allí quedó publicado: leer el `index-*.js` servido y buscar `fn_editar_salida`, `fn_quitar_material_salida`, `Editar Salida (` y `Guardar cambios (F10)`.
+- La prueba de orden sin escribir nada: `node herramientas-pruebas/verificar-orden-fecha-salidas.mjs <url> <nego|ecosistema>` (con `LIVE=1` usa el bundle real del sitio; sin `LIVE` sustituye por `dist/assets`). Lee las filas y avisa si alguna fecha sube sobre otra más nueva.
+- `verificar-publicacion-en-vivo.mjs` ya revisa los 3 sitios (Evicamp solo por bundle) y acepta el botón «Guardar cambios» en minúscula.
+- El build de `vite` termina con código 1 por el aviso de tamaño de chunks; mientras diga `built in …` y `dist/` tenga el `index-*.js` nuevo, está bien.

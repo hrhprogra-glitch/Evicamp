@@ -40,6 +40,17 @@ export const Salidas: React.FC<SalidasProps> = ({ salidaIdInicial, onVolver }) =
   const [paginaActual, setPaginaActual] = useState(1);
   const ITEMS_POR_PAGINA = 50;
 
+  // 05/12/2026 (dueño): la lista va en ORDEN DE FECHA, con la más reciente arriba.
+  // Antes se ordenaba por id: SAL-0071 se guardó con fecha 01/12 y, por tener el id más
+  // alto, subía por encima de SAL-0070 (05/12). Si dos salidas tienen la misma fecha,
+  // manda la registrada después (id mayor).
+  const compararPorFecha = (a: Salida, b: Salida) => {
+    const fa = String(a.fecha || '');
+    const fb = String(b.fecha || '');
+    if (fa !== fb) return fa < fb ? 1 : -1;
+    return Number(b.id) - Number(a.id);
+  };
+
   const fetchSalidas = async () => {
     setLoading(true);
     const selectBase = `
@@ -143,8 +154,9 @@ export const Salidas: React.FC<SalidasProps> = ({ salidaIdInicial, onVolver }) =
       if (filtroFecha && String(s.fecha || '').slice(0, 10) !== filtroFecha) return false;
       return true;
     });
-    // Puntaje una sola vez por salida (antes se recalculaba en cada comparación: segundos por tecla)
-    return buscarYOrdenar(result, busqueda, camposSalida);
+    // Puntaje una sola vez por salida (antes se recalculaba en cada comparación: segundos por tecla).
+    // El desempate es por fecha: así una salida con fecha pasada no se sube solo por tener id nuevo.
+    return buscarYOrdenar(result, busqueda, camposSalida, compararPorFecha);
   }, [salidas, filtroTipo, filtroEstado, filtroFecha, busqueda]);
 
   // Métricas (cuadros de la cabecera)

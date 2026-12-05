@@ -7,6 +7,14 @@
 
 ---
 
+## 05/12/2026 - Salida con fecha pasada subía como la más nueva — ARREGLADO Y PUBLICADO EN LOS 3
+- El dueño: *«agregué una salida con fecha pasada pero se puso adelante de todas las salidas y no en orden de fecha; eso pasó en la sesión Salidas, revisa ese caso y corrígelo, es la salida SAL-0071»*.
+- **Causa:** la lista de Salidas se pedía a la base con `.order('id', { ascending: false })`, o sea **por número de registro, no por fecha**. SAL-0071 se guardó con fecha **01/12/2026** pero fue la última en registrarse, así que subía arriba de SAL-0070 (05/12). El buscador tampoco desempataba por fecha.
+- **Arreglo (`src/sections/Salidas/index.tsx`):** la lista se ordena por **fecha, la más reciente arriba**; si dos salidas tienen la misma fecha, primero la registrada después (id mayor). Se aplica al abrir la sesión y también al buscar. Un solo cambio pequeño: `buscarYOrdenar(..., compararPorFecha)`.
+- **Comprobado (solo lectura):** en **ecosistema** SAL-0071 (01/12) ya no está primera: baja a la fila 17, debajo de las de 05/12, 04/12, 03/12… y de la 02/12; la primera es **SAL-0070 (05/12)**. En **Nego** queda SAL-1590 (26/11) arriba y la 1548 (24/11) antes de la 1538 (23/11), que antes salía al revés por id. 50 filas revisadas en cada sitio: **orden correcto, 0 errores JS**. `tsc` y build limpios.
+- **Publicado** en **Nego, ecosistema y Evicamp**: bundle **`index-DZGvh7W0.js` / `index-ByWYtWhn.css`** (24 archivos por sitio, nginx recargado, iconos de ecosistema repuestos). Verificado en vivo en los 3: misma versión, «Editar Salida», «Guardar cambios (F10)» y las funciones de edición siguen ahí.
+- Sin SQL, sin tocar la base, sin reiniciar la API y **sin push** (solo commit local). El dueño revisa con **Ctrl+F5**.
+
 ## 03/12/2026 - «Continuar salida» volvía a crear una salida duplicada — ARREGLADO Y PUBLICADO EN LOS 3
 - El dueño avisó urgente: *«hay un error gravísimo… cuando continúo la salida y guardo se crea otra; arreglar eso urgente y subirlo a los 3 negosiumax, evicamp y ecosistema»*. El problema se vio desde el `.exe`, pero el `.exe` solo carga la web: el arreglo es del bundle web.
 - **Causa:** `ModalNuevaSalida.tsx` seguía guardando **siempre** con `fn_registrar_salida` y mandaba `salida_raiz_id`, así que la base creaba una salida nueva con su propio código. El arreglo del 26/11 (`fn_editar_salida`) se había perdido en el archivo; quedó otra vez el código viejo.
