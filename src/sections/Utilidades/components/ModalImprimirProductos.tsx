@@ -395,7 +395,8 @@ tfoot td { background: #e8e8e8; font-weight: bold; border-top: 2px solid #111; }
                 {cargando ? 'Cargando productos…' : `${filtrados.length} producto(s) para imprimir`}
               </p>
               <button id="btn-imprimir-productos-hoja" type="button" onClick={imprimir} disabled={cargando || filtrados.length === 0}
-                className="boton-cabecera w-full justify-center bg-[var(--color-ink)] text-[var(--color-accent)] px-4 py-3 text-xs disabled:opacity-50">
+                className="w-full h-12 px-4 flex items-center justify-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-ink)] text-white font-black uppercase tracking-wider text-xs cursor-pointer hover:bg-[var(--color-accent)] hover:text-[var(--color-ink)] disabled:opacity-40 disabled:cursor-not-allowed">
+                {/* 10/12/2026 (dueño): el botón se veía apagado (boton-cabecera le quitaba el color); ahora es el principal. */}
                 <Printer size={16} /> Imprimir / PDF
               </button>
             </div>
