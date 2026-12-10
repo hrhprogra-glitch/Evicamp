@@ -1274,20 +1274,22 @@ main [data-row="true"] [class*="text-xs"],
   main #tabla-salidas-lista [data-row="true"] { height: auto !important; min-height: 84px !important; }
   main #tabla-salidas-lista th:nth-child(1), main #tabla-salidas-lista td:nth-child(1) { width: 9%; }
   main #tabla-salidas-lista th:nth-child(2), main #tabla-salidas-lista td:nth-child(2) { width: 9%; }
-  main #tabla-salidas-lista th:nth-child(3), main #tabla-salidas-lista td:nth-child(3) { width: 23%; }
-  main #tabla-salidas-lista th:nth-child(4), main #tabla-salidas-lista td:nth-child(4) { width: 11%; }
+  /* 10/12/2026 (dueño: «VER está muy pegado»): Acciones necesita sitio para VER + GENERAL con aire;
+     se toma de Cliente, Lo que se atiende y Devoluciones. */
+  main #tabla-salidas-lista th:nth-child(3), main #tabla-salidas-lista td:nth-child(3) { width: 20%; }
+  main #tabla-salidas-lista th:nth-child(4), main #tabla-salidas-lista td:nth-child(4) { width: 10%; }
   main #tabla-salidas-lista th:nth-child(5), main #tabla-salidas-lista td:nth-child(5) { width: 9%; }
   main #tabla-salidas-lista th:nth-child(6), main #tabla-salidas-lista td:nth-child(6) { width: 5%; }
-  main #tabla-salidas-lista th:nth-child(7), main #tabla-salidas-lista td:nth-child(7) { width: 11%; }
-  main #tabla-salidas-lista th:nth-child(8), main #tabla-salidas-lista td:nth-child(8) { width: 12%; }
-  main #tabla-salidas-lista th:nth-child(9), main #tabla-salidas-lista td:nth-child(9) { width: 11%; }
+  main #tabla-salidas-lista th:nth-child(7), main #tabla-salidas-lista td:nth-child(7) { width: 9%; }
+  main #tabla-salidas-lista th:nth-child(8), main #tabla-salidas-lista td:nth-child(8) { width: 11%; }
+  main #tabla-salidas-lista th:nth-child(9), main #tabla-salidas-lista td:nth-child(9) { width: 17%; }
+  main #tabla-salidas-lista td:nth-child(9) { padding-left: 1rem !important; }
   main #tabla-salidas-lista td > span,
   main #tabla-salidas-lista td > div { min-width: 0; max-width: 100%; }
   main #tabla-salidas-lista td:nth-child(2) { white-space: normal !important; }
   main #tabla-salidas-lista td:nth-child(3) span,
   main #tabla-salidas-lista td:nth-child(4) span,
-  main #tabla-salidas-lista td:nth-child(5) span,
-  main #tabla-salidas-lista td:nth-child(8) span { display: block; overflow: visible !important; text-overflow: clip !important; white-space: normal !important; overflow-wrap: normal !important; word-break: normal !important; max-width: 100%; }
+  main #tabla-salidas-lista td:nth-child(5) span { display: block; overflow: visible !important; text-overflow: clip !important; white-space: normal !important; overflow-wrap: normal !important; word-break: normal !important; max-width: 100%; }
   main #tabla-salidas-lista th:last-child,
   main #tabla-salidas-lista td:last-child { padding-right: 1.5rem !important; }
   main #tabla-salidas-lista [id^="btn-ver-salida-"] { padding-left: 0.4rem; padding-right: 0.4rem; }

@@ -16,6 +16,7 @@
   - Tabla: código en una línea, fusión como etiqueta corta `FUS-xxxx` al lado del tipo, Ver/General en una fila.
   - Nueva salida: **Cliente primero**, Tipo de trabajo segundo; títulos de campo 13 px con barra de color (`TITULO_CAMPO`); el selector empieza en Cliente y al elegirlo baja a Tipo; quitado el botón **Espera**; «Materiales que salen».
 - Prueba en Nego solo mirando (`scratchpad/probar-salidas-nego.cjs`): **17/17**, 0 errores JS (no se confirmó ninguna devolución ni salida). `tsc -b` limpio.
+- **Ajustes estéticos pedidos tras probar** (`index-DBTlmWDB.js` / `index-Qatwg2Wx.css`, solo Nego): en 1101–1679 px la columna Acciones pasa de 11 % a 17 % y la etiqueta de Estado ya no se estira a todo el ancho (VER ya no queda pegado); los títulos de Nueva salida son `<TituloCampo>`: ícono en cuadro oscuro + título 14 px + ayuda corta debajo (ej. «Cliente · Para quién es el trabajo»). Prueba 17/17.
 - **Falta:** que el dueño pruebe en Nego y dé el OK para subir el código a ecosistema y Evicamp. Sin push.
 
 ## 10/12/2026 - Ecosistema: personal asignado en 383 salidas migradas — HECHO EN LA BASE (solo agregar)

@@ -104,8 +104,8 @@ export const TablaSalidas: React.FC<TablaSalidasProps> = ({
                   <th className="whitespace-nowrap p-4">Personal Asignado</th>
                   <th className="whitespace-nowrap p-4 text-center">Items</th>
                   <th className="whitespace-nowrap p-4 text-center">Devoluciones</th>
-                  <th className="whitespace-nowrap p-4 text-center">Estado</th>
-                  <th className="whitespace-nowrap p-4 text-center">Acciones</th>
+                  <th className="whitespace-nowrap p-4 text-center w-[150px]">Estado</th>
+                  <th className="whitespace-nowrap p-4 pl-8 text-center min-w-[210px]">Acciones</th>
                 </tr>
               </thead>
               <tbody className="bg-[var(--color-surface)]">
@@ -180,9 +180,9 @@ export const TablaSalidas: React.FC<TablaSalidasProps> = ({
                         );
                       })()}
                     </td>
-                    <td className="p-4 text-center" data-etiqueta="Estado">{getEstadoBadge(s.estado)}</td>
-                    <td className="p-4 text-center" data-etiqueta="Acciones" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-center gap-1 flex-nowrap">
+                    <td className="p-4 text-center whitespace-nowrap w-[150px]" data-etiqueta="Estado">{getEstadoBadge(s.estado)}</td>
+                    <td className="p-4 pl-8 text-center min-w-[210px]" data-etiqueta="Acciones" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-center gap-2 flex-nowrap">
                         <button
                           id={`btn-ver-salida-${s.id}`}
                           onClick={() => onVerDetalle(s)}

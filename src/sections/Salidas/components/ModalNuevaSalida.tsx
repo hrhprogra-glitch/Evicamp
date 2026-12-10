@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Truck, X, Plus, Trash2, Search, Check, RotateCcw, Zap, Package } from 'lucide-react';
+import { Truck, X, Plus, Trash2, Search, Check, RotateCcw, Zap, Package, User, Wrench, Target, MapPin, Calendar, UserCheck, Users, FileText } from 'lucide-react';
 import { supabase } from '../../../db/supabase';
 import { fotoDeCache, sincronizarFotosFaltantes } from '../../../utils/cacheFotos';
 import { traerTodo } from '../../../utils/traerTodo';
@@ -65,9 +65,23 @@ let _cacheCatalogosServic: {
 
 const CLAVE_BORRADOR_SALIDA = 'siumax_servic_borrador_salida';
 
-// 10/12/2026 (dueño): «que resalten más los títulos de cada cosa; la primera vez no se entiende y marea tanta letra».
-// Título de cada campo: más grande, negro y con una barra de color a la izquierda, separado de lo que se escribe.
-const TITULO_CAMPO = 'block text-[12px] sm:text-[13px] font-black uppercase tracking-wide text-[var(--color-ink)] mb-1.5 pl-2 border-l-4 border-[var(--color-accent)] leading-tight';
+// 10/12/2026 (dueño): «que resalten los títulos para saber lo que hace cada cosa; la primera vez marea».
+// Cada campo lleva un ícono en un cuadro de color, el título grande y debajo una ayuda corta de para qué sirve.
+const TituloCampo: React.FC<{ htmlFor?: string; icono: React.ElementType; titulo: string; ayuda?: string; obligatorio?: boolean }> = ({
+  htmlFor, icono: Icono, titulo, ayuda, obligatorio,
+}) => (
+  <label htmlFor={htmlFor} className="flex items-center gap-2 mb-1.5 cursor-pointer select-none">
+    <span className="w-7 h-7 shrink-0 flex items-center justify-center bg-[var(--color-ink)] text-[var(--color-accent)]" aria-hidden="true">
+      <Icono size={15} strokeWidth={2.5} />
+    </span>
+    <span className="min-w-0 leading-tight">
+      <span className="block text-[13px] sm:text-sm font-black uppercase tracking-wide text-[var(--color-ink)]">
+        {titulo}{obligatorio && <span className="text-[var(--color-danger,#dc2626)] ml-1" title="Obligatorio">*</span>}
+      </span>
+      {ayuda && <span className="block text-[10.5px] font-bold normal-case text-[var(--color-muted)] truncate">{ayuda}</span>}
+    </span>
+  </label>
+);
 
 // Al editar una salida, las etiquetas CLIENTE:/ATIENDE: se vuelven a armar desde los campos
 // (clienteLibre/bienLibre). Se quitan de la nota guardada para no duplicarlas.
@@ -1177,9 +1191,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
               y el Tipo de trabajo segundo; las flechas siguen el orden de la pantalla (flechasEspaciales). */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label htmlFor="buscar-cliente-salida" className={TITULO_CAMPO}>
-                Cliente *
-              </label>
+              <TituloCampo htmlFor="buscar-cliente-salida" icono={User} titulo="Cliente" obligatorio ayuda="Para quién es el trabajo" />
               {/* data-permitir-salto-enter: el Enter de este buscador lo atiende la pantalla (como en Caja) y la
                   Regla 9 del teclado no devuelve el foco al campo de origen (flechasEspaciales.ts). */}
               <div data-permitir-salto-enter data-evitar-iman-teclado>
@@ -1273,9 +1285,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
             </div>
 
             <div>
-              <label htmlFor="select-tipo-salida" className={TITULO_CAMPO}>
-                Tipo de trabajo *
-              </label>
+              <TituloCampo htmlFor="select-tipo-salida" icono={Wrench} titulo="Tipo de trabajo" obligatorio ayuda="Servicio u obra" />
               <select
                 id="select-tipo-salida"
                 value={tipo}
@@ -1289,9 +1299,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
             </div>
 
             <div>
-              <label htmlFor="select-bien-salida" className={TITULO_CAMPO}>
-                Lo que se atiende
-              </label>
+              <TituloCampo htmlFor="select-bien-salida" icono={Target} titulo="Lo que se atiende" ayuda="Piscina, equipo o bien (opcional)" />
               <select
                 id="select-bien-salida"
                 value={bienId}
@@ -1329,9 +1337,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
           {/* Fila 2: Dirección y Fecha */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label htmlFor="input-direccion-salida" className={TITULO_CAMPO}>
-                Dirección / Lugar de la obra
-              </label>
+              <TituloCampo htmlFor="input-direccion-salida" icono={MapPin} titulo="Dirección / lugar de la obra" ayuda="Dónde se hace el trabajo" />
               <input
                 id="input-direccion-salida"
                 type="text"
@@ -1343,9 +1349,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="input-fecha-salida" className={TITULO_CAMPO}>
-                Fecha de Salida *
-              </label>
+              <TituloCampo htmlFor="input-fecha-salida" icono={Calendar} titulo="Fecha de salida" obligatorio ayuda="Día que sale el material" />
               <input
                 id="input-fecha-salida"
                 type="date"
@@ -1361,9 +1365,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
           {/* Fila 2b: Empleado responsable (dueño 23/11/2026) */}
           <div>
-            <label htmlFor="select-empleado-salida" className={TITULO_CAMPO}>
-              Empleado responsable *
-            </label>
+            <TituloCampo htmlFor="select-empleado-salida" icono={UserCheck} titulo="Empleado responsable" obligatorio ayuda="Quién entrega el material (por defecto, quien ingresó)" />
             <select
               id="select-empleado-salida"
               value={empleadoId}
@@ -1379,16 +1381,11 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
                 </option>
               ))}
             </select>
-            <p className="text-[10px] text-[var(--color-muted)] mt-1">
-              Predeterminado: quien ingresó. Puedes cambiarlo después en el detalle de la salida.
-            </p>
           </div>
 
           {/* Fila 3: Trabajadores Asignados */}
           <div>
-            <label className={TITULO_CAMPO}>
-              Personal Técnico Asignado *
-            </label>
+            <TituloCampo icono={Users} titulo="Personal técnico asignado" obligatorio ayuda="Quiénes van a hacer el trabajo (toca para marcar)" />
             <div className="flex flex-wrap gap-2 p-2 border-2 border-[var(--color-border)] bg-[var(--color-bg)]">
               {trabajadores.length === 0 ? (
                 <span className="text-[var(--color-muted)]">No hay trabajadores activos registrados</span>
@@ -1811,9 +1808,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
           {/* Fila 5: Observaciones */}
           <div>
-            <label htmlFor="input-observaciones-salida" className={TITULO_CAMPO}>
-              Observaciones / Instrucciones de trabajo
-            </label>
+            <TituloCampo htmlFor="input-observaciones-salida" icono={FileText} titulo="Observaciones" ayuda="Instrucciones para el técnico (opcional)" />
             <input
               id="input-observaciones-salida"
               type="text"
