@@ -7,13 +7,14 @@
 
 ---
 
-## 10/12/2026 (noche) - Lo de otra PC aparece solo + aviso de salida duplicada — EN NEGO (SQL y bundle)
+## 10/12/2026 (noche) - Lo de otra PC aparece solo + aviso de salida duplicada — PUBLICADO EN LOS 3
 - Pedido del dueño: *«agrego algo en una computadora y en la otra no lo veo; agregué una salida, no la vi, la volví a hacer y al refrescar salió doble»*.
 - **SQL** `servidor/sql/version-datos.sql`: `fn_version_datos()` solo LEE los contadores de PostgreSQL por tabla (`pg_stat_user_tables`), agrupados (salidas, inventario, compras, clientes, agenda, encargos, taller, pagos, activos, trabajadores). No escribe ni bloquea. **Aplicado solo en Nego.**
 - **Código:** `src/utils/cambiosDatos.ts`: un vigilante para toda la app; pregunta cada 5 s (y al volver a la ventana; nada con la pestaña oculta o sin internet). Cada sección usa `useCambiosEn([...], recargar)` y recarga EN SILENCIO (sin «cargando»): Salidas (y el detalle abierto), Agenda, Compras, Inventario (máx. 1 vez cada 15 s), Activos, Clientes, Pedidos, Cotizaciones, Taller y Pagos.
 - **Duplicados:** `ModalNuevaSalida.tsx` busca, antes de guardar una salida nueva, otra igual (mismo cliente y mismos materiales y cantidades; si es nota, la misma nota) de los últimos 15 min y pregunta «¿Seguro que quieres registrar OTRA igual?».
 - Publicado solo en Nego (`index-CYusNkoi.js`). Prueba con 2 navegadores: **7/7** (pago agregado desde «otra PC» aparece en 3.6 s y al borrarlo desaparece en 4.6 s, la otra pantalla no se recarga por cambios ajenos, 0 errores JS; el pago de prueba se borró).
-- **Pendiente:** con el OK del dueño, `version-datos.sql` en ecosistema y Evicamp (ensayo → real + NOTIFY) y luego el bundle en los dos. Sin la función, el vigilante simplemente no hace nada (no rompe).
+- **Publicado con OK del dueño** (*«perfecto subelo»*): `version-datos.sql` en ecosistema y Evicamp (ensayo con ROLLBACK → real + NOTIFY; solo agrega una función de lectura) y bundle `index-CYusNkoi.js` en los dos; iconos de ECO repuestos. Verificado: ecosistema sigue «ECO SISTEMAS URH», Evicamp «EVICAMP», `fn_version_datos` responde 200 con sesión, 0 errores JS.
+- **Siguiente:** vehículos con documentos (SOAT/RT, fotos y PDF) + avisos configurables en la Agenda (ver MEMORIA-IA, punto al día). El dueño sigue en otra computadora: hacer `git pull` en `fase-11-sunat`.
 
 ## 10/12/2026 (noche) - PUBLICADO en los 3: Pagos, Activos, Imprimir arriba y restricciones; jhon restringido
 - Con el OK del dueño. **SQL primero:** `pagos-empresa.sql` en ecosistema y Evicamp (respaldo de `fn_permisos_servicios` en `/root/backups/<base>-fn_permisos_servicios-antes-pagos-*.sql`, ensayo ROLLBACK y real) + `NOTIFY pgrst`. **Después** bundle `index-Cc1O0eiW.js` / `index-BkBoqsMZ.css` en ecosistema y Evicamp + iconos ECO; marca verificada.
