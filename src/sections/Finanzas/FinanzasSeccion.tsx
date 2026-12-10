@@ -24,7 +24,7 @@ export const FinanzasSeccion: React.FC<{ pestanaInicial?: PestanaFinanzas }> = (
   const activa: PestanaFinanzas = pestana === 'PAGOS' && verPagos ? 'PAGOS' : verCaja ? 'CAJA' : 'PAGOS';
 
   const pestanas = (
-    <div role="tablist" aria-label="Finanzas" className="pestanas-sobrias flex w-full sm:w-fit">
+    <div role="tablist" aria-label="Finanzas" className="pestanas-sobrias flex w-fit">
       {verCaja && (
         <button id="btn-tab-finanzas-caja" type="button" role="tab" aria-selected={activa === 'CAJA'} data-activa={activa === 'CAJA'}
           onClick={() => setPestana('CAJA')}
@@ -52,28 +52,12 @@ export const FinanzasSeccion: React.FC<{ pestanaInicial?: PestanaFinanzas }> = (
 
   if (activa === 'CAJA') {
     return (
-      <div className="flex flex-col">
-        {verPagos && <div className="px-3 sm:px-4 lg:px-6 pt-3">{pestanas}</div>}
-        <Finanzas />
-      </div>
+      <Finanzas pestanas={verPagos ? pestanas : undefined} />
     );
   }
-  return (
-    <div className="flex flex-col gap-4 sm:gap-6 font-mono">
-      <div className="bg-[var(--color-bg)] border-b-2 border-[var(--color-ink)] px-3 sm:px-4 lg:px-6 py-4 sm:py-6 flex flex-wrap justify-between items-center gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-[var(--color-accent-bg)] border-2 border-[var(--color-accent)] flex items-center justify-center shadow-[4px_4px_0_0_var(--color-accent)] shrink-0">
-            <CalendarClock size={20} className="text-[var(--color-accent)]" />
-          </div>
-          <h1 className="text-xl lg:text-2xl font-black text-[var(--color-ink)] uppercase tracking-widest whitespace-nowrap">Pagos</h1>
-        </div>
-        {verCaja && pestanas}
-      </div>
-      <div className="px-3 sm:px-4 lg:px-6 pb-8">
-        {verPagos ? <PagosEmpresa /> : (
-          <div className="vacio-sobrio"><CalendarClock size={32} />Solo los administradores ven los pagos de la empresa.</div>
-        )}
-      </div>
-    </div>
+  // 10/12/2026 (dueño, con captura): la cabecera de Pagos la arma PagosEmpresa con título + pestañas a la
+  // izquierda y tarjetas + «Nuevo pago» a la derecha, en una sola fila como Tesorería.
+  return verPagos ? <PagosEmpresa pestanas={verCaja ? pestanas : undefined} /> : (
+    <div className="vacio-sobrio m-6 font-mono"><CalendarClock size={32} />Solo los administradores ven los pagos de la empresa.</div>
   );
 };

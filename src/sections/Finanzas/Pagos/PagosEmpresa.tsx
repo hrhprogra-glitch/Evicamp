@@ -36,7 +36,7 @@ const abrirArchivo = (a: ArchivoPago) => {
     : `<iframe src="${a.data}" style="border:0;width:100vw;height:100vh"></iframe>`;
 };
 
-export const PagosEmpresa: React.FC = () => {
+export const PagosEmpresa: React.FC<{ pestanas?: React.ReactNode }> = ({ pestanas }) => {
   const empleado = useEmpleado();
   const [pagos, setPagos] = useState<PagoEmpresa[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -79,25 +79,35 @@ export const PagosEmpresa: React.FC = () => {
   };
 
   const tarjeta = (titulo: string, valor: string, clase: string) => (
-    <div className={`border-2 px-3 py-2 min-w-[120px] ${clase}`}>
-      <p className="text-[9px] font-black uppercase tracking-widest">{titulo}</p>
-      <p className="text-lg font-black leading-tight">{valor}</p>
+    <div className={`border-2 px-3 py-1.5 min-w-[104px] ${clase}`}>
+      <p className="text-[9px] font-black uppercase tracking-widest whitespace-nowrap">{titulo}</p>
+      <p className="text-base font-black leading-tight whitespace-nowrap">{valor}</p>
     </div>
   );
 
   return (
-    <div className="flex flex-col gap-4 font-mono" id="seccion-pagos-empresa">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-4 sm:gap-6 font-mono" id="seccion-pagos-empresa">
+      {/* Cabecera en UNA fila (como Tesorería): título + pestañas | tarjetas + Nuevo pago */}
+      <div className="bg-[var(--color-bg)] border-b-2 border-[var(--color-ink)] px-3 sm:px-4 lg:px-6 py-4 flex flex-wrap justify-between items-center gap-x-6 gap-y-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-[var(--color-accent-bg)] border-2 border-[var(--color-accent)] flex items-center justify-center shadow-[4px_4px_0_0_var(--color-accent)] shrink-0">
+            <CalendarClock size={20} className="text-[var(--color-accent)]" />
+          </div>
+          <h1 className="text-xl lg:text-2xl font-black text-[var(--color-ink)] uppercase tracking-widest whitespace-nowrap">Pagos</h1>
+          {pestanas && <div className="ml-2">{pestanas}</div>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {tarjeta('Vencidos', String(vencidos.length), vencidos.length ? claseNivel.VENCIDO : claseNivel.AL_DIA)}
           {tarjeta('Vencen pronto', String(pronto.length), pronto.length ? claseNivel.PRONTO : claseNivel.AL_DIA)}
-          {tarjeta('Por pagar hasta este mes', `S/ ${formatearMonto(totalMes)}`, claseNivel.AL_DIA)}
+          {tarjeta('Por pagar este mes', `S/ ${formatearMonto(totalMes)}`, claseNivel.AL_DIA)}
+          <button id="btn-nuevo-pago" type="button" onClick={() => setEditando('nuevo')}
+            className="boton-cabecera px-4 h-12 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer rounded-none">
+            <Plus size={15} /> Nuevo pago
+          </button>
         </div>
-        <button id="btn-nuevo-pago" type="button" onClick={() => setEditando('nuevo')}
-          className="boton-cabecera px-4 h-12 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer rounded-none">
-          <Plus size={15} /> Nuevo pago
-        </button>
       </div>
+
+      <div className="px-3 sm:px-4 lg:px-6 pb-8 flex flex-col gap-4">
 
       <div className="flex flex-wrap items-stretch gap-2">
         <div className="buscador-sobrio flex-1 min-w-[240px]">
@@ -181,6 +191,8 @@ export const PagosEmpresa: React.FC = () => {
             })}
           </div>
         </div>
+      </div>
+
       </div>
 
       {editando && (

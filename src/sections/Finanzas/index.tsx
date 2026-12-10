@@ -29,7 +29,7 @@ import { comprobanteDeVenta, contarComprobantesConProblema } from '../../utils/c
 
 import { cacheFinanzasMemoria, setCacheFinanzas } from '../../utils/cacheModulos';
 
-export const Finanzas: React.FC = () => {
+export const Finanzas: React.FC<{ pestanas?: React.ReactNode }> = ({ pestanas }) => {
   // Abrir/cerrar caja y registrar ingresos/egresos son permisos distintos
   const puedeTurno = usePermiso('caja_abrir_cerrar_turno');
   const puedeMovimientos = usePermiso('caja_ingresos_egresos');
@@ -789,6 +789,8 @@ export const Finanzas: React.FC = () => {
           <h1 className="text-xl lg:text-2xl font-black text-[var(--color-ink)] uppercase tracking-widest whitespace-nowrap">
             Tesorería
           </h1>
+          {/* 10/12/2026 (dueño, con captura): las pestañas Caja | Pagos van al lado del título, no sueltas arriba. */}
+          {pestanas && <div className="ml-2">{pestanas}</div>}
         </div>
 
         <div className="flex flex-wrap gap-3">
