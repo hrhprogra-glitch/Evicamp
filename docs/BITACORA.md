@@ -13,6 +13,7 @@
 - **Código** (Nego `index-CAbagbPJ.js`): `HerramientasSalida.tsx` nuevo: bloque «Herramientas que se llevan» en Nueva salida (herramienta, cantidad, quién de entre el personal marcado) y sección «Herramientas» en el detalle con «Devolver herramientas» en ventana propia (quién devuelve, fecha, parcial). Una salida puede llevar solo herramientas. **Arreglado F10**: usaba un closure viejo (no veía campos nuevos); ahora llama a la última versión de guardar por ref.
 - Pruebas Nego: herramientas de punta a punta **10/10** (salida de prueba creada y borrada; en uso 0→2→1→0) y Salidas **17/17**.
 - Pedido del dueño: la herramienta se elige con **buscador desplegable** (como el cliente): escribir → lista con «disp. N» → ↑↓ + Enter o clic → el selector pasa a la cantidad; Esc cierra solo la lista. Además: la lista de clientes ya no se reabre sola al volver al campo con un cliente elegido (quedaba flotando arriba). Nego `index-Dou4dim-.js`; pruebas 13/13 y 17/17.
+- Ajuste del dueño al buscador de herramientas: la lista **no se abre sola** al llegar el selector (solo al escribir o con Enter); nada queda marcado hasta bajar con ↓; **Enter sin elegir** cierra la lista y se queda lo que había (si lo escrito es el nombre exacto, queda elegida); nunca toma la primera por su cuenta. Nego `index-nsDu0n6W.js`; prueba 16/16.
 - **Al subir a ecosistema/Evicamp: primero el SQL (ensayo → real con respaldo), después el bundle.** Sin push.
 
 ## 10/12/2026 - Herramientas sin préstamo y tablas de Herramientas/Vehículos acomodadas — CÓDIGO EN NEGO

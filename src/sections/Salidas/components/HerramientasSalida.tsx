@@ -32,7 +32,7 @@ export const BloqueHerramientasSalida: React.FC<{
   const [sel, setSel] = useState('');
   const [texto, setTexto] = useState('');
   const [listaAbierta, setListaAbierta] = useState(false);
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(-1);
   const [cant, setCant] = useState('1');
   const [quien, setQuien] = useState('');
 
@@ -72,17 +72,25 @@ export const BloqueHerramientasSalida: React.FC<{
     window.setTimeout(() => document.getElementById('input-cantidad-herramienta-salida')?.focus(), 30);
   };
 
+  // 10/12/2026 (dueño): la lista NO se abre sola al llegar el selector; se abre al escribir o con Enter.
+  // Nada queda marcado hasta bajar con ↓. Enter sin haber elegido nada cierra la lista y se queda lo que había
+  // (si lo escrito es exactamente el nombre de una herramienta, queda elegida). Nunca toma la primera por su cuenta.
   const alTeclearBuscador = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' && listaAbierta && resultados.length > 0) {
       e.preventDefault(); e.stopPropagation();
       setIdx((i) => Math.min(i + 1, resultados.length - 1));
-    } else if (e.key === 'ArrowUp' && listaAbierta && idx > 0) {
+    } else if (e.key === 'ArrowUp' && listaAbierta && idx >= 0) {
       e.preventDefault(); e.stopPropagation();
-      setIdx((i) => Math.max(i - 1, 0));
+      setIdx((i) => i - 1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (listaAbierta && resultados[idx]) elegir(resultados[idx]);
-      else setListaAbierta(true);
+      if (listaAbierta && idx >= 0 && resultados[idx]) { elegir(resultados[idx]); return; }
+      if (!listaAbierta) { setIdx(-1); setListaAbierta(true); return; }
+      setListaAbierta(false);
+      if (!sel) {
+        const exacta = opciones.find((h) => h.nombre.trim().toUpperCase() === texto.trim().toUpperCase());
+        if (exacta && (disponibles.get(exacta.id) || 0) > 0) { setSel(String(exacta.id)); setTexto(exacta.nombre); }
+      }
     } else if (e.key === 'Escape' && listaAbierta) {
       e.preventDefault(); e.stopPropagation(); // cierra solo la lista, no la ventana
       setListaAbierta(false);
@@ -127,8 +135,7 @@ export const BloqueHerramientasSalida: React.FC<{
           <input id="buscar-herramienta-salida" type="text" value={texto} autoComplete="off"
             placeholder="BUSCA LA HERRAMIENTA (NOMBRE O MARCA)" aria-label="Buscar herramienta"
             role="combobox" aria-expanded={listaAbierta} aria-controls="lista-herramientas-salida"
-            onChange={(e) => { setTexto(e.target.value); setSel(''); setListaAbierta(true); setIdx(0); }}
-            onFocus={() => setListaAbierta(true)}
+            onChange={(e) => { setTexto(e.target.value); setSel(''); setListaAbierta(true); setIdx(-1); }}
             onBlur={() => window.setTimeout(() => setListaAbierta(false), 150)}
             onKeyDown={alTeclearBuscador}
             className={campoCls} />
