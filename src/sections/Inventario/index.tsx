@@ -684,7 +684,8 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
                 }}
                 className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-3 2xl:px-4 py-2.5 lg:py-3 whitespace-nowrap text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all rounded-none cursor-pointer border-l-2 border-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] whitespace-nowrap ${vistaActiva === 'ACTIVOS' ? 'bg-[var(--color-ink)] text-[var(--color-accent)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-bg)]'}`}
               >
-                <Wrench size={14} /> <span>Herramientas<span className="hidden 2xl:inline"> y vehículos</span></span>
+                {/* 10/12/2026 (dueño): nombre más general para herramientas, vehículos y equipos. */}
+                <Wrench size={14} /> <span>Activos</span>
               </button>
               )}
             </div>

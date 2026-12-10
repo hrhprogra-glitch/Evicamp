@@ -346,10 +346,19 @@ tfoot td { background: #e8e8e8; font-weight: bold; border-top: 2px solid #111; }
             <div className="ventana-cabecera__icono"><Printer size={18} /></div>
             <div className="min-w-0">
               <h2 className="ventana-cabecera__titulo">Imprimir productos</h2>
-              <p className="ventana-cabecera__subtitulo">Productos activos · hoja A4 / PDF</p>
+              <p className="ventana-cabecera__subtitulo">
+                Productos activos · hoja A4 / PDF · {cargando ? 'cargando…' : `${filtrados.length} producto(s) para imprimir`}
+              </p>
             </div>
           </div>
-          <button id="btn-cerrar-imprimir-productos" type="button" onClick={cerrar} title="Cerrar (Esc)" className="ventana-cerrar"><X size={18} /></button>
+          {/* 10/12/2026 (dueño, con captura): el botón Imprimir va arriba, al lado de la X. */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button id="btn-imprimir-productos-hoja" type="button" onClick={imprimir} disabled={cargando || filtrados.length === 0}
+              className="h-10 px-4 flex items-center justify-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-ink)] text-white font-black uppercase tracking-wider text-xs cursor-pointer hover:bg-[var(--color-accent)] hover:text-[var(--color-ink)] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap">
+              <Printer size={16} /> Imprimir / PDF
+            </button>
+            <button id="btn-cerrar-imprimir-productos" type="button" onClick={cerrar} title="Cerrar (Esc)" className="ventana-cerrar"><X size={18} /></button>
+          </div>
         </div>
 
         <div className="p-3 sm:p-4 overflow-y-auto custom-scrollbar flex flex-col gap-3 min-h-0">
@@ -390,16 +399,6 @@ tfoot td { background: #e8e8e8; font-weight: bold; border-top: 2px solid #111; }
               </div>
             </fieldset>
 
-            <div className="flex flex-col justify-between gap-2 min-w-[190px]">
-              <p className="text-[10px] font-black uppercase tracking-widest text-[var(--color-muted)]">
-                {cargando ? 'Cargando productos…' : `${filtrados.length} producto(s) para imprimir`}
-              </p>
-              <button id="btn-imprimir-productos-hoja" type="button" onClick={imprimir} disabled={cargando || filtrados.length === 0}
-                className="w-full h-12 px-4 flex items-center justify-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-ink)] text-white font-black uppercase tracking-wider text-xs cursor-pointer hover:bg-[var(--color-accent)] hover:text-[var(--color-ink)] disabled:opacity-40 disabled:cursor-not-allowed">
-                {/* 10/12/2026 (dueño): el botón se veía apagado (boton-cabecera le quitaba el color); ahora es el principal. */}
-                <Printer size={16} /> Imprimir / PDF
-              </button>
-            </div>
           </div>
 
           {!cargando && (

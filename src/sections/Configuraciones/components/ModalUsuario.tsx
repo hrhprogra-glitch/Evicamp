@@ -191,7 +191,7 @@ const COLUMNAS_SERVICIOS: typeof COLUMNAS_PERMISOS = [
     ],
   },
   {
-    titulo: 'Herramientas y Vehículos',
+    titulo: 'Activos (herramientas y vehículos)',
     items: [
       { key: 'herramientas_ver', label: 'Ver Herramientas, Préstamos y Vehículos' },
       { key: 'herramientas_crear', label: 'Crear Activos, Prestar y Mantenimientos' },
