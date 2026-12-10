@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Plus, Wrench, X } from 'lucide-react';
 import { supabase } from '../../../db/supabase';
 import { avisar } from '../../../utils/dialogos';
+import { buscarYOrdenar } from '../../../utils/busqueda';
 
 export type HerramientaElegida = { herramienta_id: number; nombre: string; cantidad: number; trabajador_id: number | null };
 type HerramientaCatalogo = { id: number; nombre: string; marca: string | null; cantidad_total: number; cantidad_en_uso: number; estado: string };
@@ -29,6 +30,9 @@ export const BloqueHerramientasSalida: React.FC<{
 }> = ({ abierto, elegidas, onCambiar, personal }) => {
   const [catalogo, setCatalogo] = useState<HerramientaCatalogo[]>([]);
   const [sel, setSel] = useState('');
+  const [texto, setTexto] = useState('');
+  const [listaAbierta, setListaAbierta] = useState(false);
+  const [idx, setIdx] = useState(0);
   const [cant, setCant] = useState('1');
   const [quien, setQuien] = useState('');
 
@@ -54,11 +58,43 @@ export const BloqueHerramientasSalida: React.FC<{
     });
     return m;
   }, [catalogo, elegidas]);
-  const opciones = catalogo.filter((h) => h.estado === 'OPERATIVO');
+  const opciones = useMemo(() => catalogo.filter((h) => h.estado === 'OPERATIVO'), [catalogo]);
+  const resultados = useMemo(
+    () => buscarYOrdenar(opciones, texto, (h) => [h.nombre, h.marca || '']).slice(0, 40),
+    [opciones, texto]
+  );
+
+  const elegir = (h: HerramientaCatalogo) => {
+    if ((disponibles.get(h.id) || 0) <= 0) { void avisar(`«${h.nombre}» no tiene unidades disponibles.`); return; }
+    setSel(String(h.id));
+    setTexto(h.nombre);
+    setListaAbierta(false);
+    window.setTimeout(() => document.getElementById('input-cantidad-herramienta-salida')?.focus(), 30);
+  };
+
+  const alTeclearBuscador = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown' && listaAbierta && resultados.length > 0) {
+      e.preventDefault(); e.stopPropagation();
+      setIdx((i) => Math.min(i + 1, resultados.length - 1));
+    } else if (e.key === 'ArrowUp' && listaAbierta && idx > 0) {
+      e.preventDefault(); e.stopPropagation();
+      setIdx((i) => Math.max(i - 1, 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (listaAbierta && resultados[idx]) elegir(resultados[idx]);
+      else setListaAbierta(true);
+    } else if (e.key === 'Escape' && listaAbierta) {
+      e.preventDefault(); e.stopPropagation(); // cierra solo la lista, no la ventana
+      setListaAbierta(false);
+    }
+  };
+  useEffect(() => {
+    if (listaAbierta) document.getElementById(`opcion-herramienta-salida-${idx}`)?.scrollIntoView({ block: 'nearest' });
+  }, [idx, listaAbierta]);
 
   const agregar = () => {
     const h = catalogo.find((x) => String(x.id) === sel);
-    if (!h) { void avisar('Elige la herramienta que se llevan'); document.getElementById('select-herramienta-salida')?.focus(); return; }
+    if (!h) { void avisar('Busca y elige la herramienta que se llevan'); document.getElementById('buscar-herramienta-salida')?.focus(); return; }
     const n = Math.trunc(Number(cant));
     if (!Number.isFinite(n) || n <= 0) { void avisar('Escribe cuántas se llevan (número entero)'); return; }
     const disp = disponibles.get(h.id) || 0;
@@ -69,8 +105,10 @@ export const BloqueHerramientasSalida: React.FC<{
       ? elegidas.map((e) => (e === existe ? { ...e, cantidad: e.cantidad + n } : e))
       : [...elegidas, { herramienta_id: h.id, nombre: h.nombre, cantidad: n, trabajador_id: trabajador }]);
     setSel('');
+    setTexto('');
     setCant('1');
-    document.getElementById('select-herramienta-salida')?.focus();
+    document.getElementById('buscar-herramienta-salida')?.focus();
+    setListaAbierta(false);
   };
 
   const nombreDe = (id: number | null) => personal.find((p) => p.id === id)?.nombre || 'Sin asignar';
@@ -83,14 +121,36 @@ export const BloqueHerramientasSalida: React.FC<{
         <span className="text-[10.5px] font-semibold text-[var(--color-muted)]">· Opcional: quién se lleva cada herramienta (se devuelve desde el detalle)</span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2.2fr)_90px_minmax(0,1.3fr)_auto] gap-2 items-center">
-        <select id="select-herramienta-salida" value={sel} onChange={(e) => setSel(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} className={campoCls} aria-label="Herramienta">
-          <option value="">-- ELIGE UNA HERRAMIENTA --</option>
-          {opciones.map((h) => {
-            const d = disponibles.get(h.id) || 0;
-            return <option key={h.id} value={h.id} disabled={d <= 0}>{h.nombre}{h.marca ? ` · ${h.marca}` : ''} — disp. {d}</option>;
-          })}
-        </select>
+        {/* 10/12/2026 (dueño): buscador desplegable, como el del cliente. Escribe → la lista muestra las que
+            coinciden → ↑↓ elige, Enter (o clic) la toma y el selector pasa a la cantidad; Esc cierra la lista. */}
+        <div className="relative min-w-0" data-permitir-salto-enter data-evitar-iman-teclado>
+          <input id="buscar-herramienta-salida" type="text" value={texto} autoComplete="off"
+            placeholder="BUSCA LA HERRAMIENTA (NOMBRE O MARCA)" aria-label="Buscar herramienta"
+            role="combobox" aria-expanded={listaAbierta} aria-controls="lista-herramientas-salida"
+            onChange={(e) => { setTexto(e.target.value); setSel(''); setListaAbierta(true); setIdx(0); }}
+            onFocus={() => setListaAbierta(true)}
+            onBlur={() => window.setTimeout(() => setListaAbierta(false), 150)}
+            onKeyDown={alTeclearBuscador}
+            className={campoCls} />
+          {listaAbierta && (
+            <div id="lista-herramientas-salida" role="listbox"
+              className="absolute left-0 right-0 top-full z-[70] border-2 border-[var(--color-ink)] bg-[var(--color-surface)] max-h-56 overflow-y-auto custom-scrollbar divide-y divide-[var(--color-border)]">
+              {resultados.length === 0 && <div className="p-2 text-[11px] text-[var(--color-muted)]">No hay herramientas con ese nombre</div>}
+              {resultados.map((h, i) => {
+                const d = disponibles.get(h.id) || 0;
+                return (
+                  <button key={h.id} id={`opcion-herramienta-salida-${i}`} type="button" role="option" aria-selected={i === idx}
+                    disabled={d <= 0} tabIndex={-1}
+                    onMouseDown={(e) => e.preventDefault()} onClick={() => elegir(h)}
+                    className={`w-full text-left px-2 py-1.5 text-[11px] font-bold uppercase flex items-center justify-between gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${i === idx ? 'bg-[var(--color-ink)] text-white' : 'hover:bg-black/5 text-[var(--color-ink)]'}`}>
+                    <span className="truncate">{h.nombre}{h.marca ? ` · ${h.marca}` : ''}</span>
+                    <span className="shrink-0 font-black">{d > 0 ? `disp. ${d}` : 'sin disponibles'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
         <input id="input-cantidad-herramienta-salida" type="number" inputMode="numeric" min={1} step={1} value={cant}
           onChange={(e) => setCant(e.target.value.replace(/[^\d]/g, ''))}
           onFocus={(e) => e.currentTarget.select()}

@@ -1239,7 +1239,9 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
                       setClienteListaAbierta(true);
                       setIndiceCliente(0);
                     }}
-                    onFocus={() => setClienteListaAbierta(true)}
+                    // 10/12/2026: con el cliente ya elegido, volver al campo no reabre la lista (quedaba flotando
+                    // arriba al bajar con el scroll). Al escribir se abre siempre (onChange).
+                    onFocus={() => { if (!customerId) setClienteListaAbierta(true); }}
                     onKeyDown={handleKeyDownBuscarCliente}
                     placeholder="ESCRIBE NOMBRE, DNI O RUC DEL CLIENTE"
                     title="Escribe y elige un cliente, o registra el nombre como nota desde la lista"
