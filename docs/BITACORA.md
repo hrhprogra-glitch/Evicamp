@@ -7,6 +7,12 @@
 
 ---
 
+## 10/12/2026 - Compras: «Anular» pasa a «Eliminar» — CÓDIGO EN NEGO
+- El dueño: *«en compras solo me permite anular mas no eliminar; quiero que en vez de anular sea eliminar»*.
+- `PanelCompras.tsx`: el botón **Eliminar** reemplaza a Anular en pedidos PENDIENTES y aparece también en los ya ANULADOS. Borra la compra con `DELETE /compras` (permiso `almacen_ingresar_lotes`, ya existía; `compras_detalle` y `compras_historial` caen en cascada). No toca inventario. Si el pedido ya tiene parte ingresada (`batch_id`), no deja: pide «Devolver lo ingresado» primero. Sin SQL.
+- Prueba en Nego con pedido de prueba creado y borrado desde la pantalla: **7/7** (base sin rastros, stock igual, 0 errores JS). Bundle Nego `index-DoPBfl_Y.js`.
+- Compras anuladas existentes: ecosistema 1 (#189645 AGRICOLA, 01/12, 1 línea, nada recibido); Evicamp 3 (20/10). Pendiente: que el dueño confirme cuál borrar.
+
 ## 10/12/2026 - Salidas: General como el detalle, devolver aparte, tabla, Nueva salida y limpieza de ecosistema — CÓDIGO EN NEGO, DATOS EN ECOSISTEMA
 - Revisión de datos de las 460 salidas de ecosistema (solo lectura): sin códigos repetidos, devoluciones cuadradas, sin huérfanas. El dueño aprobó:
 - **Datos ecosistema** (`ai-scripts/limpiar-salidas-migradas-ecosistema.cjs`, ensayo → real): quitado «Importado de Supabase grupo <uuid>» de **395** notas (se conserva el resto, ej. «SE LLEVO DOS HERRAMIENTAS…»), y **FINALIZADO** en 4 migradas con todo devuelto (SAL-MIG-00322, 00339, 00352, 00394). Respaldo `/root/backups/ecosistema-salidas-antes-limpiar-notas-20261210152808.dump`; deshacer `servidor/sql/deshacer-limpiar-salidas-ecosistema-20261210152808.sql` (valores originales).

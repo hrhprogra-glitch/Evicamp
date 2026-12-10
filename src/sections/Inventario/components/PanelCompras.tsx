@@ -13,7 +13,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { filaEnMedio } from '../../../utils/flechasEspaciales';
 import { BOTONES_INVENTARIO } from '../tecladoInventario';
-import { ShoppingCart, Plus, Truck, Send, PackageCheck, Trash2, X, Search, Loader2, Ban, Undo2, FileText, Share2, Download, Printer, ArrowLeft, Receipt, Sparkles, Paperclip, Eye, Upload } from 'lucide-react';
+import { ShoppingCart, Plus, Truck, Send, PackageCheck, Trash2, X, Search, Loader2, Undo2, FileText, Share2, Download, Printer, ArrowLeft, Receipt, Sparkles, Paperclip, Eye, Upload } from 'lucide-react';
 import { imprimirTicket80mm } from '../../../utils/impresion';
 import { supabase } from '../../../db/supabase';
 import { usePermiso, useEmpleado, avisarSinPermiso } from '../../../utils/permisos';
@@ -624,10 +624,17 @@ export const PanelCompras: React.FC<Props> = ({ productos, onStockActualizado })
     }
   };
 
-  const anular = async (c: Compra) => {
-    if (!await confirmar(`¿Anular esta lista de compras${c.proveedor ? ` de ${c.proveedor}` : ''}? No se ingresa nada al inventario.`)) return false;
-    const { error } = await supabase.from('compras').update({ estado: 'ANULADO' }).eq('id', c.id);
-    if (error) { void avisar(`No se pudo anular: ${error.message}`); return false; }
+  // 10/12/2026 (dueño): «en vez de anular, que sea eliminar». Borra el pedido por completo (sus líneas e
+  // historial se van con él, ON DELETE CASCADE). Solo pedidos sin nada ingresado al inventario (o ya anulados):
+  // si una parte ya se recibió, primero hay que «Devolver lo ingresado» para no dejar lotes sueltos.
+  const eliminar = async (c: Compra) => {
+    if (c.compras_detalle.some((d) => d.batch_id != null)) {
+      void avisar('Este pedido ya tiene productos ingresados al inventario. Primero usa «Devolver lo ingresado» y luego podrás eliminarlo.');
+      return false;
+    }
+    if (!await confirmar(`¿Eliminar el pedido #${String(c.id).slice(-6)}${c.proveedor ? ` de ${c.proveedor}` : ''}? Se borra por completo y no se puede recuperar. No cambia el inventario.`)) return false;
+    const { error } = await supabase.from('compras').delete().eq('id', c.id);
+    if (error) { void avisar(`No se pudo eliminar: ${error.message}`); return false; }
     await cargar();
     volverFoco();
     return true;
@@ -821,7 +828,7 @@ export const PanelCompras: React.FC<Props> = ({ productos, onStockActualizado })
           onCerrar={() => { const id = viendo.id; setViendo(null); volverFoco(id); }}
           onCompartir={() => { const c = viendo; setViendo(null); setPrevia(c); }}
           onEditar={() => conPermiso('editar listas de compras', () => { const c = viendo; setViendo(null); setEditando(c); })}
-          onAnular={() => conPermiso('anular listas de compras', () => { const c = viendo; void anular(c).then((ok) => { if (ok) setViendo(null); }); })}
+          onEliminar={() => conPermiso('eliminar listas de compras', () => { const c = viendo; void eliminar(c).then((ok) => { if (ok) setViendo(null); }); })}
           onRecibir={() => conPermisoRecibir('recibir pedidos', () => { const c = viendo; setViendo(null); setRecibiendo(c); })}
           onDevolver={() => conPermisoRecibir('devolver compras', () => { const c = viendo; void devolver(c).then((ok) => { if (ok) setViendo(null); }); })}
           onAdjuntosCambio={(lista) => guardarAdjuntos(viendo.id, lista)}
@@ -965,9 +972,9 @@ const ACCIONES: Record<string, string> = { CREADA: 'Creó la lista', EDITADA: 'E
 
 const DetalleCompra: React.FC<{
   compra: Compra; unidades: Map<string, string>; soloRecibe: boolean; puedeEnviar: boolean; puedeRecibir: boolean; puedeDevolver: boolean; foco?: string;
-  onCerrar: () => void; onCompartir: () => void; onEditar: () => void; onAnular: () => void; onRecibir: () => void; onDevolver: () => void;
+  onCerrar: () => void; onCompartir: () => void; onEditar: () => void; onEliminar: () => void; onRecibir: () => void; onDevolver: () => void;
   onAdjuntosCambio?: (lista: ArchivoCompra[]) => void;
-}> = ({ compra: c, unidades, soloRecibe, puedeEnviar, puedeRecibir, puedeDevolver, foco, onCerrar, onCompartir, onEditar, onAnular, onRecibir, onDevolver, onAdjuntosCambio }) => {
+}> = ({ compra: c, unidades, soloRecibe, puedeEnviar, puedeRecibir, puedeDevolver, foco, onCerrar, onCompartir, onEditar, onEliminar, onRecibir, onDevolver, onAdjuntosCambio }) => {
   const cuerpo = useRef<HTMLDivElement>(null);
   const archivoRef = useRef<HTMLInputElement>(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -1044,6 +1051,8 @@ const DetalleCompra: React.FC<{
   const compartir = { clave: 'compartir', contenido: <><Share2 size={16} /> Enviar / Imprimir</>, clase: 'bg-white text-[var(--color-ink)]', hacer: onCompartir };
   const recibirBoton = { clave: 'recibir', contenido: <><PackageCheck size={16} /> Recibir</>, clase: 'bg-[var(--color-ink)] text-[var(--color-accent)]', hacer: onRecibir };
   const compartirPrincipal = { ...compartir, clase: 'bg-[var(--color-ink)] text-[var(--color-accent)]' };
+  // 10/12/2026: «Eliminar» reemplaza a «Anular» (pedidos pendientes) y también sirve para borrar los ya anulados.
+  const eliminarBoton = { clave: 'eliminar', contenido: <><Trash2 size={16} /> Eliminar</>, clase: 'bg-white text-[var(--color-danger)] border-[var(--color-danger)]', hacer: onEliminar };
   // Cajero (soloRecibe): "Enviar / Imprimir" si tiene ese permiso, "Recibir" si tiene el suyo
   const botones = c.estado === 'PENDIENTE'
     ? (soloRecibe
@@ -1051,7 +1060,7 @@ const DetalleCompra: React.FC<{
       : [
         compartir,
         ...(!parcial ? [{ clave: 'editar', contenido: <>Editar</>, clase: 'bg-white text-[var(--color-ink)]', hacer: onEditar }] : []),
-        { clave: 'anular', contenido: <><Ban size={16} /> Anular</>, clase: 'bg-white text-[var(--color-muted)]', hacer: onAnular },
+        ...(!parcial ? [eliminarBoton] : []),
         { clave: 'recibir', contenido: <><PackageCheck size={16} /> Recibir</>, clase: 'bg-[var(--color-ink)] text-[var(--color-accent)]', hacer: onRecibir },
       ])
     : recibida
@@ -1059,7 +1068,10 @@ const DetalleCompra: React.FC<{
         ...(puedeDevolver ? [{ clave: 'devolver', contenido: <><Undo2 size={16} /> Devolver lo ingresado</>, clase: 'bg-white text-[var(--color-danger)] border-[var(--color-danger)]', hacer: onDevolver }] : []),
         ...(puedeEnviar ? [compartirPrincipal] : []),
       ]
-      : (puedeEnviar ? [compartirPrincipal] : []);
+      : [
+        ...(!soloRecibe ? [eliminarBoton] : []),
+        ...(puedeEnviar ? [compartirPrincipal] : []),
+      ];
 
   // Al abrir, el foco va al botón principal; si no hay botones, a la X
   useEffect(() => {
