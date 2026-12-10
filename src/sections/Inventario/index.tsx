@@ -184,6 +184,7 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
               code: p.code || 'NO-SKU',
               barcode: p.barcode || '',
               category: p.category || 'GENERAL',
+              categoriasExtra: Array.isArray(p.categorias_extra) ? p.categorias_extra : [],
               // Si el radar detectó consumo, fuerza la etiqueta, sino usa la que traiga de BD
               unit: esConsumo ? 'CONSUMO' : (p.unit || p.weight_unit || (p.control_type === 'WEIGHT' ? 'KG' : 'UND')),
               imageUrl: fotoDeCache(p.id) || p.image_path || null,
@@ -267,7 +268,9 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
 
     if (filtroCategoria) {
       const catSel = filtroCategoria.trim().toUpperCase();
-      result = result.filter(p => String(p.category || '').trim().toUpperCase() === catSel);
+      // 10/12/2026: también cuenta si la categoría está entre sus «otras categorías».
+      result = result.filter(p => String(p.category || '').trim().toUpperCase() === catSel
+        || (p.categoriasExtra || []).some((c: string) => String(c).trim().toUpperCase() === catSel));
     }
 
     if (filtroEstado === 'CON_STOCK') {
@@ -976,6 +979,8 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
             quantity: tieneVars ? stockVars : (stockActual !== undefined ? stockActual : Number(nuevoProducto.quantity || 0)),
             minStock: Number(nuevoProducto.min_stock || nuevoProducto.minStock || 0),
             category: nuevoProducto.category,
+            // 10/12/2026: sin esto el filtro por una categoría EXTRA no lo encontraba hasta recargar.
+            categoriasExtra: Array.isArray(nuevoProducto.categorias_extra) ? nuevoProducto.categorias_extra : (nuevoProducto.categoriasExtra || []),
             code: nuevoProducto.code,
             unit: nuevoProducto.unit,
             preciosCantidad: escalasValidas(nuevoProducto.precios_cantidad), // fase 1.3

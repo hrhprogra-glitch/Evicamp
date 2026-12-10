@@ -1,9 +1,12 @@
-// Utilidades › Imprimir productos (25/11/2026): listado A4/PDF de los productos ACTIVOS,
+// Utilidades › Imprimir productos (25/11/2026; 10/12/2026: categorías extra, buscador, elegir productos
+// uno por uno y columnas de detalle — pedido del dueño «imprimir solo mangueras, cada producto con su detalle»): listado A4/PDF de los productos ACTIVOS,
 // con categorías elegibles con casillas, columnas opcionales y una columna en blanco
 // para anotar la CANTIDAD A PEDIR. Igual que en Inventario: el stock se calcula
 // con lotes y variantes, no solo products.quantity.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Printer, X } from 'lucide-react';
+import { Printer, Search, X } from 'lucide-react';
+import { buscarYOrdenar } from '../../../utils/busqueda';
+import { presentacionesValidas, nombrePresentacion } from '../../../utils/presentaciones';
 import { supabase } from '../../../db/supabase';
 import { traerTodo } from '../../../utils/traerTodo';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
@@ -17,7 +20,7 @@ interface Props {
   onClose: () => void;
 }
 
-type Columna = 'codigo' | 'nombre' | 'categoria' | 'stock' | 'precio' | 'pedido';
+type Columna = 'codigo' | 'nombre' | 'categoria' | 'medida' | 'detalle' | 'presentacion' | 'stock' | 'costo' | 'precio' | 'ubicacion' | 'pedido';
 type Columnas = Record<Columna, boolean>;
 
 interface ProductoImprimir {
@@ -25,6 +28,11 @@ interface ProductoImprimir {
   code: string;
   name: string;
   category: string;
+  categorias: string[];   // principal + otras categorías
+  detalle: string;        // marca · modelo · medida
+  presentacion: string;   // ej. ROLLO x100
+  costo: number;
+  ubicacion: string;
   stock: number;
   minStock: number;
   unit: string;
@@ -35,8 +43,13 @@ const COLUMNAS: { id: Columna; etiqueta: string }[] = [
   { id: 'codigo', etiqueta: 'CÓDIGO' },
   { id: 'nombre', etiqueta: 'NOMBRE' },
   { id: 'categoria', etiqueta: 'CATEGORÍA' },
+  { id: 'medida', etiqueta: 'MEDIDA' },
+  { id: 'detalle', etiqueta: 'MARCA / MODELO' },
+  { id: 'presentacion', etiqueta: 'PRESENTACIÓN' },
   { id: 'stock', etiqueta: 'STOCK' },
+  { id: 'costo', etiqueta: 'COSTO' },
   { id: 'precio', etiqueta: 'PRECIO' },
+  { id: 'ubicacion', etiqueta: 'UBICACIÓN' },
   { id: 'pedido', etiqueta: 'CANT. A PEDIR' },
 ];
 
@@ -60,9 +73,12 @@ export const ModalImprimirProductos: React.FC<Props> = ({ onClose }) => {
   // null = todas las categorías marcadas. Al desmarcar una se guarda el conjunto elegido.
   const [categoriasSeleccionadas, setCategoriasSeleccionadas] = useState<Set<string> | null>(null);
   const [columnas, setColumnas] = useState<Columnas>({
-    codigo: true, nombre: true, categoria: true, stock: true, precio: false, pedido: true,
+    codigo: true, nombre: true, categoria: true, medida: true, detalle: false, presentacion: false, stock: true, costo: false, precio: false, ubicacion: false, pedido: true,
   });
   const marco = useRef<HTMLIFrameElement>(null);
+  // Buscador y productos quitados a mano de la hoja (por defecto van todos los que pasan el filtro).
+  const [buscar, setBuscar] = useState('');
+  const [quitados, setQuitados] = useState<Set<string>>(new Set());
   const empresa = useEmpresaComprobante();
 
   const cerrar = () => {
@@ -78,7 +94,7 @@ export const ModalImprimirProductos: React.FC<Props> = ({ onClose }) => {
       setCargando(true);
       const [resProductos, resLotes, resVariantes] = await Promise.all([
         traerTodo<any>(() => supabase.from('products')
-          .select('id, name, code, category, quantity, min_stock, price, unit, weight_unit, control_type, tiene_variantes, is_active')
+          .select('id, name, code, category, categorias_extra, quantity, min_stock, price, cost_price, unit, weight_unit, control_type, tiene_variantes, is_active, marca, modelo, medida, ubicacion, presentaciones')
           .eq('is_active', 1).order('name').order('id')),
         traerTodo<any>(() => supabase.from('batches').select('id, product_id, quantity').order('id')),
         traerTodo<any>(() => supabase.from('product_variants').select('id, product_id, quantity, is_active').eq('is_active', 1).order('id')),
@@ -119,6 +135,12 @@ export const ModalImprimirProductos: React.FC<Props> = ({ onClose }) => {
           code: p.code || 'NO-SKU',
           name: p.name || 'SIN NOMBRE',
           category: p.category || 'GENERAL',
+          categorias: Array.from(new Set([p.category || 'GENERAL', ...(Array.isArray(p.categorias_extra) ? p.categorias_extra : [])]
+            .map((c: string) => String(c || '').trim().toUpperCase()).filter(Boolean))),
+          detalle: [p.marca, p.modelo, p.medida].map((x: any) => String(x || '').trim()).filter(Boolean).join(' · '),
+          presentacion: presentacionesValidas(p.presentaciones).map(nombrePresentacion).join(', '),
+          costo: Number(p.cost_price) || 0,
+          ubicacion: String(p.ubicacion || '').trim(),
           stock: tieneVariantes ? stockVariantes + stockBase : stockBase,
           minStock: Number(p.min_stock) || 0,
           unit: p.unit || p.weight_unit || (p.control_type === 'WEIGHT' ? 'KG' : 'UND'),
@@ -134,14 +156,23 @@ export const ModalImprimirProductos: React.FC<Props> = ({ onClose }) => {
   }, []);
 
   const categorias = useMemo(
-    () => Array.from(new Set(productos.map((p) => p.category))).sort((a, b) => a.localeCompare(b)),
+    () => Array.from(new Set(productos.flatMap((p) => p.categorias))).sort((a, b) => a.localeCompare(b)),
     [productos],
   );
   const todasCategorias = categoriasSeleccionadas === null || categoriasSeleccionadas.size === categorias.length;
-  const filtrados = useMemo(
-    () => productos.filter((p) => todasCategorias || categoriasSeleccionadas!.has(p.category)),
-    [productos, todasCategorias, categoriasSeleccionadas],
-  );
+  // Pasan el filtro: su categoría principal O una de sus otras categorías está elegida, y coinciden con el buscador.
+  const candidatos = useMemo(() => {
+    const porCategoria = productos.filter((p) => todasCategorias || p.categorias.some((c) => categoriasSeleccionadas!.has(c)));
+    return buscar.trim() ? buscarYOrdenar(porCategoria, buscar, (p) => [p.name, p.code, p.detalle], (a, b) => a.name.localeCompare(b.name)) : porCategoria;
+  }, [productos, todasCategorias, categoriasSeleccionadas, buscar]);
+  // Lo que se imprime: los candidatos menos los que se desmarcaron uno por uno.
+  const filtrados = useMemo(() => candidatos.filter((p) => !quitados.has(String(p.id))), [candidatos, quitados]);
+  const alternarProducto = (id: string | number) => setQuitados((prev) => {
+    const s2 = new Set(prev); const k = String(id);
+    if (s2.has(k)) s2.delete(k); else s2.add(k);
+    return s2;
+  });
+  const marcarTodosProductos = (marcar: boolean) => setQuitados(marcar ? new Set() : new Set(candidatos.map((p) => String(p.id))));
   const columnasActivas = COLUMNAS.filter((c) => columnas[c.id]);
 
   const alternarCategoria = (cat: string) => {
@@ -170,14 +201,18 @@ export const ModalImprimirProductos: React.FC<Props> = ({ onClose }) => {
   const idsNavegacion = useMemo(() => [
     'casilla-todas-categorias',
     ...categorias.map((_, i) => `casilla-categoria-${i}`),
-    'casilla-codigo', 'casilla-nombre', 'casilla-categoria', 'casilla-stock', 'casilla-precio', 'casilla-pedido',
+    ...COLUMNAS.map((c) => `casilla-${c.id}`),
+    'buscador-imprimir-productos', 'btn-marcar-todos-productos', 'btn-ninguno-productos',
+    ...candidatos.slice(0, 300).map((p) => `casilla-producto-${p.id}`),
     'btn-imprimir-productos-hoja',
-  ], [categorias]);
+  ], [categorias, candidatos]);
 
   useEffect(() => {
     const manejar = (e: KeyboardEvent) => {
       if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       const id = (document.activeElement as HTMLElement | null)?.id || '';
+      // En el buscador ← → mueven el cursor del texto, no el selector.
+      if (id === 'buscador-imprimir-productos' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
       const actual = idsNavegacion.indexOf(id);
       const paso = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
       const destino = actual < 0 ? 0 : Math.min(idsNavegacion.length - 1, Math.max(0, actual + paso));
@@ -205,14 +240,19 @@ export const ModalImprimirProductos: React.FC<Props> = ({ onClose }) => {
     if (id === 'pedido') return ''; // espacio en blanco para anotar a mano
     if (id === 'codigo') return escaparHtml(p.code);
     if (id === 'nombre') return escaparHtml(p.name);
-    if (id === 'categoria') return escaparHtml(p.category);
+    if (id === 'categoria') return escaparHtml(p.categorias.join(', '));
+    if (id === 'medida') return escaparHtml(p.unit);
+    if (id === 'detalle') return escaparHtml(p.detalle || '—');
+    if (id === 'presentacion') return escaparHtml(p.presentacion || '—');
+    if (id === 'ubicacion') return escaparHtml(p.ubicacion || '—');
+    if (id === 'costo') return `S/ ${formatearMonto(p.costo)}`;
     if (id === 'stock') return escaparHtml(`${p.stock.toLocaleString('es-PE', { maximumFractionDigits: 3 })} ${p.unit}`.trim());
     return `S/ ${formatearMonto(p.price)}`;
   };
 
   const html = useMemo(() => {
     const claseColumna = (id: Columna) =>
-      id === 'pedido' ? ' class="pedido"' : (id === 'stock' || id === 'precio') ? ' class="num"' : '';
+      id === 'pedido' ? ' class="pedido"' : (id === 'stock' || id === 'precio' || id === 'costo') ? ' class="num"' : id === 'medida' ? ' class="centro"' : '';
     const cabeceras = columnasActivas
       .map((c) => `<th${claseColumna(c.id)}>${c.etiqueta}</th>`).join('');
     const filas = filtrados.map((p) => `<tr class="${claseStock(p)}">${columnasActivas.map((c) =>
@@ -221,11 +261,12 @@ export const ModalImprimirProductos: React.FC<Props> = ({ onClose }) => {
     const logo = escaparHtml(empresa.logo || logoSiumax);
     const ruc = empresa.ruc ? `<small>RUC: ${escaparHtml(empresa.ruc)}</small>` : '';
     const telefono = empresa.telefono ? `<small>Tel.: ${escaparHtml(empresa.telefono)}</small>` : '';
-    const subtitulo = todasCategorias
+    const filtroTexto = buscar.trim() ? ` · BÚSQUEDA: "${buscar.trim().toUpperCase()}"` : '';
+    const subtitulo = (todasCategorias
       ? 'TODAS LAS CATEGORÍAS'
       : categoriasSeleccionadas && categoriasSeleccionadas.size > 0
         ? `${categoriasSeleccionadas.size} CATEGORÍA(S) ELEGIDA(S)`
-        : 'SIN CATEGORÍAS ELEGIDAS';
+        : 'SIN CATEGORÍAS ELEGIDAS') + filtroTexto;
     return `<!doctype html><html lang="es"><head><meta charset="UTF-8"><title>Listado de productos</title>
 <style>
 @page { size: A4; margin: 12mm; }
@@ -251,6 +292,7 @@ tbody tr.punto td:not(.pedido) { color: #b45309; font-weight: 800; background: #
 tbody tr.bien td:not(.pedido) { color: #111; }
 tbody td { height: 21px; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.centro { text-align: center; }
 th.pedido, td.pedido { width: 96px; text-align: center; }
 td.pedido { background: #fff !important; border-bottom: 2px solid #111; }
 thead { display: table-header-group; }
@@ -272,7 +314,7 @@ tfoot td { background: #e8e8e8; font-weight: bold; border-top: 2px solid #111; }
 <tfoot><tr><td colspan="${columnasActivas.length}">Total: ${filtrados.length} producto(s)</td></tr></tfoot></table>
 <div class="pie"><span>SiuMax Nego · productos activos</span><span class="leyenda"><i class="rojo"></i> Bajo <i class="naranja"></i> Por pedir <i class="negro"></i> OK</span></div>
 </body></html>`;
-  }, [filtrados, columnasActivas, todasCategorias, categoriasSeleccionadas, empresa]);
+  }, [filtrados, columnasActivas, todasCategorias, categoriasSeleccionadas, empresa, buscar]);
 
   const ajustarAlto = () => {
     const doc = marco.current?.contentDocument;
@@ -336,7 +378,7 @@ tfoot td { background: #e8e8e8; font-weight: bold; border-top: 2px solid #111; }
 
             <fieldset className="border-2 border-[var(--color-border)] p-3 flex-1 min-w-[240px]">
               <legend className="px-1 text-[10px] font-black uppercase tracking-widest text-[var(--color-muted)]">Columnas a imprimir</legend>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1">
                 {COLUMNAS.map((c) => (
                   <label key={c.id} className="flex items-center gap-2 text-[11px] font-bold uppercase text-[var(--color-ink)] cursor-pointer">
                     <input id={`casilla-${c.id}`} type="checkbox" data-columna={c.id} checked={columnas[c.id]}
@@ -358,6 +400,33 @@ tfoot td { background: #e8e8e8; font-weight: bold; border-top: 2px solid #111; }
               </button>
             </div>
           </div>
+
+          {!cargando && (
+            <fieldset className="border-2 border-[var(--color-border)] p-3">
+              <legend className="px-1 text-[10px] font-black uppercase tracking-widest text-[var(--color-muted)]">Productos a imprimir · {filtrados.length} de {candidatos.length}</legend>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className="buscador-sobrio flex-1 min-w-[220px]">
+                  <div className="buscador-sobrio__icono"><Search size={16} /></div>
+                  <input id="buscador-imprimir-productos" type="search" value={buscar} autoComplete="off"
+                    onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar por nombre, código o marca (ej. manguera)" aria-label="Buscar productos para imprimir" />
+                </div>
+                <button id="btn-marcar-todos-productos" type="button" onClick={() => marcarTodosProductos(true)} className="boton-cabecera px-3 py-2 text-[10px]">Marcar todos</button>
+                <button id="btn-ninguno-productos" type="button" onClick={() => marcarTodosProductos(false)} className="boton-cabecera px-3 py-2 text-[10px]">Ninguno</button>
+              </div>
+              <div id="lista-imprimir-productos" className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 max-h-44 overflow-y-auto custom-scrollbar border border-[var(--color-border)] p-2">
+                {candidatos.length === 0 && <p className="text-[11px] text-[var(--color-muted)]">Ningún producto con esas categorías o búsqueda.</p>}
+                {candidatos.slice(0, 300).map((p) => (
+                  <label key={p.id} className="flex items-center gap-2 text-[11px] font-bold text-[var(--color-ink)] cursor-pointer min-w-0">
+                    <input id={`casilla-producto-${p.id}`} type="checkbox" checked={!quitados.has(String(p.id))}
+                      onChange={() => alternarProducto(p.id)} style={{ accentColor: 'var(--color-accent)' }} />
+                    <span className="truncate uppercase" title={p.name}>{p.name}</span>
+                    <span className="shrink-0 text-[10px] text-[var(--color-muted)]">{p.unit}</span>
+                  </label>
+                ))}
+                {candidatos.length > 300 && <p className="text-[10px] text-[var(--color-muted)] sm:col-span-2">Se muestran 300 en la lista; usa el buscador para ver los demás (igual se imprimen todos los marcados).</p>}
+              </div>
+            </fieldset>
+          )}
 
           {!cargando && (
             <div className="bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 sm:p-3">

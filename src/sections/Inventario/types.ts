@@ -8,6 +8,8 @@ export interface Product {
   code: string;
   barcode: string;
   category: string;
+  /** 10/12/2026: otras categorías además de la principal (products.categorias_extra). */
+  categoriasExtra?: string[];
   unit: string;
   imageUrl?: string | null;
   image_url?: string | null;

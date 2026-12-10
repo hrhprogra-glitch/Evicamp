@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Package, Scale, Coffee, ArrowLeft, Save, ImagePlus, Search, Loader2, Database, Plus, Layers, Trash2, Boxes, ChefHat, ChevronRight, ChevronLeft, SlidersHorizontal, Check } from 'lucide-react';
+import { OtrasCategorias } from './OtrasCategorias';
 import { supabase } from '../../../db/supabase'; // RETORNO TÉCNICO: Conexión a la DB
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
 import { usePermiso } from '../../../utils/permisos';
@@ -390,7 +391,9 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           controlaSeries: Boolean(initialData.controla_series ?? initialData.controlaSeries),
           mesesGarantia: (initialData.meses_garantia ?? initialData.mesesGarantia ?? 0).toString(),
           tipoIgv: (initialData.tipo_igv ?? initialData.tipoIgv ?? 'GRAVADO') as 'GRAVADO' | 'EXONERADO' | 'INAFECTO',
-          esBolsa: Boolean(initialData.es_bolsa ?? initialData.esBolsa)
+          esBolsa: Boolean(initialData.es_bolsa ?? initialData.esBolsa),
+          categoriasExtra: Array.isArray(initialData.categoriasExtra) ? initialData.categoriasExtra
+            : Array.isArray(initialData.categorias_extra) ? initialData.categorias_extra : [],
         });
         
         const tipoUnidad = unidadDe(initialData).tipo;
@@ -450,7 +453,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
         setStep(1);
         setNature(null);
         setShowAdvancedPanel(false);
-        setFormData({ name: '', category: '', code: '', barcode: '', price: '', precioMayorista: '', minStock: '5', weightUnit: 'KG', image: '', marca: '', modelo: '', medida: '', laboratorio: '', ubicacion: '', controlaSeries: false, mesesGarantia: '0', tipoIgv: 'GRAVADO', esBolsa: false });
+        setFormData({ name: '', category: '', code: '', barcode: '', price: '', precioMayorista: '', minStock: '5', weightUnit: 'KG', image: '', marca: '', modelo: '', medida: '', laboratorio: '', ubicacion: '', controlaSeries: false, mesesGarantia: '0', tipoIgv: 'GRAVADO', esBolsa: false, categoriasExtra: [] });
         setEscalas(filasEscalas());
         setPresentacionesForm(filasPres());
         setTieneVariantes(false);
@@ -528,7 +531,9 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
     controlaSeries: false,
     mesesGarantia: '0',
     tipoIgv: 'GRAVADO' as 'GRAVADO' | 'EXONERADO' | 'INAFECTO', // fase 11.2
-    esBolsa: false
+    esBolsa: false,
+    // 10/12/2026: otras categorías además de la principal (ej. CODO + ACCESORIOS PVC)
+    categoriasExtra: [] as string[],
   });
 
   // Moneda elegida al escribir cada precio. Siempre se guarda en soles: aquí solo registramos
@@ -548,7 +553,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
     setCodigoParaBuscar('');
     setStep(1);
     setNature(null);
-    setFormData({ name: '', category: '', code: '', barcode: '', price: '', precioMayorista: '', minStock: '5', weightUnit: 'KG', image: '', marca: '', modelo: '', medida: '', laboratorio: '', ubicacion: '', controlaSeries: false, mesesGarantia: '0', tipoIgv: 'GRAVADO', esBolsa: false });
+    setFormData({ name: '', category: '', code: '', barcode: '', price: '', precioMayorista: '', minStock: '5', weightUnit: 'KG', image: '', marca: '', modelo: '', medida: '', laboratorio: '', ubicacion: '', controlaSeries: false, mesesGarantia: '0', tipoIgv: 'GRAVADO', esBolsa: false, categoriasExtra: [] });
     setMonedaPrecio({});
     setCambioPrecio({});
     setEscalas(filasEscalas());
@@ -597,6 +602,9 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
       // Dentro del selector de moneda las flechas cambian la opción o el tipo de cambio:
       // el modal no debe mover el foco ni interpretar esas teclas.
       if (active?.closest('[data-selector-moneda]') && e.key !== 'Tab' && e.key !== 'Escape') return;
+      // 10/12/2026: «Otras categorías» maneja sus teclas (lista propia). Escape con su lista cerrada cierra la ficha.
+      if (active?.closest('[data-otras-categorias]') && e.key !== 'Tab'
+        && !(e.key === 'Escape' && !active.closest('[data-lista-abierta="true"]'))) return;
 
       // Escape cierra dropdown primero si está abierto
       if (e.key === 'Escape') {
@@ -631,6 +639,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           'input-categoria-producto',
           'input-codigo-producto',
           'input-barcode-producto',
+          'input-otras-categorias-producto',
           'input-buscar-foto-producto',
           'btn-subir-local-producto',
           'btn-quitar-imagen-producto',
@@ -981,7 +990,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           if (e.key === 'Enter') { e.preventDefault(); return; }
           if (e.key === 'ArrowDown') {
             e.preventDefault();
-            document.getElementById('input-buscar-foto-producto')?.focus();
+            (document.getElementById('input-otras-categorias-producto') || document.getElementById('input-buscar-foto-producto'))?.focus();
             return;
           }
           if (e.key === 'ArrowRight' && input.selectionEnd === input.value.length) {
@@ -1007,7 +1016,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
           if (e.key === 'Enter') { e.preventDefault(); return; }
           if (e.key === 'ArrowDown') {
             e.preventDefault();
-            (document.getElementById('btn-subir-local-producto') || document.getElementById('input-buscar-foto-producto'))?.focus();
+            (document.getElementById('input-otras-categorias-producto') || document.getElementById('btn-subir-local-producto') || document.getElementById('input-buscar-foto-producto'))?.focus();
             return;
           }
           if (e.key === 'ArrowLeft') {
@@ -1553,6 +1562,10 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
       const safeMedida = formData.medida?.trim().toUpperCase() || null;
       const safeLaboratorio = formData.laboratorio?.trim().toUpperCase() || null;
       const safeUbicacion = formData.ubicacion?.trim().toUpperCase() || null;
+      // Otras categorías: sin repetidas ni la principal.
+      const principal = (formData.category || 'GENERAL').trim().toUpperCase();
+      const categoriasExtraLimpias = Array.from(new Set((formData.categoriasExtra || [])
+        .map((c) => String(c).trim().toUpperCase()).filter((c) => c && c !== principal)));
 
       const totalStockVariantes = tieneVariantes
         ? variantesLista.reduce((acc, v) => acc + (v.id ? Math.max(0, Number(v.quantity) || 0) : 0), 0)
@@ -1563,6 +1576,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
         const { data, error } = await supabase.from('products').update({
           name: nombreLimpio,
           category: formData.category || 'GENERAL',
+          categorias_extra: categoriasExtraLimpias,
           code: codigoGenerado,
           barcode: safeBarcode,
           price: precioVentaSoles,
@@ -1598,6 +1612,7 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
         const { data, error } = await supabase.from('products').insert([{
           name: nombreLimpio,
           category: formData.category || 'GENERAL',
+          categorias_extra: categoriasExtraLimpias,
           code: codigoGenerado,
           barcode: safeBarcode,
           price: precioVentaSoles,
@@ -2013,6 +2028,13 @@ export const ModalProducto: React.FC<Props> = ({ isOpen, onClose, onGoToLotes, o
                   </p>
                 )}
               </div>
+
+              <OtrasCategorias
+                categorias={categoriasLista}
+                principal={formData.category}
+                valor={formData.categoriasExtra}
+                onCambiar={(lista) => setFormData((prev) => ({ ...prev, categoriasExtra: lista }))}
+              />
 
               {/* === SECCIÓN DE BÚSQUEDA DE IMAGEN === */}
               <div className="md:col-span-2 space-y-1.5 relative">

@@ -16,7 +16,7 @@ import { supabase } from '../db/supabase';
 import { guardarLocal, leerLocal, clavesLocal, borrarLocal, ALMACEN_FOTOS } from './almacenLocal';
 
 // Columnas completas para productos en Punto de Venta e Inventario (SIN image_url)
-export const COLUMNAS_PRODUCTO = 'id, name, price, precio_mayorista, cost_price, quantity, min_stock, code, barcode, category, unit, weight_unit, control_type, sunat_unit_code, image_path, precios_cantidad, presentaciones, marca, modelo, medida, laboratorio, ubicacion, controla_series, meses_garantia, tiene_variantes, tipo_compuesto, costo_adicional_produccion, mostrar_en_catalogo, destacado_catalogo, tipo_igv, es_bolsa, is_active';
+export const COLUMNAS_PRODUCTO = 'id, name, price, precio_mayorista, cost_price, quantity, min_stock, code, barcode, category, categorias_extra, unit, weight_unit, control_type, sunat_unit_code, image_path, precios_cantidad, presentaciones, marca, modelo, medida, laboratorio, ubicacion, controla_series, meses_garantia, tiene_variantes, tipo_compuesto, costo_adicional_produccion, mostrar_en_catalogo, destacado_catalogo, tipo_igv, es_bolsa, is_active';
 
 // Caché en memoria para acceso sincrónico instantáneo (0 ms) en el render de React
 const memoriaFotos = new Map<string, string>();

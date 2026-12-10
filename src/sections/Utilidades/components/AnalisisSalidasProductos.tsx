@@ -5,12 +5,18 @@ import { traerTodo } from '../../../utils/traerTodo';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
 import { PaginacionSobrio } from '../../../components/PaginacionSobrio';
 import { clicConTeclado } from '../../../utils/clicConTeclado';
+import { aMedidaDelProducto, cantidadCorta, medidaNormal, type ProductoMedida } from '../../../utils/medidaSalida';
+import { presentacionesValidas } from '../../../utils/presentaciones';
 
 type ProductoSalida = {
   key: string;
   productId: number | null;
   nombre: string;
   esExterno: boolean;
+  /** Medida en la que se suman las cantidades (la del producto: UND, M, KG…). 10/12/2026 */
+  medida: string;
+  /** Presentación para mostrar la equivalencia (ej. TUBO x5): solo productos por metro/kilo. */
+  presentacion: { unidad: string; factor: number } | null;
   cantidadTotal: number;
   cantidadDevuelta: number;
   cantidadUsada: number;
@@ -27,6 +33,8 @@ type DetalleSalida = {
   cantidad: number;
   devuelto: number;
   usado: number;
+  /** Cómo se guardó en la salida si era otra medida (ej. «0.4 TUBO»). */
+  guardadoComo: string[];
 };
 
 interface Props {
@@ -77,9 +85,15 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
         );
         if (errSal) throw errSal;
         const { data: itemsData, error: errItems } = await traerTodo<any>(() =>
-          supabase.from('salida_items').select('id, salida_id, product_id, descripcion, cantidad, cantidad_devuelta, es_externo').order('id')
+          supabase.from('salida_items').select('id, salida_id, product_id, descripcion, unidad, cantidad, cantidad_devuelta, es_externo').order('id')
         );
         if (errItems) throw errItems;
+        // 10/12/2026: la medida de cada producto (y su presentación) para sumar todo en la MISMA medida.
+        const { data: prodData } = await traerTodo<any>(() =>
+          supabase.from('products').select('id, unit, control_type, sunat_unit_code, presentaciones').order('id')
+        );
+        const productosMap = new Map<number, ProductoMedida>();
+        (prodData || []).forEach((p: any) => productosMap.set(Number(p.id), p));
         const salidas = salidasData || [];
         const items = itemsData || [];
         const salidasMap = new Map<number, any>();
@@ -94,11 +108,17 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
           if (String(salida.estado || '').toUpperCase() === 'CANCELADO') continue;
 
           const esExterno = !!it.es_externo || !it.product_id;
-          const key = esExterno ? `ext:${String(it.descripcion || '').trim().toLowerCase()}` : `prod:${it.product_id}`;
+          const producto = esExterno ? null : productosMap.get(Number(it.product_id)) || null;
+          // Cada línea se pasa a la medida del producto: una salida vieja por TUBO de un producto por METRO
+          // ya no se suma como si fueran metros (0.4 tubo de 5 m = 2 M).
+          const conv = aMedidaDelProducto(Number(it.cantidad || 0), it.unidad, producto);
+          const medida = esExterno ? (medidaNormal(it.unidad) || 'UND') : conv.medida;
+          const key = esExterno ? `ext:${String(it.descripcion || '').trim().toLowerCase()}|${medida}` : `prod:${it.product_id}`;
           const nombre = String(it.descripcion || 'Producto').trim() || 'Producto';
-          const cantidad = Number(it.cantidad || 0);
-          const devuelto = Number(it.cantidad_devuelta || 0);
+          const cantidad = conv.cantidad;
+          const devuelto = Number(it.cantidad_devuelta || 0) * conv.factor;
           const usado = Math.max(0, cantidad - devuelto);
+          const pres = producto && conv.medida !== '' ? presentacionesValidas(producto.presentaciones)[0] : undefined;
           const fecha = salida.fecha || salida.created_at || '';
 
           if (!agg.has(key)) {
@@ -107,6 +127,8 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
               productId: it.product_id ? Number(it.product_id) : null,
               nombre,
               esExterno,
+              medida,
+              presentacion: pres && /^(M|KG|LT|GR|ML|CM|GAL)$/.test(medida) ? { unidad: medidaNormal(pres.unidad), factor: pres.factor } : null,
               cantidadTotal: 0,
               cantidadDevuelta: 0,
               cantidadUsada: 0,
@@ -135,9 +157,11 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
               cantidad: 0,
               devuelto: 0,
               usado: 0,
+              guardadoComo: [],
             };
             detalleLista.push(fila);
           }
+          if (conv.convertida) fila.guardadoComo.push(`${cantidadCorta(Number(it.cantidad || 0))} ${conv.medidaLinea}`);
           fila.cantidad += cantidad;
           fila.devuelto += devuelto;
           fila.usado += usado;
@@ -172,7 +196,7 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     if (!q) return productos;
-    return productos.filter((p) => p.nombre.toLowerCase().includes(q));
+    return productos.filter((p) => p.nombre.toLowerCase().includes(q) || p.medida.toLowerCase() === q);
   }, [productos, busqueda]);
 
   useEffect(() => { setPagina(1); }, [busqueda]);
@@ -290,8 +314,9 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
           </div>
         ) : (
           <div id="tabla-analisis-salidas" className="w-full">
-            <div className="hidden md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)] tabla-cabecera sticky top-0 z-10">
+            <div className="hidden md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.7fr)_minmax(0,1fr)] tabla-cabecera sticky top-0 z-10">
               <div className="p-4">Producto</div>
+              <div className="p-4 text-center">Medida</div>
               <div className="p-4 text-right">Cant. salida</div>
               <div className="p-4 text-right">Devuelto</div>
               <div className="p-4 text-right">Usado</div>
@@ -304,7 +329,7 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
                   key={p.key}
                   data-row="true"
                   {...clicConTeclado(() => setSeleccionado(p))}
-                  className="grid grid-cols-2 gap-x-4 gap-y-2.5 p-3 sm:p-4 md:p-0 md:gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)] md:items-center tabla-fila cursor-pointer group"
+                  className="grid grid-cols-2 gap-x-4 gap-y-2.5 p-3 sm:p-4 md:p-0 md:gap-0 md:grid-cols-[minmax(0,2fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.7fr)_minmax(0,1fr)] md:items-center tabla-fila cursor-pointer group"
                   title="Ver detalle de salidas (Enter o Clic)"
                 >
                   <div className="col-span-2 md:col-span-1 md:p-4 min-w-0">
@@ -314,9 +339,10 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
                       <span className="text-[12px] font-black text-[var(--color-muted)] border border-[var(--color-border)] bg-[var(--color-bg-2)] px-2 py-0.5 rounded-none uppercase tracking-widest">Externo</span>
                     )}
                   </div>
-                  <div className="md:p-4 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Cant. salida</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{p.cantidadTotal.toLocaleString('es-PE')}</span></div>
-                  <div className="md:p-4 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Devuelto</span><span className={`font-mono text-xs font-black ${p.cantidadDevuelta > 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-muted)]'}`}>{p.cantidadDevuelta > 0 ? p.cantidadDevuelta.toLocaleString('es-PE') : '—'}</span></div>
-                  <div className="md:p-4 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Usado</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{p.cantidadUsada.toLocaleString('es-PE')}</span></div>
+                  <div className="md:p-4 md:text-center"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Medida</span><span className="inline-block font-mono text-[11px] font-black text-[var(--color-ink)] border border-[var(--color-border)] bg-[var(--color-bg-2)] px-1.5 py-0.5">{p.medida}</span></div>
+                  <div className="md:p-4 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Cant. salida</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{cantidadCorta(p.cantidadTotal)}</span></div>
+                  <div className="md:p-4 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Devuelto</span><span className={`font-mono text-xs font-black ${p.cantidadDevuelta > 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-muted)]'}`}>{p.cantidadDevuelta > 0 ? cantidadCorta(p.cantidadDevuelta) : '—'}</span></div>
+                  <div className="md:p-4 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Usado</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{cantidadCorta(p.cantidadUsada)}</span>{p.presentacion && p.cantidadUsada > 0 && (<span className="block font-mono text-[10px] font-bold text-[var(--color-muted)]" title={`1 ${p.presentacion.unidad} = ${p.presentacion.factor} ${p.medida}`}>≈ {cantidadCorta(p.cantidadUsada / p.presentacion.factor)} {p.presentacion.unidad}</span>)}</div>
                   <div className="md:p-4 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">N° salidas</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{p.numSalidas}</span></div>
                   <div className="md:p-4"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Última salida</span><span className="font-mono text-xs font-black text-[var(--color-muted)]">{fechaCorta(p.ultimaSalida)}</span></div>
                 </div>
@@ -337,7 +363,7 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
                   <Package size={18} />
                   <span className="truncate">Salidas de {seleccionado.nombre}</span>
                 </h2>
-                <p className="ventana-cabecera__subtitulo mt-1">{detalle.length} salida(s) · Neto {seleccionado.cantidadUsada.toLocaleString('es-PE')}</p>
+                <p className="ventana-cabecera__subtitulo mt-1">{detalle.length} salida(s) · Usado {cantidadCorta(seleccionado.cantidadUsada)} {seleccionado.medida}{seleccionado.presentacion ? ` (≈ ${cantidadCorta(seleccionado.cantidadUsada / seleccionado.presentacion.factor)} ${seleccionado.presentacion.unidad})` : ''}</p>
               </div>
               <button
                 id="btn-cerrar-detalle-salidas-producto"
@@ -379,9 +405,9 @@ export const AnalisisSalidasProductos = ({ onClose, onNavigate }: Props) => {
                         <div className="md:p-3"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Fecha</span><span className="font-mono text-xs font-black text-[var(--color-muted)]">{fechaCorta(d.fecha)}</span></div>
                         <div className="md:p-3"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Salida</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{d.codigo}</span></div>
                         <div className="col-span-2 md:col-span-1 md:p-3 min-w-0"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Cliente</span><span className="text-xs font-bold text-[var(--color-ink)] uppercase break-words">{d.cliente}</span></div>
-                        <div className="md:p-3 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Cantidad</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{d.cantidad.toLocaleString('es-PE')}</span></div>
-                        <div className="md:p-3 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Devuelto</span><span className={`font-mono text-xs font-black ${d.devuelto > 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-muted)]'}`}>{d.devuelto > 0 ? d.devuelto.toLocaleString('es-PE') : '—'}</span></div>
-                        <div className="md:p-3 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Usado</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{d.usado.toLocaleString('es-PE')}</span></div>
+                        <div className="md:p-3 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Cantidad</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{cantidadCorta(d.cantidad)} {seleccionado.medida}</span>{d.guardadoComo.length > 0 && (<span className="block font-mono text-[10px] font-bold text-[var(--color-muted)]" title="Así se guardó en esa salida (sistema anterior)">({d.guardadoComo.join(' + ')})</span>)}</div>
+                        <div className="md:p-3 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Devuelto</span><span className={`font-mono text-xs font-black ${d.devuelto > 0 ? 'text-[var(--color-danger)]' : 'text-[var(--color-muted)]'}`}>{d.devuelto > 0 ? cantidadCorta(d.devuelto) : '—'}</span></div>
+                        <div className="md:p-3 md:text-right"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Usado</span><span className="font-mono text-xs font-black text-[var(--color-ink)]">{cantidadCorta(d.usado)}</span></div>
                         <div className="md:p-3"><span className="md:hidden block text-[10px] font-black uppercase tracking-wider text-[var(--color-muted)]">Estado</span><span className="text-[12px] font-black uppercase tracking-widest text-[var(--color-ink)]">{estadoLabel(d.estado)}</span></div>
                       </div>
                     ))}
