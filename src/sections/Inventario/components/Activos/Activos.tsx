@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useCambiosEn } from '../../../../utils/cambiosDatos';
 import { Wrench, Car, Plus, Search } from 'lucide-react';
 import { supabase } from '../../../../db/supabase';
 import { avisar, usePermiso, avisarSinPermiso } from '../../../../utils/permisos';
@@ -44,14 +45,16 @@ export const Activos: React.FC = () => {
   useEffect(() => {
     cargarDatos();
   }, []);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['activos', 'salidas', 'trabajadores'], () => { void cargarDatos(true); });
 
   useEffect(() => {
     setPaginaHerr(1);
     setPaginaVeh(1);
   }, [searchQuery]);
 
-  const cargarDatos = async () => {
-    setLoading(true);
+  const cargarDatos = async (silencioso = false) => {
+    if (!silencioso) setLoading(true);
     try {
       const [resHerr, resVeh, resTrab] = await Promise.all([
         supabase.from('herramientas').select('*').order('nombre'),

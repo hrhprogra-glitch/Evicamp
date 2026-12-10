@@ -3,6 +3,7 @@
 // repite se crea solo el siguiente (fn_marcar_pago_empresa). Los pendientes salen en la Agenda y en la alarma.
 // Estilo SiuMax Sobrio (igual que Inventario › Productos). Solo administradores.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useCambiosEn } from '../../../utils/cambiosDatos';
 import { CalendarClock, CheckCircle2, Edit2, FileText, Paperclip, Plus, Receipt, Search, Trash2, X } from 'lucide-react';
 import { supabase } from '../../../db/supabase';
 import { avisar, confirmar } from '../../../utils/dialogos';
@@ -54,6 +55,8 @@ export const PagosEmpresa: React.FC<{ pestanas?: React.ReactNode }> = ({ pestana
     setCargando(false);
   };
   useEffect(() => { void cargar(); }, []);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['pagos'], () => { void cargar(); });
 
   const hoy = hoyPeru();
   const pendientes = pagos.filter((p) => p.estado === 'PENDIENTE');

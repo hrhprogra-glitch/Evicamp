@@ -6,6 +6,7 @@ import { presentacionesValidas } from '../../utils/presentaciones';
 import { traerTodo } from '../../utils/traerTodo';
 import { buscarYOrdenar } from '../../utils/busqueda';
 import React, { useState, useEffect, useMemo } from 'react';
+import { useCambiosEn } from '../../utils/cambiosDatos';
 import { Package, Layers, Box, AlertTriangle, LayoutGrid, Plus, Database, Activity, Users, ShoppingCart, ChefHat, ArrowRightLeft, Wrench } from 'lucide-react';
 import { supabase } from '../../db/supabase';
 import { usePermiso, avisarSinPermiso } from '../../utils/permisos';
@@ -84,6 +85,9 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
   const [dbCategories, setDbCategories] = useState<string[]>(() => cacheInventarioMemoria?.dbCategories || []);
   const [refreshLotesKey, setRefreshLotesKey] = useState(0); // 🛡️ EVICAMP: Llave maestra para forzar actualización de Lotes
   const [refreshProductsKey, setRefreshProductsKey] = useState(0); // Recarga para producción y recetas
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  // Lista pesada: como mucho una recarga cada 15 s (sin pantalla de «cargando»: ya hay copia en memoria).
+  useCambiosEn(['inventario', 'compras'], () => setRefreshProductsKey((k) => k + 1), 15000);
   const [isModalProduccionOpen, setIsModalProduccionOpen] = useState(false);
   const [productoParaProduccion, setProductoParaProduccion] = useState<Product | null>(null);
   const [produccionParaCambiar, setProduccionParaCambiar] = useState(false); // abierta desde Editar producto

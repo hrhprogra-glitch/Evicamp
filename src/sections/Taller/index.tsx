@@ -2,6 +2,7 @@
 // Módulo principal de Taller y Reparaciones (Fase 12)
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useCambiosEn } from '../../utils/cambiosDatos';
 import { supabase } from '../../db/supabase';
 import { avisar } from '../../utils/dialogos';
 import type { TallerOrden, EstadoOrdenTaller } from './types';
@@ -89,6 +90,8 @@ export const Taller: React.FC = () => {
     };
     init();
   }, [cargarOrdenes, cargarAuxiliares]);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['taller'], () => { void cargarOrdenes(); });
 
   // Manejo de orden creada con impresión automática
   const handleOrdenCreada = async (nuevaId: number, imprimirTicketAuto: boolean) => {

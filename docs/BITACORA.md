@@ -7,6 +7,14 @@
 
 ---
 
+## 10/12/2026 (noche) - Lo de otra PC aparece solo + aviso de salida duplicada — EN NEGO (SQL y bundle)
+- Pedido del dueño: *«agrego algo en una computadora y en la otra no lo veo; agregué una salida, no la vi, la volví a hacer y al refrescar salió doble»*.
+- **SQL** `servidor/sql/version-datos.sql`: `fn_version_datos()` solo LEE los contadores de PostgreSQL por tabla (`pg_stat_user_tables`), agrupados (salidas, inventario, compras, clientes, agenda, encargos, taller, pagos, activos, trabajadores). No escribe ni bloquea. **Aplicado solo en Nego.**
+- **Código:** `src/utils/cambiosDatos.ts`: un vigilante para toda la app; pregunta cada 5 s (y al volver a la ventana; nada con la pestaña oculta o sin internet). Cada sección usa `useCambiosEn([...], recargar)` y recarga EN SILENCIO (sin «cargando»): Salidas (y el detalle abierto), Agenda, Compras, Inventario (máx. 1 vez cada 15 s), Activos, Clientes, Pedidos, Cotizaciones, Taller y Pagos.
+- **Duplicados:** `ModalNuevaSalida.tsx` busca, antes de guardar una salida nueva, otra igual (mismo cliente y mismos materiales y cantidades; si es nota, la misma nota) de los últimos 15 min y pregunta «¿Seguro que quieres registrar OTRA igual?».
+- Publicado solo en Nego (`index-CYusNkoi.js`). Prueba con 2 navegadores: **7/7** (pago agregado desde «otra PC» aparece en 3.6 s y al borrarlo desaparece en 4.6 s, la otra pantalla no se recarga por cambios ajenos, 0 errores JS; el pago de prueba se borró).
+- **Pendiente:** con el OK del dueño, `version-datos.sql` en ecosistema y Evicamp (ensayo → real + NOTIFY) y luego el bundle en los dos. Sin la función, el vigilante simplemente no hace nada (no rompe).
+
 ## 10/12/2026 (noche) - PUBLICADO en los 3: Pagos, Activos, Imprimir arriba y restricciones; jhon restringido
 - Con el OK del dueño. **SQL primero:** `pagos-empresa.sql` en ecosistema y Evicamp (respaldo de `fn_permisos_servicios` en `/root/backups/<base>-fn_permisos_servicios-antes-pagos-*.sql`, ensayo ROLLBACK y real) + `NOTIFY pgrst`. **Después** bundle `index-Cc1O0eiW.js` / `index-BkBoqsMZ.css` en ecosistema y Evicamp + iconos ECO; marca verificada.
 - **jhon** (ecosistema): `ocultar_encargos` y `ocultar_ganancias` en true, **acceso total intacto** (respaldo `/root/backups/ecosistema-empleados-antes-restricciones-jhon-20261210201246.dump`). Para deshacer: desmarcar en Ajustes › Usuarios.

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useCambiosEn } from '../../../utils/cambiosDatos';
 import { Package, Search, Printer, MessageCircle, CheckCircle2, X, Calendar, Clock, AlertCircle, AlertTriangle, ArrowUpDown, DollarSign } from 'lucide-react';
 import { supabase } from '../../../db/supabase';
 import type { PedidoCliente, DetallePedido } from '../types';
@@ -28,8 +29,8 @@ export const PestanaPedidos: React.FC<PestanaPedidosProps> = ({ reloadTrigger })
   // Paginación de pedidos/encargos (franja siempre visible, igual a Inventario).
   const [pagPedidos, setPagPedidos] = useState(1);
 
-  const cargarPedidos = async () => {
-    setLoading(true);
+  const cargarPedidos = async (silencioso = false) => {
+    if (!silencioso) setLoading(true);
     try {
       const { data, error } = await traerTodo(() =>
         supabase
@@ -69,6 +70,8 @@ export const PestanaPedidos: React.FC<PestanaPedidosProps> = ({ reloadTrigger })
   useEffect(() => {
     cargarPedidos();
   }, [reloadTrigger]);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['encargos'], () => { void cargarPedidos(true); });
 
   const pedidosFiltrados = useMemo(() => {
     return pedidos.filter((p) => {

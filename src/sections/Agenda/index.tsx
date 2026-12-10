@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useCambiosEn } from '../../utils/cambiosDatos';
 import { supabase } from '../../db/supabase';
 import { HeaderAgenda } from './components/HeaderAgenda';
 import { VistaDia } from './components/VistaDia';
@@ -41,8 +42,8 @@ export const Agenda: React.FC<{ onIrAPagos?: () => void }> = ({ onIrAPagos }) =>
   const [trabajoParaSalida, setTrabajoParaSalida] = useState<Trabajo | null>(null);
 
   // Cargar datos
-  const fetchDatos = async () => {
-    setLoading(true);
+  const fetchDatos = async (silencioso = false) => {
+    if (!silencioso) setLoading(true);
     try {
       const [resTrabajos, resTrabajadores] = await Promise.all([
         supabase
@@ -89,6 +90,8 @@ export const Agenda: React.FC<{ onIrAPagos?: () => void }> = ({ onIrAPagos }) =>
   useEffect(() => {
     fetchDatos();
   }, []);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['agenda', 'clientes', 'pagos', 'trabajadores'], () => { void fetchDatos(true); });
 
   // Autofoco inicial en el buscador de la agenda
   useEffect(() => {

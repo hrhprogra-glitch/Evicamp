@@ -3,6 +3,7 @@
 // por el dueño): reemplaza la pestaña Cotizaciones de Clientes (Comerc) y la sección Cotizaciones de SiuMax Servic.
 // Las cotizaciones de la Caja (ModalCotizacionPOS) también salen aquí.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCambiosEn } from '../../utils/cambiosDatos';
 import { supabase } from '../../db/supabase';
 import { traerTodo } from '../../utils/traerTodo';
 import { buscarYOrdenar } from '../../utils/busqueda';
@@ -36,8 +37,8 @@ export const Cotizaciones: React.FC<Props> = ({ onNavigatePOS, pedirNueva = 0 })
   const POR_PAGINA = 50;
   const [pagina, setPagina] = useState(1);
 
-  const cargar = useCallback(async () => {
-    setCargando(true);
+  const cargar = useCallback(async (silencioso = false) => {
+    if (!silencioso) setCargando(true);
     try {
       const { data, error } = await traerTodo(() => supabase.from('cotizaciones').select('*').order('id', { ascending: false }));
       if (error) throw error;
@@ -55,6 +56,8 @@ export const Cotizaciones: React.FC<Props> = ({ onNavigatePOS, pedirNueva = 0 })
   }, [conServicios]);
 
   useEffect(() => { cargar(); }, [cargar]);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['encargos', 'clientes'], () => { void cargar(true); });
   useEffect(() => { if (pedirNueva > 0) setNueva({ coti: null }); }, [pedirNueva]);
 
   const filtradas = useMemo(() => {

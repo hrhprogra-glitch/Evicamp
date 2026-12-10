@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useCambiosEn } from '../../utils/cambiosDatos';
 import { filaEnMedio } from '../../utils/flechasEspaciales';
 import { Coins, Users, BookOpen, UserPlus, Plus, HardHat } from 'lucide-react';
 import { supabase } from '../../db/supabase';
@@ -338,6 +339,8 @@ if (fiaData) {
   useEffect(() => {
     cargarDatos(!!cacheClientesMemoria);
   }, []);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['clientes'], () => { void cargarDatos(true); });
 
   // Lo que se atiende (solo con "Talleres y servicios")
   useEffect(() => {

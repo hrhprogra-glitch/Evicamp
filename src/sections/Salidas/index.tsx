@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useCambiosEn } from '../../utils/cambiosDatos';
 import { supabase } from '../../db/supabase';
 import { HeaderSalidas } from './components/HeaderSalidas';
 import { TablaSalidas } from './components/TablaSalidas';
@@ -51,8 +52,9 @@ export const Salidas: React.FC<SalidasProps> = ({ salidaIdInicial, onVolver }) =
     return Number(b.id) - Number(a.id);
   };
 
-  const fetchSalidas = async () => {
-    setLoading(true);
+  // silencioso = recarga automática (otra PC cambió algo): sin pantalla de «cargando» (10/12/2026)
+  const fetchSalidas = async (silencioso = false) => {
+    if (!silencioso) setLoading(true);
     const selectBase = `
           *,
           customer:customers(id, name, dni, ruc, telefono, direccion),
@@ -103,10 +105,13 @@ export const Salidas: React.FC<SalidasProps> = ({ salidaIdInicial, onVolver }) =
           });
       fusionesRef.current = grupos;
       setFusiones(grupos);
-      setSalidas(listaSalidas.map((s) => ({
+      const conFusion = listaSalidas.map((s) => ({
         ...s,
         fusion: grupos.find((g) => g.salida_ids.includes(Number(s.id))) || null,
-      })));
+      }));
+      setSalidas(conFusion);
+      // Si el detalle está abierto, se actualiza con lo nuevo (ej. otra PC registró una devolución).
+      if (silencioso) setSalidaSeleccionada((prev) => (prev ? conFusion.find((x) => Number(x.id) === Number(prev.id)) || prev : prev));
     } catch (err) {
       console.error('Error cargando salidas:', err);
     } finally {
@@ -117,6 +122,8 @@ export const Salidas: React.FC<SalidasProps> = ({ salidaIdInicial, onVolver }) =
   useEffect(() => {
     fetchSalidas();
   }, []);
+  // 10/12/2026: lo que otra PC agrega/edita/devuelve aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['salidas', 'clientes', 'trabajadores'], () => { void fetchSalidas(true); });
 
   const salidaInicialAbierta = useRef(false);
   useEffect(() => {

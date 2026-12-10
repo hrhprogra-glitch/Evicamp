@@ -5,7 +5,7 @@ import { supabase } from '../../../db/supabase';
 import { fotoDeCache, sincronizarFotosFaltantes } from '../../../utils/cacheFotos';
 import { traerTodo } from '../../../utils/traerTodo';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
-import { avisar } from '../../../utils/dialogos';
+import { avisar, confirmar } from '../../../utils/dialogos';
 import { useEmpleado } from '../../../utils/permisos';
 import { BotonEscanerCelular } from '../../../components/BotonEscanerCelular';
 import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
@@ -952,6 +952,33 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
       const pr = presDeItem(itemConDecimal)!;
       avisar(`«${itemConDecimal.descripcion}» está en ${pr.unidad} con decimales. Usa un número entero o cambia la unidad a ${itemConDecimal.unidad}.`);
       return;
+    }
+
+    // 10/12/2026 (dueño): «agregué una salida, no la vi en la otra PC, la volví a hacer y salió doble».
+    // Antes de guardar una salida NUEVA se busca otra igual (mismo cliente y mismos materiales) de los
+    // últimos 15 minutos; si existe, se pregunta. Si no hay internet o falla la consulta, se sigue normal.
+    if (!salidaRaiz && items.length > 0) {
+      try {
+        const desde = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+        const { data: recientes } = await supabase
+          .from('salidas')
+          .select('id, codigo, usuario, created_at, observaciones, items:salida_items(product_id, descripcion, cantidad)')
+          .eq('customer_id', Number(customerId))
+          .gte('created_at', desde)
+          .order('created_at', { ascending: false });
+        const firma = (lista: { product_id?: number | null; descripcion?: string; cantidad: number }[]) => lista
+          .map((it) => `${it.product_id ?? String(it.descripcion || '').trim().toUpperCase()}:${Number(it.cantidad).toFixed(3)}`)
+          .sort().join('|');
+        const mia = firma(items);
+        const nota = clienteLibre.trim().toUpperCase();
+        const igual = ((recientes as any[]) || []).find((s) => firma(s.items || []) === mia
+          && (!nota || String(s.observaciones || '').toUpperCase().includes(nota)));
+        if (igual) {
+          const minutos = Math.max(1, Math.round((Date.now() - new Date(igual.created_at).getTime()) / 60000));
+          const seguir = await confirmar(`Ya existe la salida ${igual.codigo}, IGUAL a esta (mismo cliente y mismos materiales), registrada hace ${minutos} minuto${minutos === 1 ? '' : 's'}${igual.usuario ? ` por ${igual.usuario}` : ''}.\n\n¿Seguro que quieres registrar OTRA igual?`);
+          if (!seguir) return;
+        }
+      } catch { /* sin internet: no se puede comprobar, se sigue */ }
     }
 
     // Los nombres que no están en la lista se guardan como nota (el dueño pidió "al menos como nota"): la base

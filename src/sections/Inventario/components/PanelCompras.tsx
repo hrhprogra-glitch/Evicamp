@@ -10,6 +10,7 @@
 // flechas van al vecino más cercano en esa dirección (moverEnGrilla). En los campos de número ↑ ↓ ya no
 // cambian el valor sin querer; Enter pasa al siguiente campo. Esc cierra las ventanas.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCambiosEn } from '../../../utils/cambiosDatos';
 import { createPortal } from 'react-dom';
 import { filaEnMedio } from '../../../utils/flechasEspaciales';
 import { BOTONES_INVENTARIO } from '../tecladoInventario';
@@ -476,8 +477,8 @@ export const PanelCompras: React.FC<Props> = ({ productos, onStockActualizado })
   const [previa, setPrevia] = useState<Compra | null>(null);
   const [previaTicket, setPreviaTicket] = useState(''); // Enviar / Imprimir: vista previa de la hoja
 
-  const cargar = async () => {
-    setCargando(true);
+  const cargar = async (silencioso = false) => {
+    if (!silencioso) setCargando(true);
     const [c, p, e] = await Promise.all([
       supabase.from('compras').select('*, compras_detalle(*)').order('created_at', { ascending: false }).limit(200),
       supabase.from('providers').select('id, razon_social, telefono').eq('estado', 'ACTIVO').order('razon_social'),
@@ -490,6 +491,8 @@ export const PanelCompras: React.FC<Props> = ({ productos, onStockActualizado })
     setCargando(false);
   };
   useEffect(() => { void cargar(); }, []);
+  // 10/12/2026: lo que otra PC cambia aparece solo, sin refrescar (utils/cambiosDatos.ts).
+  useCambiosEn(['compras'], () => { void cargar(true); });
 
   // Un adjunto nuevo se guarda en la base y se ve enseguida en el detalle y en la lista
   const guardarAdjuntos = (id: number, lista: ArchivoCompra[]) => {
