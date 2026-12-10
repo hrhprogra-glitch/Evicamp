@@ -8,6 +8,12 @@
 
 ---
 
+## 10/12/2026 — Atajos de teclado con useEffect: usar una ref a la función, no una lista de campos
+- F10 de Nueva salida tenía deps `[isOpen, customerId, …]`: al agregar el bloque de herramientas, F10 guardaba con la lista vieja (vacía) y decía «agrega un material». Arreglo: `const ref = useRef(fn); ref.current = fn;` y el efecto solo depende de `isOpen`. Repetir este patrón en cualquier atajo global.
+- Herramientas: «en uso» lo calcula un trigger (suma de préstamos PRESTADO). Nunca sumar/restar `cantidad_en_uso` a mano. Préstamos ligados a salidas por `salida_id` (borrar la salida los borra y libera la herramienta).
+- Editar `fn_permisos_servicios`: cada base tiene su versión (Evicamp sin rutas de fusión). Editar la definición en vivo (`pg_get_functiondef` + replace/regexp + EXECUTE) y verificar con `select fn_permisos_servicios(metodo, ruta)`.
+- En pruebas con puppeteer, un input numérico con valor «1» + `click({clickCount:3})` no siempre selecciona: escribe «12». Usar `focus()` con `onFocus={select}` o Ctrl+A.
+
 ## 10/12/2026 — Ticket largo en la Epson: lo que de verdad funciona (probado en papel)
 - `@page{size:80mm auto}` **no sirve** en impresión silenciosa: Chromium lo cambia por CARTA y la Epson cancela. Un `pageSize` con largo personalizado tampoco: el driver usa su 80x297 y corta. **Lo que funciona:** `pageSize:{width:80000,height:297000}` (el papel del driver) + `break-inside:avoid`; la Epson imprime las hojas seguidas en una tira sin corte. Comprobar con `printToPDF` (cuenta páginas y MediaBox) antes de gastar papel.
 - El driver dice: área imprimible desde 3,75 mm y 72,2 mm de ancho (`Get-PrintConfiguration` → PrintCapabilitiesXML). Por eso el `padding-left:4mm`; la web ahora usa el mismo ajuste.

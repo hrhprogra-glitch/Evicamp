@@ -8,6 +8,7 @@ import { buscarYOrdenar } from '../../../utils/busqueda';
 import { VistaPreviaSalida } from './VistaPreviaSalida';
 import { ModalDevolucionesSalida, admiteDecimalDevolucion } from './ModalDevolucionesSalida';
 import { UnidadMaterial } from './UnidadMaterial';
+import { HerramientasDetalleSalida } from './HerramientasSalida';
 import { useEmpresaComprobante } from '../empresa';
 import type { Salida, SalidaDevolucion, SalidaFusion, SalidaItem } from '../types';
 
@@ -453,6 +454,9 @@ export const ModalDetalleSalida: React.FC<ModalDetalleSalidaProps> = ({
                 </table>
               </div>
             </div>
+
+            {/* 10/12/2026: herramientas que se llevó el personal: quién, cuántas y quién las devolvió. */}
+            <HerramientasDetalleSalida salidaId={Number(salida.id)} codigo={salida.codigo} trabajadores={trabajadoresCatalogo} onCambio={onReload} />
 
             {/* Devoluciones: se abren en una ventana flotante */}
             <div>

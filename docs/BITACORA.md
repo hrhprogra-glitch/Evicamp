@@ -7,6 +7,13 @@
 
 ---
 
+## 10/12/2026 - Herramientas en Salidas (quién se llevó / quién devolvió) — BASE Y CÓDIGO EN NEGO
+- Aprobado por el dueño con la opción **a**: en ecosistema las 39 unidades «en uso» del sistema viejo (sin registro de quién) quedan **disponibles** al aplicar el SQL.
+- **SQL** `servidor/sql/herramientas-en-salidas.sql` (repetible, solo agrega; aplicar con `ai-scripts/aplicar-herramientas-en-salidas.cjs <base> <ensayo|real>`): columnas `salida_id` (FK salidas ON DELETE CASCADE), `devuelto_por_id/_nombre` en `herramientas_prestamos`; trigger `trg_herramientas_prestamos_en_uso` → «en uso» = suma de lo PRESTADO (ya no se suma a mano; `fn_prestar_herramienta`/`fn_devolver_herramienta` corregidas para no duplicar y devolver parcial bien); funciones `fn_salida_prestar_herramientas` y `fn_salida_devolver_herramientas` (permiso `salidas_crear`); `/herramientas` y `/herramientas_prestamos` también con `salidas_ver`. La tabla de permisos se edita EN VIVO con regexp (Evicamp no tiene las rutas de fusión). Ensayo OK en las 3 bases; **real solo en Nego** (respaldo `/root/backups/siumax-antes-herramientas-en-salidas-20261210161911.dump`).
+- **Código** (Nego `index-CAbagbPJ.js`): `HerramientasSalida.tsx` nuevo: bloque «Herramientas que se llevan» en Nueva salida (herramienta, cantidad, quién de entre el personal marcado) y sección «Herramientas» en el detalle con «Devolver herramientas» en ventana propia (quién devuelve, fecha, parcial). Una salida puede llevar solo herramientas. **Arreglado F10**: usaba un closure viejo (no veía campos nuevos); ahora llama a la última versión de guardar por ref.
+- Pruebas Nego: herramientas de punta a punta **10/10** (salida de prueba creada y borrada; en uso 0→2→1→0) y Salidas **17/17**.
+- **Al subir a ecosistema/Evicamp: primero el SQL (ensayo → real con respaldo), después el bundle.** Sin push.
+
 ## 10/12/2026 - Herramientas sin préstamo y tablas de Herramientas/Vehículos acomodadas — CÓDIGO EN NEGO
 - El dueño (capturas): en Herramientas y Vehículos el ESTADO tapaba las acciones; y *«en herramientas no tiene que estar el prestar sino en salidas, para saber quién se llevó la herramienta y quién la devolvió; ahí solo registrar las herramientas y la cantidad»*.
 - Hecho (solo código, Nego `index-cT3RLyja.js`): quitados Prestar e Historial de préstamos (cabecera y fila) de `Activos.tsx`/`TablaHerramientas.tsx` (los modales siguen en el repo para reusarlos en Salidas). Herramientas: Código 1 col, Estado 2 cols, Acciones (Editar/Eliminar) 1 col. Vehículos: Placa 1, Acciones 2, cabecera «Km», estado «EN TALLER» sin desbordar. Medido en Nego 1366 y 1920 px: ≥53 px entre estado y botones, 0 errores JS.

@@ -12,6 +12,7 @@ import { buscarProductoPorCodigo } from '../../../utils/decodificarBarras';
 import { buscarYOrdenar, coincideBusqueda } from '../../../utils/busqueda';
 import { presentacionesValidas, type Presentacion } from '../../../utils/presentaciones';
 import { VistaPreviaSalida } from './VistaPreviaSalida';
+import { BloqueHerramientasSalida, registrarHerramientasSalida, type HerramientaElegida } from './HerramientasSalida';
 import { UnidadMaterial } from './UnidadMaterial';
 import { useEmpresaComprobante } from '../empresa';
 import { ID_CLIENTE_NOTA, esSalidaNota, nombreClienteSalida } from '../clienteNota';
@@ -133,6 +134,8 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
   const [observaciones, setObservaciones] = useState('');
   const [trabajadoresSeleccionados, setTrabajadoresSeleccionados] = useState<number[]>([]);
+  // 10/12/2026: herramientas que se lleva el personal (se registran al guardar la salida).
+  const [herramientasSalida, setHerramientasSalida] = useState<HerramientaElegida[]>([]);
 
   // 204 (dueño 23/11/2026): todos los usuarios activos, el que entró viene por defecto, obligatorio,
   // con el nombre en el comprobante y cambiable después en el detalle de la salida.
@@ -413,6 +416,9 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     }
   }, [isOpen, salidaRaiz, datosIniciales, yo?.id]);
 
+  // Herramientas elegidas: se empieza vacío cada vez que se abre la ventana.
+  useEffect(() => { if (isOpen) setHerramientasSalida([]); }, [isOpen, salidaRaiz]);
+
   // Auto-guardado en tiempo real en localStorage (Regla: "Que se guarde todo")
   useEffect(() => {
     if (!isOpen || salidaRaiz || datosIniciales) return;
@@ -475,6 +481,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     setTrabajadoresSeleccionados([]);
     setEmpleadoId(yo?.id || '');
     setItems([]);
+    setHerramientasSalida([]);
     setBusquedaProd('');
     setProdSeleccionado(null);
     setTieneBorrador(false);
@@ -931,8 +938,8 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
       avisar('Asigna al menos un trabajador a la salida');
       return;
     }
-    if (items.length === 0) {
-      avisar('Agrega al menos un material o repuesto a la salida');
+    if (items.length === 0 && herramientasSalida.length === 0) {
+      avisar('Agrega al menos un material, repuesto o herramienta a la salida');
       inputBuscarRef.current?.focus();
       return;
     }
@@ -1017,6 +1024,16 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
         });
         if (error) throw error;
         data = dataNew;
+      }
+
+      // 10/12/2026: herramientas que se llevan. La salida ya está guardada; si esto falla, se avisa sin perderla.
+      if (herramientasSalida.length > 0) {
+        try {
+          await registrarHerramientasSalida(Number(data?.id || salidaRaiz?.id || 0), herramientasSalida);
+          setHerramientasSalida([]);
+        } catch (errHerr: any) {
+          await avisar(`La salida se guardó, pero las herramientas no: ${errHerr?.message || errHerr}. Agrégalas con «Continuar salida».`);
+        }
       }
 
       // Limpiar borrador al guardar con éxito
@@ -1113,7 +1130,9 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
       avisar(salidaRaiz
         ? `Salida ${codigoSalida} actualizada con éxito. El stock se ajustó a los cambios.`
-        : `Salida ${codigoSalida} registrada con éxito. Materiales descontados del almacén.`);
+        : items.length > 0
+          ? `Salida ${codigoSalida} registrada con éxito. Materiales descontados del almacén.`
+          : `Salida ${codigoSalida} registrada con éxito (solo herramientas).`);
       onSuccess(data);
       setSalidaParaPrevia(salidaArmada);
     } catch (err: any) {
@@ -1125,18 +1144,27 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     }
   };
 
-  // Atajo global de teclado en el modal: F10 o Ctrl+Enter para Guardar de inmediato
+  // Atajo global de teclado en el modal: F10 o Ctrl+Enter para Guardar de inmediato.
+  // 10/12/2026: llama SIEMPRE a la versión más reciente de guardar (ref). Antes dependía de una lista de
+  // campos y un campo nuevo (las herramientas) quedaba con el valor viejo: F10 decía «agrega un material».
+  const guardarSalidaRef = useRef(handleGuardarSalida);
+  guardarSalidaRef.current = handleGuardarSalida;
   useEffect(() => {
     if (!isOpen) return;
     const handleGlobalKey = (e: KeyboardEvent) => {
       if (e.key === 'F10' || (e.ctrlKey && e.key === 'Enter')) {
         e.preventDefault();
-        handleGuardarSalida();
+        void guardarSalidaRef.current();
       }
     };
     window.addEventListener('keydown', handleGlobalKey);
     return () => window.removeEventListener('keydown', handleGlobalKey);
-  }, [isOpen, customerId, clienteLibre, bienId, bienLibre, trabajadoresSeleccionados, items, tipo, direccion, ubicacion, fecha, observaciones, salidaRaiz]);
+  }, [isOpen]);
+
+  const personalHerramientas = useMemo(() => trabajadoresSeleccionados.map((tid) => {
+    const t = trabajadores.find((x) => String(x.id) === String(tid));
+    return { id: Number(tid), nombre: String(t?.nombre || 'Técnico') };
+  }), [trabajadoresSeleccionados, trabajadores]);
 
   if (!isOpen) return null;
 
@@ -1803,6 +1831,9 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
               </div>
             )}
           </div>
+
+          {/* 10/12/2026: herramientas que se llevan (antes se prestaban desde Inventario › Herramientas). */}
+          <BloqueHerramientasSalida abierto={isOpen} elegidas={herramientasSalida} onCambiar={setHerramientasSalida} personal={personalHerramientas} />
 
           {/* Fila 5: Observaciones */}
           <div>
