@@ -7,6 +7,12 @@
 
 ---
 
+## 10/12/2026 - Ecosistema: personal asignado en 383 salidas migradas — HECHO EN LA BASE (solo agregar)
+- El dueño (con captura): en la tabla de Salidas la columna «Personal asignado» salía «-» en las salidas viejas, aunque el detalle mostraba el nombre. Causa: el detalle lee `salidas.usuario` (texto importado de Supabase) y la tabla lee `salida_trabajadores`, que quedó vacía en la migración para **394** salidas `SAL-MIG-*`. El código está bien.
+- Propuesta revisada y aprobada por el dueño: 375 nombres exactos + 8 con alias confirmados (Antony Chuco/ANTONI → Antoni Chuco, JORGE → Jorge Luis, FREDDY/FREDDY GOMEZ → FREDY); varios nombres = 1.º RESPONSABLE y los demás AYUDANTE (regla de `ModalNuevaSalida`). Quedan sin personal 10 sin nombre + 1 «venta» (el dueño: «no hay problema»). La clave de Supabase de `eco-sistema/.env.local` está vencida y la base local está vacía; no se pudo consultar.
+- Guion `ai-scripts/asignar-personal-salidas-ecosistema.cjs` (ensayo con ROLLBACK → real). Solo INSERT en `salida_trabajadores` y solo si la salida sigue sin personal; `lock_timeout 5s`. Respaldo `/root/backups/ecosistema-salidas-antes-personal-20261210150453.dump`. Para deshacer: `servidor/sql/deshacer-personal-salidas-ecosistema-20261210150453.sql` (borra solo los ids agregados).
+- Resultado: 67 → **481** filas (414 agregadas en 383 salidas: 383 RESPONSABLE, 31 AYUDANTE); quedan 11 sin personal. Verificado en la pantalla real de ecosistema (solo mirar): las salidas de la captura ya muestran su personal, 0 errores JS. Sin cambios de código, sin push.
+
 ## 10/12/2026 - PUBLICADO EN LOS 3 + .exe 1.2.27 en los dos canales (marca de cada empresa respetada)
 - El dueño probó en Nego («salió bien») y pidió subir a Evicamp, ecosistema y el `.exe`, con la regla: **Evicamp = nombre y logo SiuMax; ecosistema = ECO SISTEMAS URH con su logo, también en el `.exe`** (si una actualización le cambiara la marca habría que desinstalar/reinstalar en la empresa: error grave).
 - **Web:** `index-DKX9kOfl.js` en ecosistema y Evicamp + `restaurar-iconos-ecosistema.cjs`. Verificado con Edge: ecosistema → título/manifiesto «ECO SISTEMAS URH», favicon `icono-ecosistema-256.png`, 5 iconos con md5 de ECO; Evicamp y Nego → «SiuMax».
