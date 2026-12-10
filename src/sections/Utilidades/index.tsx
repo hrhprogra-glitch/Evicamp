@@ -19,6 +19,7 @@ import { useTiposNegocio } from '../../utils/tiposNegocio';
 // SiuMax Nego, paso 3h: con "Talleres y servicios" también las Utilidades de servicios (de SiuMax Servic)
 import { PestanasUtilidades, pestanasDe, type PestanaUtilidades } from './PestanasUtilidades';
 import { UtilidadesServicios } from './servicios/UtilidadesServicios';
+import { useEmpleado } from '../../utils/permisos';
 
 const pestanaGuardada = (): PestanaUtilidades | null => {
   try { return (sessionStorage.getItem('utilidades_pestana') as PestanaUtilidades) || null; } catch { return null; }
@@ -62,7 +63,10 @@ export const Utilidades = ({ onNavigate, vistaInicial }: UtilidadesProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [mostrarTablero, setMostrarTablero] = useState(false);
   const [mostrarImprimirProductos, setMostrarImprimirProductos] = useState(false);
-  const [vista, setVista] = useState<'productos' | 'salidas'>(vistaInicial === 'salidas' ? 'salidas' : 'productos');
+  // 10/12/2026: con la restricción «ocultar ganancias» solo se ve Análisis de salidas (e Imprimir productos).
+  const ocultarGanancias = useEmpleado()?.permisos?.ocultar_ganancias === true;
+  const [vistaElegida, setVista] = useState<'productos' | 'salidas'>(vistaInicial === 'salidas' ? 'salidas' : 'productos');
+  const vista = ocultarGanancias ? 'salidas' : vistaElegida;
   const [statsFiltro, setStatsFiltro] = useState<StatsFiltro>({ ingresos: 0, costos: 0, mermas: 0, hayFiltros: false });
 
   useEffect(() => {
@@ -135,9 +139,9 @@ export const Utilidades = ({ onNavigate, vistaInicial }: UtilidadesProps) => {
   }
 
   const tabsVista: { id: 'productos' | 'salidas'; label: string; Icono: typeof BarChart3; buscador: string }[] = [
-    { id: 'productos', label: 'Productos', Icono: BarChart3, buscador: 'buscador-global-utilidades' },
-    { id: 'salidas', label: 'Análisis de salidas', Icono: Truck, buscador: 'buscador-analisis-salidas' },
-  ];
+    { id: 'productos' as const, label: 'Productos', Icono: BarChart3, buscador: 'buscador-global-utilidades' },
+    { id: 'salidas' as const, label: 'Análisis de salidas', Icono: Truck, buscador: 'buscador-analisis-salidas' },
+  ].filter((t) => !ocultarGanancias || t.id === 'salidas');
   const ir = (id: string) => document.getElementById(id)?.focus();
   const pestanasVista = (
     <div role="tablist" aria-label="Utilidades" className="pestanas-sobrias flex min-w-0 w-full md:w-auto">
@@ -168,7 +172,7 @@ export const Utilidades = ({ onNavigate, vistaInicial }: UtilidadesProps) => {
   return (
     <div className="flex flex-col gap-4 sm:gap-6 pb-10 text-[var(--color-ink)] font-mono h-full bg-[var(--color-bg)] relative">
       <FiltrosUtilidades
-        onToggleTops={() => setMostrarTablero(true)}
+        onToggleTops={ocultarGanancias ? undefined : () => setMostrarTablero(true)}
         onImprimirProductos={() => setMostrarImprimirProductos(true)}
         pestanas={pestanasVista}
       />

@@ -7,6 +7,13 @@
 
 ---
 
+## 10/12/2026 (noche) - Restricciones por usuario (para jhon): ocultar Encargos y ganancias — EN NEGO
+- Pedido del dueño: a **jhon** (ecosistema) no mostrarle **Encargos** ni en Utilidades la pestaña **Productos** (ganancias por producto, gráficos y detalle); sí **Análisis de salidas + Imprimir productos**.
+- **Hallazgo:** quitarle el acceso total era peligroso: en el servidor toda escritura sin permiso propio exige `sistema_acceso_total` (`coalesce(v_requeridos, ARRAY[sistema_acceso_total])`). Por eso jhon **conserva el acceso total** y se agregaron **restricciones** en `permisos` que valen aunque tenga acceso total (solo pantalla): `ocultar_encargos`, `ocultar_ganancias`. «Otorgar acceso total» no las toca.
+- Código: `types.ts`, `permisos.ts` (`puedeVerModulo` oculta encargos), `Utilidades/index.tsx` (sin Productos ni Tops, abre en Análisis de salidas), `ModalUsuario.tsx` (bloque rojo «Restricciones» al final de los permisos). Sin SQL.
+- Prueba en Nego poniendo un momento las 2 restricciones al admin de pruebas: **8/8** (menú sin Encargos, Ajustes/Finanzas siguen, Utilidades solo Análisis + Imprimir, sin Tops, la ventana muestra las 2 marcadas) y permisos restaurados. Nego `index-Cc1O0eiW.js`.
+- **Pendiente:** con el OK del dueño, subir a ecosistema/Evicamp y marcar las 2 restricciones a jhon en ecosistema (respaldo de `empleados` antes). Después: vehículos con documentos + avisos en la Agenda (días configurables y alarmas extra), solo administradores.
+
 ## 10/12/2026 (tarde) - Imprimir arriba, pestaña Activos y Finanzas › PAGOS con alarma y Agenda — EN NEGO
 - Pedidos del dueño: (1) botón **Imprimir / PDF** arriba junto a la X (captura); el conteo pasa al subtítulo. (2) Inventario: la pestaña «Herramientas y vehículos» se llama **Activos**. (3) Finanzas: sección para los pagos de la empresa (préstamos, luz, agua, Verisure…), con aviso antes de vencer, en la Agenda y con alarma.
 - Decisiones del dueño: **solo aviso dentro del sistema** (sin WhatsApp); en **ecosistema y Evicamp**; en Evicamp la **Caja sigue principal** y la pestaña se llama solo **«PAGOS»** (también facturas/recibos de lo pagado); **solo administradores**.

@@ -32,6 +32,8 @@ const PERMISOS_POR_MODULO: Record<string, ClavePermiso[]> = {
 };
 
 export const puedeVerModulo = (permisos: Partial<PermisosUsuario> | null | undefined, modulo: string) => {
+  // Restricción por usuario que vale aunque tenga acceso total (10/12/2026)
+  if (modulo === 'encargos' && permisos?.ocultar_encargos === true) return false;
   const requeridos = PERMISOS_POR_MODULO[modulo];
   if (!requeridos) return false;
   if (requeridos.length === 0) return !!permisos;

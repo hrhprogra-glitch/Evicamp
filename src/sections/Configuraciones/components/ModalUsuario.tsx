@@ -312,6 +312,9 @@ export const ModalUsuario: React.FC<ModalUsuarioProps> = ({ usuario, onClose }) 
         acc[currKey as keyof PermisosUsuario] = nuevoEstado;
         return acc;
       }, {} as PermisosUsuario);
+      // Las RESTRICCIONES no son permisos: el acceso total no las cambia (10/12/2026)
+      todosPermisos.ocultar_encargos = permisos.ocultar_encargos;
+      todosPermisos.ocultar_ganancias = permisos.ocultar_ganancias;
       setPermisos(todosPermisos);
       return;
     }
@@ -579,6 +582,28 @@ export const ModalUsuario: React.FC<ModalUsuarioProps> = ({ usuario, onClose }) 
 
           {/* DERECHA: PERMISOS */}
           <div className="w-full md:flex-1 min-w-0 p-4 sm:p-6 md:overflow-y-auto custom-scrollbar bg-white flex flex-col">
+            {/* RESTRICCIONES (10/12/2026): valen aunque tenga acceso total */}
+            <div id="bloque-restricciones-usuario" className="order-last mt-2 border-2 border-[var(--color-danger)] p-3 bg-[var(--color-bg)]">
+              <h4 className="text-[12px] font-black text-[var(--color-danger)] uppercase tracking-widest mb-1">Restricciones (valen aunque tenga acceso total)</h4>
+              <p className="text-[10.5px] font-bold text-[var(--color-muted)] mb-2">Ocultan partes del sistema a este usuario.</p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                {([
+                  ['ocultar_encargos', 'Ocultar Encargos'],
+                  ['ocultar_ganancias', 'Ocultar ganancias por producto (Utilidades)'],
+                ] as const).map(([clave, texto]) => {
+                  const activa = permisos[clave] === true;
+                  return (
+                    <div key={clave} id={`restriccion-${clave}`} role="checkbox" aria-checked={activa} tabIndex={0}
+                      onClick={() => setPermisos({ ...permisos, [clave]: !activa })}
+                      onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); setPermisos({ ...permisos, [clave]: !activa }); } }}
+                      className={`flex-1 flex items-center gap-2 px-3 py-2 border cursor-pointer text-[11px] font-black uppercase outline-none focus:ring-2 focus:ring-[var(--color-ink)] ${activa ? 'bg-[var(--color-danger)] text-white border-[var(--color-danger)]' : 'bg-white text-[var(--color-ink)] border-[var(--color-border)]'}`}>
+                      <span className={`w-4 h-4 border-2 flex items-center justify-center shrink-0 ${activa ? 'border-white' : 'border-[var(--color-ink)]'}`}>{activa ? '✓' : ''}</span>
+                      {texto}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
             <div className="flex justify-between items-center mb-4 border-b border-[var(--color-border)] pb-2 shrink-0">
               <h3 className="text-[var(--color-ink)] font-bold uppercase text-xs">Asignación de Permisos</h3>
               <button 

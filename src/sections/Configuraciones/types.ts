@@ -62,6 +62,9 @@ export interface PermisosUsuario {
   taller_ver?: boolean;
   taller_crear?: boolean;
   taller_editar?: boolean;
+  // RESTRICCIONES (10/12/2026): ocultan partes AUNQUE el usuario tenga acceso total. Solo pantalla (no el servidor).
+  ocultar_encargos?: boolean;   // no ve la sección Encargos
+  ocultar_ganancias?: boolean;  // en Utilidades no ve Productos (ganancias, gráficos, detalle); sí Análisis de salidas e Imprimir
 }
 
 export interface Empleado {
