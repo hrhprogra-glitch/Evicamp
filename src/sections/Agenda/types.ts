@@ -4,6 +4,8 @@ export type VistaAgenda = 'DIA' | 'SEMANA' | 'MES';
 
 export interface Trabajo {
   id: number;
+  /** 10/12/2026: aviso de Finanzas › Pagos mostrado en la Agenda (no es un trabajo; id negativo). */
+  esPago?: boolean;
   titulo: string;
   customer_id: number | null;
   customer?: {

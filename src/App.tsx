@@ -18,13 +18,14 @@ import { Conteos } from './sections/Conteos';
 import { Proveedores } from './sections/Proveedores';
 import { POS } from './sections/Punto-de-venta';
 import { Clientes } from './sections/Clientes'; // sección Clientes (antes Créditos): pestañas Clientes y Créditos
-import { Finanzas } from './sections/Finanzas'; // <--- IMPORTAMOS FINANZAS
+import { FinanzasSeccion } from './sections/Finanzas/FinanzasSeccion'; // Caja + Pagos (10/12/2026)
 import { Utilidades } from './sections/Utilidades';
 import Configuraciones from './sections/Configuraciones';
 import { TiendaWeb } from './sections/TiendaWeb';
 import { aplicarTamanoInterfaz, leerTamanoInterfaz } from './utils/tamanoInterfaz';
 import { leerTema } from './utils/tema';
 import { AlertaYape } from './layout/AlertaYape';
+import { AlarmaPagos } from './layout/AlarmaPagos';
 import { AvisoSuscripcion } from './layout/AvisoSuscripcion';
 import { BarraConexion } from './layout/BarraConexion';
 import { precargarParaSinInternet } from './utils/precargaSinInternet';
@@ -353,7 +354,7 @@ export const App: React.FC = () => {
       case 'clientes': // sección Clientes (antes Créditos)
         return <Clientes onNavigate={handleNavigate} />;
       case 'finanzas': // <--- CONECTAMOS LA PANTALLA DE FINANZAS
-        return <Finanzas />;
+        return <FinanzasSeccion key={navState?.finanzasTab || 'finanzas'} pestanaInicial={navState?.finanzasTab} />;
       case 'utilidades':
         return <Utilidades onNavigate={handleNavigate} vistaInicial={navState?.utilidadesTab} />;
       case 'configuracion': // <--- AÑADE ESTO
@@ -362,7 +363,7 @@ export const App: React.FC = () => {
       case 'salidas':
         return <Salidas salidaIdInicial={navState?.salidaId} onVolver={navState?.volverA ? () => handleNavigate(navState.volverA, { utilidadesTab: navState.volverTab, salidaId: undefined }) : undefined} />;
       case 'agenda':
-        return <Agenda />;
+        return <Agenda onIrAPagos={() => handleNavigate('finanzas', { finanzasTab: 'PAGOS' })} />;
       case 'taller':
         return <Taller />;
       case 'contratos':
@@ -389,6 +390,7 @@ export const App: React.FC = () => {
   return (
     <SesionProvider empleado={empleado}>
     <AlertaYape />
+    <AlarmaPagos onVerPagos={() => handleNavigate('finanzas', { finanzasTab: 'PAGOS' })} />
     <div className="flex h-[var(--alto-pantalla)] w-full bg-[var(--color-surface)] overflow-hidden">
       <SideBar
         isOpen={isSidebarOpen}

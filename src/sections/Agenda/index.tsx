@@ -7,10 +7,16 @@ import { VistaMes } from './components/VistaMes';
 import { ModalNuevoTrabajo } from './components/ModalNuevoTrabajo';
 import { ModalDetalleTrabajo } from './components/ModalDetalleTrabajo';
 import { ModalNuevaSalida } from '../Salidas/components/ModalNuevaSalida';
-import { avisar } from '../../utils/dialogos';
+import { avisar, confirmar } from '../../utils/dialogos';
+import { usePermiso } from '../../utils/permisos';
+import { formatearMonto } from '../../utils/formato';
+import { avisoDePago, fechaCorta, necesitaAviso, tipoPago, type PagoEmpresa } from '../../utils/pagosEmpresa';
 import type { Trabajo, VistaAgenda, EstadoTrabajo } from './types';
 
-export const Agenda: React.FC = () => {
+export const Agenda: React.FC<{ onIrAPagos?: () => void }> = ({ onIrAPagos }) => {
+  // 10/12/2026: los pagos pendientes de Finanzas › Pagos salen como aviso el día que vencen (solo administradores).
+  const verPagos = usePermiso('gerencia_configuracion_sistema');
+  const [pagosAgenda, setPagosAgenda] = useState<Trabajo[]>([]);
   const [vista, setVista] = useState<VistaAgenda>('DIA');
 
   const [fechaActual, setFechaActual] = useState(() =>
@@ -61,6 +67,17 @@ export const Agenda: React.FC = () => {
 
       if (resTrabajos.error) throw resTrabajos.error;
       setTrabajos((resTrabajos.data as Trabajo[]) || []);
+      if (verPagos) {
+        const { data: pagos } = await supabase.from('pagos_empresa')
+          .select('id, concepto, tipo, proveedor, monto, fecha_vencimiento, avisar_dias, estado').eq('estado', 'PENDIENTE');
+        setPagosAgenda(((pagos || []) as PagoEmpresa[]).map((p): Trabajo => ({
+          id: -Number(p.id), esPago: true,
+          titulo: `${tipoPago(p.tipo).icono} PAGO: ${p.concepto} · S/ ${formatearMonto(Number(p.monto))}`,
+          customer_id: null, customer: null, bien_id: null, bien: null, direccion: p.proveedor || null, ubicacion: null,
+          fecha: p.fecha_vencimiento, hora_inicio: null, hora_fin: null, estado: 'PENDIENTE',
+          prioridad: necesitaAviso(p) ? 'URGENTE' : 'ALTA', descripcion: avisoDePago(p).texto, notas: null, salida_id: null, trabajadores: [],
+        } as Trabajo)));
+      }
       if (resTrabajadores.data) setTrabajadores(resTrabajadores.data);
     } catch (err) {
       console.error('Error cargando datos de agenda:', err);
@@ -262,13 +279,22 @@ export const Agenda: React.FC = () => {
         coincideDireccion ||
         coincideTecnico
       );
-    });
-  }, [trabajos, busqueda, filtroEstado]);
+    }).concat(pagosAgenda.filter((p) => (filtroEstado === 'TODOS' || filtroEstado === 'PENDIENTE')
+      && (!q || p.titulo.toLowerCase().includes(q))));
+  }, [trabajos, pagosAgenda, busqueda, filtroEstado]);
 
   // Trabajos del día actual
   const trabajosDelDia = useMemo(() => {
     return trabajosFiltrados.filter((t) => t.fecha === fechaActual);
   }, [trabajosFiltrados, fechaActual]);
+
+  // Un pago no abre el detalle de trabajo: ofrece ir a Finanzas › Pagos para pagarlo.
+  const seleccionar = async (t: Trabajo) => {
+    if (!t.esPago) { setTrabajoSeleccionado(t); return; }
+    const texto = `${t.titulo}\nVence: ${fechaCorta(t.fecha)} · ${t.descripcion || ''}`;
+    if (onIrAPagos && await confirmar(`${texto}\n\n¿Ir a Finanzas › Pagos para marcarlo como pagado?`)) onIrAPagos();
+    else if (!onIrAPagos) void avisar(texto);
+  };
 
   // Acciones
   const handleAbrirNuevo = (fecha?: string) => {
@@ -359,7 +385,7 @@ export const Agenda: React.FC = () => {
               <VistaDia
                 trabajos={trabajosDelDia}
                 fecha={fechaActual}
-                onSeleccionarTrabajo={(t) => setTrabajoSeleccionado(t)}
+                onSeleccionarTrabajo={seleccionar}
                 onNuevoTrabajo={() => handleAbrirNuevo()}
               />
             )}
@@ -368,7 +394,7 @@ export const Agenda: React.FC = () => {
               <VistaSemana
                 trabajos={trabajosFiltrados}
                 diasSemana={diasSemana}
-                onSeleccionarTrabajo={(t) => setTrabajoSeleccionado(t)}
+                onSeleccionarTrabajo={seleccionar}
                 onCrearEnFecha={(f) => handleAbrirNuevo(f)}
               />
             )}
@@ -382,7 +408,7 @@ export const Agenda: React.FC = () => {
                   setVista('DIA');
                 }}
                 onCrearEnFecha={(f) => handleAbrirNuevo(f)}
-                onSeleccionarTrabajo={(t) => setTrabajoSeleccionado(t)}
+                onSeleccionarTrabajo={seleccionar}
               />
             )}
           </>

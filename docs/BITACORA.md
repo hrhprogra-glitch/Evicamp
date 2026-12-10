@@ -7,6 +7,14 @@
 
 ---
 
+## 10/12/2026 (tarde) - Imprimir arriba, pestaña Activos y Finanzas › PAGOS con alarma y Agenda — EN NEGO
+- Pedidos del dueño: (1) botón **Imprimir / PDF** arriba junto a la X (captura); el conteo pasa al subtítulo. (2) Inventario: la pestaña «Herramientas y vehículos» se llama **Activos**. (3) Finanzas: sección para los pagos de la empresa (préstamos, luz, agua, Verisure…), con aviso antes de vencer, en la Agenda y con alarma.
+- Decisiones del dueño: **solo aviso dentro del sistema** (sin WhatsApp); en **ecosistema y Evicamp**; en Evicamp la **Caja sigue principal** y la pestaña se llama solo **«PAGOS»** (también facturas/recibos de lo pagado); **solo administradores**.
+- **SQL** `servidor/sql/pagos-empresa.sql` (tabla `pagos_empresa` + `fn_marcar_pago_empresa`: marca PAGADO y crea el siguiente si se repite; permiso `/pagos_empresa` y la función = `gerencia_configuracion_sistema`, insertado antes del único ELSE NULL de `fn_permisos_servicios`). Ensayo OK en las 3 bases; **real solo en Nego**.
+- **Código:** `FinanzasSeccion.tsx` (pestañas Caja | Pagos; comercio abre en Caja, servicio solo Pagos; la otra se desmonta), `Pagos/PagosEmpresa.tsx` (tarjetas vencidos/pronto/por pagar, buscador, filtros, tabla con colores, nuevo/editar, Pagar con método, N° de factura/recibo y foto/PDF), `layout/AlarmaPagos.tsx` (al abrir y cada 15 min; sonido, notificación de Windows, «Recordar en 2 horas»), campanita con número en Finanzas del menú, Agenda muestra los pagos pendientes el día que vencen (no cuentan como trabajos; al tocarlos ofrece ir a Pagos). Finanzas ahora también se ve en negocios de servicio (solo Pagos) y el administrador entra aunque no maneje caja.
+- Pruebas Nego con pagos de prueba (borrados): **9/9** (alarma con vencido y por vencer, campanita, Ver pagos, orden, Pagar crea el del mes siguiente, nuevo pago, Agenda, 0 errores) + Caja sigue igual (entra en Tesorería, Enter cambia de pestaña). Nego `index-B83AJQjI.js`. Sin push.
+- **Para subir:** SQL `pagos-empresa.sql` en ecosistema y Evicamp ANTES del bundle.
+
 ## 10/12/2026 - Cierre de la sesión: memoria actualizada y push a GitHub
 - El dueño confirmó la interpretación de medidas viejas del Análisis de salidas (**no cambiar nada**) y pidió actualizar la memoria y subir a GitHub. Actualizados: «Dónde estamos» y «Propuestas» del plan, `CONVERSACIONES.md`, `MEMORIA-IA.md` (punto al día para retomar) y la memoria de Claude. Push de la rama `fase-11-sunat`.
 

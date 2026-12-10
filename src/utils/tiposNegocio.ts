@@ -150,7 +150,8 @@ export const useTiposNegocio = () => useSyncExternalStore(
 // Proveedores, Utilidades, Ajustes). Un negocio solo de servicios NO ve Caja ni Finanzas (decidido 12/11/2026).
 const SECCIONES_DE_TIPO: Record<string, IdTipoNegocio[]> = {
   pos: ['comercio'],
-  finanzas: ['comercio'],
+  // 10/12/2026: servicios también ve Finanzas, pero solo con la pestaña PAGOS (sin caja). Ver FinanzasSeccion.
+  finanzas: ['comercio', 'servicios'],
   agenda: ['servicios'],
   salidas: ['servicios'],
   contratos: ['servicios'],

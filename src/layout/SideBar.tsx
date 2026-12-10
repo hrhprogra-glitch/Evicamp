@@ -16,6 +16,7 @@ import { seccionDelNegocio, useTiposNegocio, type IdTipoNegocio } from '../utils
 import { cerrarSesion } from '../utils/sesion';
 import { programarRestauracionFoco } from '../utils/navegacionSesion';
 import { NOMBRE_SITIO } from '../utils/tema';
+import { usePagosConAviso } from '../utils/pagosEmpresa';
 
 interface SideBarProps {
   isOpen: boolean;
@@ -292,6 +293,7 @@ export const SideBar: React.FC<SideBarProps> = ({ isOpen, currentView, onNavigat
 
   // Qué módulos puede ver: la regla vive en utils/permisos (la misma que usa App para bloquear el acceso)
   const tipos = useTiposNegocio(); // al cambiar el tipo en Ajustes, el menú cambia al instante
+  const pagosConAviso = usePagosConAviso(); // campanita de Finanzas › Pagos (10/12/2026)
   const tieneAcceso = (modulo: string) => seccionDelNegocio(modulo, tipos) && puedeVerSeccion(permisos, modulo);
 
   // Modulos divididos por Categorías Lógicas con sus Iconos asignados
@@ -423,7 +425,13 @@ export const SideBar: React.FC<SideBarProps> = ({ isOpen, currentView, onNavigat
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Icon size={18} className="shrink-0" />
+                      <span className="relative shrink-0">
+                        <Icon size={18} className="shrink-0" />
+                        {/* 10/12/2026: campanita de Finanzas › Pagos (vencidos o por vencer) */}
+                        {item.id === 'finanzas' && pagosConAviso > 0 && (
+                          <span className="absolute -top-2 -right-2 min-w-[16px] h-4 px-1 flex items-center justify-center bg-[var(--color-danger)] text-white text-[9px] font-black leading-none" title={`${pagosConAviso} pago(s) por atender`}>{pagosConAviso}</span>
+                        )}
+                      </span>
                       {isOpen && <span className="whitespace-nowrap">{item.name}</span>}
                     </div>
                     {isOpen && isActive && <div className="w-2 h-2 bg-[var(--color-ink)] shrink-0"></div>}

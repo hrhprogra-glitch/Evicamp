@@ -18,7 +18,8 @@ const PERMISOS_POR_MODULO: Record<string, ClavePermiso[]> = {
   proveedores: ['almacen_gestionar_proveedores'],
   // 'inventario_contar': entra a Conteos solo para contar (toma de inventario a ciegas, sin ver la lista)
   conteos: ['almacen_registrar_mermas', 'inventario_contar'],
-  finanzas: ['caja_abrir_cerrar_turno', 'caja_ingresos_egresos'],
+  // 10/12/2026: el administrador entra a Finanzas › Pagos aunque no maneje la caja.
+  finanzas: ['caja_abrir_cerrar_turno', 'caja_ingresos_egresos', 'gerencia_configuracion_sistema'],
   utilidades: ['gerencia_ver_utilidades'],
   configuracion: ['gerencia_configuracion_sistema', 'gerencia_gestionar_usuarios'],
   // Talleres y servicios (SiuMax Nego, paso 3b): solo se ven si el negocio eligió ese tipo (ver puedeVerSeccion)
