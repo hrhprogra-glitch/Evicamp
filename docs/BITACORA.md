@@ -7,6 +7,9 @@
 
 ---
 
+## 10/12/2026 - Cierre de la sesión: memoria actualizada y push a GitHub
+- El dueño confirmó la interpretación de medidas viejas del Análisis de salidas (**no cambiar nada**) y pidió actualizar la memoria y subir a GitHub. Actualizados: «Dónde estamos» y «Propuestas» del plan, `CONVERSACIONES.md`, `MEMORIA-IA.md` (punto al día para retomar) y la memoria de Claude. Push de la rama `fase-11-sunat`.
+
 ## 10/12/2026 - PUBLICADO en los 3: Análisis de salidas con medida, varias categorías e Imprimir productos
 - Ajuste estético pedido (captura): el botón **Imprimir / PDF** se veía apagado (`boton-cabecera` le quitaba el color); ahora es botón principal oscuro con letra blanca (48 px).
 - Con el OK del dueño: **SQL primero** `categorias-extra-productos.sql` en ecosistema y Evicamp (respaldo `/root/backups/<base>-products-antes-categorias-extra-20261210170846.dump`, 543 y 1322 productos) + `NOTIFY pgrst`; **después** el bundle `index-CQEGSlnt.js` / `index-DLdenV52.css` en ecosistema y Evicamp + iconos ECO. Los 3 sitios en la misma versión; marca verificada (ecosistema ECO SISTEMAS URH, Evicamp SiuMax).

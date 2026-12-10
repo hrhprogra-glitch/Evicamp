@@ -8,6 +8,17 @@
 
 ---
 
+## 10/12/2026 — PUNTO AL DÍA para retomar (leer primero)
+- **3 sitios, mismo código, bases distintas:** Nego (pruebas, base `siumax`, API 3001), **ecosistema** (ECO SISTEMAS URH, base `ecosistema`, API 3200, NO paga) y **Evicamp** (base `postgres`, API 3000, NO paga). Publicar: `node ai-scripts/publicar-bundle-combinado.cjs dist <sitios>` + `node ai-scripts/restaurar-iconos-ecosistema.cjs`. Verificar marca con un navegador real (título, favicon, manifiesto).
+- **Orden SIEMPRE: SQL en las bases → `NOTIFY pgrst, 'reload schema'` → bundle.** `COLUMNAS_PRODUCTO` incluye `categorias_extra`; las pantallas de Salidas usan `fn_salida_prestar_herramientas`/`fn_salida_devolver_herramientas`. Sin la base al día, Inventario/Caja/Salidas fallan.
+- **.exe:** dos canales. Ecosistema: `node ai-scripts/build-escritorio.cjs ecosistema --local`, revisar por dentro (nombre ECO SISTEMAS URH, icono = `icono-ecosistema-256.png`, `app-update.yml` → ecosistema123) y subir ESOS archivos con respaldo del canal. SiuMax/Evicamp: `generico --local` + `publicar-actualizacion-escritorio.cjs`. La versión vive en `escritorio/package.json` (1.2.27). La PC del dueño (IP 8.242.229.19) tiene instalado «ECO SISTEMAS URH».
+- **Ticket .exe (no tocar):** cortos = boceto 1.2.25; largos = `pageSize {80000, 297000}` (hojas seguidas). Letra de salidas Arial 12 px.
+- **Medidas viejas en Análisis de salidas** (`src/utils/medidaSalida.ts`): confirmado por el dueño, NO cambiar (tubo × factor, cable rollo 100 m, arena saco 40 kg, cloro kg).
+- **Herramientas:** «en uso» = trigger sobre préstamos PRESTADO; préstamos ligados a `salida_id`. Prestar ya no existe en Inventario.
+- **Credenciales en `.env.vps`** (no mostrar): `SIUMAX_ADMIN_CLAVE` (admin@siumax.com en Nego), `ECOSISTEMA_ADMIN_USUARIO/CLAVE`. Evicamp no tiene usuario ahí: revisar por logs de nginx/postgrest, nunca escribir.
+- **En esta PC:** no hay `node_modules/.bin` (usar `node node_modules/typescript/bin/tsc -b` y `node node_modules/vite/bin/vite.js build`), no hay Python, puppeteer está en `herramientas-pruebas/node_modules`. `graphify update .` falló en esta sesión (revisar).
+- **Pendientes:** SKU internos; revisión completa (Parte A/B); el dueño unifica categorías y borra la compra anulada #189645 AGRICOLA; nginx de ecosistema tiene la copia `ecosistema123.antes-canal-1.2.26` dentro de `sites-enabled` (aviso de nombre duplicado) y `siumax-bot` caído desde el 26/11 (no tocados).
+
 ## 10/12/2026 — Atajos de teclado con useEffect: usar una ref a la función, no una lista de campos
 - F10 de Nueva salida tenía deps `[isOpen, customerId, …]`: al agregar el bloque de herramientas, F10 guardaba con la lista vieja (vacía) y decía «agrega un material». Arreglo: `const ref = useRef(fn); ref.current = fn;` y el efecto solo depende de `isOpen`. Repetir este patrón en cualquier atajo global.
 - Herramientas: «en uso» lo calcula un trigger (suma de préstamos PRESTADO). Nunca sumar/restar `cantidad_en_uso` a mano. Préstamos ligados a salidas por `salida_id` (borrar la salida los borra y libera la herramienta).

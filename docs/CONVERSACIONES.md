@@ -2020,3 +2020,13 @@
 - **Hecho:** la lista ahora va por **fecha, la más reciente arriba**; si empatan, primero la registrada después. También al buscar. Cambio solo en `src/sections/Salidas/index.tsx`.
 - **Probado:** navegador real, solo lectura. En ecosistema SAL-0071 baja a la fila 17 y la primera es SAL-0070 (05/12); en Nego el orden queda 26/11 → 24/11 → 23/11; 50 filas por sitio, 0 errores JS. `tsc` y build limpios.
 - **Publicado:** en **Nego, ecosistema y Evicamp**, bundle **`index-DZGvh7W0.js` / `index-ByWYtWhn.css`**, verificado en vivo en los 3. Sin SQL, sin reiniciar la API y sin push; falta revisión con **Ctrl+F5**.
+
+## 10/12/2026: revisión, ticketera, salidas de ecosistema, herramientas, utilidades y categorías
+- **Dueño:** pidió ponerse al día con la memoria y el VPS antes de tocar nada, y aclaró: **ecosistema (ECO SISTEMAS URH) es la nueva empresa que NO paga, como Evicamp**. Mismo código en los 3 sitios, **bases distintas**: tocar o borrar sus datos sin OK sería un error grave. Se trabaja primero en Nego y luego se sube.
+- **Ticket:** el .exe no imprimía tickets muy largos y la web salía chueca. Se probó en su Epson TM-T20IV: solo funcionó imprimir en hojas 80x297 seguidas. Pidió letra más pequeña (mediana) y más clara: eligió **Arial negrita (opción B)**. Pidió subir el .exe, con cuidado: **ecosistema debe conservar su nombre y logo en el .exe** (si cambiara habría que reinstalar en la empresa).
+- **Salidas viejas sin personal:** confirmó los alias (Antony/ANTONI → Antoni Chuco, JORGE → Jorge Luis, FREDDY/FREDDY GOMEZ → FREDY); varios nombres = primero responsable, demás ayudantes; las 10 sin nombre quedan así.
+- **Salidas:** pidió quitar «Importado de Supabase» de las notas, finalizar las que ya tenían todo devuelto, General de fusión igual al detalle con devolver en ventana propia, mejorar la tabla, Cliente primero en Nueva salida, títulos que resalten (luego: «exageraste, punto medio») y quitar «Espera».
+- **Compras:** «en vez de anular, que sea eliminar». **Herramientas:** quitar Prestar; registrar en Salidas quién se lleva y quién devuelve; buscador desplegable que no se abra solo y que Enter sin elegir no tome nada. Eligió **opción a**: las 39 «en uso» viejas de ecosistema quedan disponibles.
+- **Utilidades:** revisar el Análisis de salidas (medidas). Confirmó: **cable = rollos de 100 m, arena = sacos de 40 kg, cloro = kg; «interprétalo así, no cambies nada»**. Pidió varias categorías por producto e imprimir productos eligiendo (ej. solo mangueras) con detalle; él mismo borrará y unirá categorías.
+- **Cierre:** pidió actualizar la memoria y **subir a su GitHub**.
+
