@@ -7,6 +7,12 @@
 
 ---
 
+## 10/12/2026 - PUBLICADO en ecosistema y Evicamp: Salidas, Compras, Herramientas, Vehículos y herramientas en Salidas
+- Con el OK del dueño («ya súbelo»). **Base primero:** `herramientas-en-salidas.sql` ensayo → real en **ecosistema** (respaldo `/root/backups/ecosistema-antes-herramientas-en-salidas-20261210164406.dump`; en uso 39 → **0**, opción a) y **Evicamp/postgres** (respaldo `postgres-antes-herramientas-en-salidas-20261210164410.dump`). `NOTIFY pgrst, reload schema` (sin reiniciar la API; el log muestra la recarga).
+- **Pantallas:** `index-nsDu0n6W.js` / `index-DhHoKgP5.css` en ecosistema y Evicamp + iconos ECO repuestos. Los 3 sitios en la misma versión. Marca verificada con Edge: ecosistema «ECO SISTEMAS URH» + favicon/manifiesto ECO; Evicamp SiuMax.
+- Revisión en ecosistema real SOLO MIRANDO: detalle con sección Herramientas y buscador de herramientas con sus datos (todas disponibles) **4/4**, 0 errores JS ni fallas de API. Sin push.
+- Pendiente: la compra anulada #189645 (AGRICOLA) de ecosistema la puede borrar el dueño con el nuevo botón Eliminar.
+
 ## 10/12/2026 - Herramientas en Salidas (quién se llevó / quién devolvió) — BASE Y CÓDIGO EN NEGO
 - Aprobado por el dueño con la opción **a**: en ecosistema las 39 unidades «en uso» del sistema viejo (sin registro de quién) quedan **disponibles** al aplicar el SQL.
 - **SQL** `servidor/sql/herramientas-en-salidas.sql` (repetible, solo agrega; aplicar con `ai-scripts/aplicar-herramientas-en-salidas.cjs <base> <ensayo|real>`): columnas `salida_id` (FK salidas ON DELETE CASCADE), `devuelto_por_id/_nombre` en `herramientas_prestamos`; trigger `trg_herramientas_prestamos_en_uso` → «en uso» = suma de lo PRESTADO (ya no se suma a mano; `fn_prestar_herramienta`/`fn_devolver_herramienta` corregidas para no duplicar y devolver parcial bien); funciones `fn_salida_prestar_herramientas` y `fn_salida_devolver_herramientas` (permiso `salidas_crear`); `/herramientas` y `/herramientas_prestamos` también con `salidas_ver`. La tabla de permisos se edita EN VIVO con regexp (Evicamp no tiene las rutas de fusión). Ensayo OK en las 3 bases; **real solo en Nego** (respaldo `/root/backups/siumax-antes-herramientas-en-salidas-20261210161911.dump`).
