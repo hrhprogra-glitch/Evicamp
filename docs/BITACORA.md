@@ -7,6 +7,14 @@
 
 ---
 
+## 10/12/2026 - PUBLICADO EN LOS 3 + .exe 1.2.27 en los dos canales (marca de cada empresa respetada)
+- El dueño probó en Nego («salió bien») y pidió subir a Evicamp, ecosistema y el `.exe`, con la regla: **Evicamp = nombre y logo SiuMax; ecosistema = ECO SISTEMAS URH con su logo, también en el `.exe`** (si una actualización le cambiara la marca habría que desinstalar/reinstalar en la empresa: error grave).
+- **Web:** `index-DKX9kOfl.js` en ecosistema y Evicamp + `restaurar-iconos-ecosistema.cjs`. Verificado con Edge: ecosistema → título/manifiesto «ECO SISTEMAS URH», favicon `icono-ecosistema-256.png`, 5 iconos con md5 de ECO; Evicamp y Nego → «SiuMax».
+- **Antes del .exe se comprobó qué canal usa cada PC** (bytes de `latest.yml` en el log de nginx: 337 = ECO, 329 = SiuMax): la PC de ecosistema (IP 8.242.229.19, esta misma) consulta el canal ECO desde el 01/12; Evicamp (38.190.100.x) el de SiuMax. El instalado aquí es «ECO SISTEMAS URH 1.2.26» con `app-update.yml` → ecosistema123.
+- **.exe 1.2.27 ECO:** armado con `--local` y revisado ANTES de subir (exe «ECO SISTEMAS URH 1.2.27», icono md5 = `icono-ecosistema-256.png`, `destino.json` ecosistema123, canal ecosistema123, `main.js` con el arreglo). Subido ese mismo archivo, con respaldo `actualizaciones/respaldo-1.2.26/`; `latest.yml` al final.
+- **.exe 1.2.27 SiuMax (Evicamp):** genérico revisado igual (SiuMax, icono SiuMax, canal siumax.duckdns.org, url null = conserva el link de cada PC) y publicado con `publicar-actualizacion-escritorio.cjs`; respaldo `respaldo-1.2.25/`.
+- Verificado en vivo: los dos `latest.yml` dicen 1.2.27 con su propio instalador; tamaños iguales a los locales. Sin SQL, sin reiniciar API, sin push.
+
 ## 10/12/2026 - Ticket largo en el .exe, web chueca y letra más clara — WEB EN NEGO, .EXE SIN PUBLICAR
 - El dueño: en el `.exe` los tickets muy largos no imprimen; en la web imprimen completos pero un poco chuecos. Pidió letra un poco más pequeña (mediana) y luego más clara. Tiene la Epson TM-T20IV conectada a esta PC: se probó en papel real.
 - **Causas (medidas):** (1) Chromium ignora `@page{size:80mm auto}` y mandaba el ticket largo en hojas CARTA (2-4 páginas) → la Epson cancelaba (eso tenía la 1.2.26). (2) Con largo personalizado (`pageSize` 80x384 mm) el driver lo ignora, usa su papel 80x297 y **cortó en el material 12**. (3) El área imprimible del driver empieza a 3,75 mm y mide 72,2 mm; la web no compensaba ese margen.
