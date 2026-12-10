@@ -5,8 +5,18 @@ import { buscarYOrdenar } from '../../../utils/busqueda';
 import { esDecimal } from '../../../utils/unidades';
 import { UnidadMaterial } from './UnidadMaterial';
 
+/**
+ * ¿Este material acepta decimales al devolver? Sí si su unidad los lleva (M, KG, LT…) o, en salidas viejas
+ * migradas, si lo que FALTA devolver ya es una fracción (ej. 0.4 de un tubo cortado): sin esto ese resto
+ * nunca se podría devolver. Las salidas nuevas por unidad siguen con números enteros (10/12/2026).
+ */
+export const admiteDecimalDevolucion = (unidad: string | null | undefined, pendiente: number) =>
+  esDecimal({ unit: unidad || '' }) || Math.abs(pendiente - Math.round(pendiente)) > 0.0005;
+
 export type MaterialDevolucion = {
   id?: number;
+  /** Código de la salida a la que pertenece (solo en la devolución del GENERAL de una fusión). */
+  salidaCodigo?: string;
   product_id?: number | null;
   descripcion: string;
   unidad: string;
@@ -69,7 +79,9 @@ export const ModalDevolucionesSalida: React.FC<ModalDevolucionesSalidaProps> = (
 
   if (!isOpen) return null;
 
-  const materialesFiltrados = buscarYOrdenar(materiales, buscarMaterial, (m) => [m.descripcion, m.unidad]);
+  const materialesFiltrados = buscarYOrdenar(materiales, buscarMaterial, (m) => [m.descripcion, m.unidad, m.salidaCodigo || ""]);
+  // En el GENERAL de una fusión cada material dice de qué salida es (10/12/2026).
+  const conSalida = materiales.some((m) => !!m.salidaCodigo);
 
   const inputCls = 'w-full p-2 min-h-[40px] sm:min-h-0 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] outline-none font-bold uppercase bg-[var(--color-surface)] rounded-none disabled:opacity-50';
   const total = materiales.reduce((sum, m) => {
@@ -91,7 +103,7 @@ export const ModalDevolucionesSalida: React.FC<ModalDevolucionesSalidaProps> = (
             <div className="ventana-cabecera__icono"><RotateCcw size={20} /></div>
             <div>
               <h2 className="ventana-cabecera__titulo">Devolver materiales</h2>
-              <p className="ventana-cabecera__subtitulo">Salida {codigo} · todos los materiales en una fila</p>
+              <p className="ventana-cabecera__subtitulo">{conSalida ? `${codigo} · materiales de todas las salidas` : `Salida ${codigo} · todos los materiales en una fila`}</p>
             </div>
           </div>
           <button
@@ -165,9 +177,10 @@ export const ModalDevolucionesSalida: React.FC<ModalDevolucionesSalidaProps> = (
             <table data-tabla-campos="true" className="w-full text-left text-[11px]">
               <thead className="bg-[var(--color-ink)] text-white font-black uppercase">
                 <tr>
+                  {conSalida && <th className="p-2 w-24">Salida</th>}
                   <th className="p-2">Material</th>
                   <th className="p-2 w-16 text-center">Unidad</th>
-                  <th className="p-2 w-16 text-right">Salida</th>
+                  <th className="p-2 w-16 text-right">Cantidad</th>
                   <th className="p-2 w-16 text-right">Devuelto</th>
                   <th className="p-2 w-16 text-right">Pendiente</th>
                   <th className="p-2 w-24 text-right">A devolver</th>
@@ -176,7 +189,7 @@ export const ModalDevolucionesSalida: React.FC<ModalDevolucionesSalidaProps> = (
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
                 {materialesFiltrados.length === 0 && (
-                  <tr><td colSpan={7} className="p-4 text-center text-[var(--color-muted)]">
+                  <tr><td colSpan={conSalida ? 8 : 7} className="p-4 text-center text-[var(--color-muted)]">
                     {buscarMaterial ? 'No hay materiales que coincidan con la búsqueda' : 'No hay materiales para devolver'}
                   </td></tr>
                 )}
@@ -186,9 +199,11 @@ export const ModalDevolucionesSalida: React.FC<ModalDevolucionesSalidaProps> = (
                   const valida = Math.min(cant, pendiente);
                   // 30/11/2026: si el material es por unidad (UND, CAJA, ROLLO…) no se aceptan decimales;
                   // antes se podía devolver "0.5" y rompía el stock. Los metros, kilos y litros sí llevan decimales.
-                  const admiteDecimales = esDecimal({ unit: m.unidad });
+                  // 10/12/2026: excepto si lo pendiente ya es una fracción (salidas viejas con tubos cortados).
+                  const admiteDecimales = admiteDecimalDevolucion(m.unidad, pendiente);
                   return (
                     <tr key={m.id || `dev-${idx}`} className="hover:bg-black/5">
+                      {conSalida && <td className="p-2 font-black whitespace-nowrap">{m.salidaCodigo}</td>}
                       <td className="p-2 font-bold uppercase">{m.descripcion}</td>
                       <td className="p-2 text-center"><UnidadMaterial unidad={m.unidad} /></td>
                       <td className="p-2 text-right font-bold">{Number(m.cantidad || 0)}</td>

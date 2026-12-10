@@ -4,16 +4,18 @@
 // Al marcar una salida ya fusionada se marca todo su grupo; al desmarcarla se quita solo esa.
 // Teclado: las flechas solo mueven el selector; Enter activa el botón y el selector se queda.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, Layers, Printer, RotateCcw, Search, Unlink, X } from 'lucide-react';
+import { ArrowLeft, Check, Layers, MapPin, Printer, RotateCcw, Search, Unlink, User, X } from 'lucide-react';
 import { supabase } from '../../../db/supabase';
 import { avisar, confirmar } from '../../../utils/dialogos';
 import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
-import { esDecimal } from '../../../utils/unidades';
+import { buscarYOrdenar } from '../../../utils/busqueda';
 import { conNombreClienteNota, nombreClienteSalida } from '../clienteNota';
 import { useEmpresaComprobante } from '../empresa';
 import type { Salida, SalidaFusion, SalidaItem } from '../types';
 import type { EmpresaComprobante } from '../empresa';
 import { VistaPreviaSalida } from './VistaPreviaSalida';
+import { ModalDevolucionesSalida, admiteDecimalDevolucion } from './ModalDevolucionesSalida';
+import { UnidadMaterial } from './UnidadMaterial';
 
 interface Props {
   isOpen: boolean;
@@ -81,10 +83,13 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
   // 230: el grupo guardado se recuerda para que la X también lo actualice en la base.
   const [fusionGuardada, setFusionGuardada] = useState<SalidaFusion | null>(null);
   const [guardando, setGuardando] = useState(false);
+  // 10/12/2026: la devolución del GENERAL se hace en su propia ventana (la misma del detalle).
+  const [devolucionesOpen, setDevolucionesOpen] = useState(false);
+  const [buscarMaterial, setBuscarMaterial] = useState('');
   const empresa: EmpresaComprobante = useEmpresaComprobante();
   const cajaGeneral = useRef<HTMLDivElement>(null);
 
-  useCerrarConEscape(isOpen && !previaOpen, onClose);
+  useCerrarConEscape(isOpen && !previaOpen && !devolucionesOpen, onClose);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -96,10 +101,13 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
     setDevolver({});
     setFecha(hoy());
     setTrabajador('');
+    setBuscarMaterial('');
+    setDevolucionesOpen(false);
     let vivo = true;
-    supabase.from('trabajadores').select('id, nombre').order('nombre')
+    supabase.from('trabajadores').select('id, nombre, cargo').order('nombre')
       .then(({ data }: { data: any[] | null }) => { if (vivo) setTrabajadores(data || []); });
-    const t = window.setTimeout(() => document.getElementById('buscador-fusionar-salidas')?.focus(), 60);
+    // Si se abre directo en el GENERAL, el selector empieza en su buscador de materiales.
+    const t = window.setTimeout(() => document.getElementById(inicialIds.length > 0 ? 'buscador-materiales-general' : 'buscador-fusionar-salidas')?.focus(), 60);
     return () => { vivo = false; window.clearTimeout(t); };
   }, [isOpen, fusionInicial]);
 
@@ -136,9 +144,51 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
   }, [filas]);
 
   const totalPendiente = filas.reduce((s, it) => s + it.pendiente * numero(it.costo_unitario), 0);
-  const totalElegido = filas.reduce((s, it) => s + (numero(devolver[Number(it.id)]) || 0) * numero(it.costo_unitario), 0);
+  const totalPendienteCant = filas.reduce((s, it) => s + it.pendiente, 0);
+  const totalElegido = filas.reduce((s, it) => s + Math.min(numero(devolver[Number(it.id)]) || 0, it.pendiente) * numero(it.costo_unitario), 0);
+
+  // Vista del GENERAL (igual que el detalle): materiales filtrados, personal de todas las salidas y devoluciones.
+  const filasVista = useMemo(
+    () => buscarYOrdenar(filas, buscarMaterial, (it) => [it.descripcion, it.unidad, it.salida.codigo]),
+    [filas, buscarMaterial]
+  );
+  const personalGeneral = useMemo(() => {
+    const mapa = new Map<string, { clave: string; nombre: string; salidas: string[] }>();
+    seleccionadas.forEach((s) => (s.trabajadores || []).forEach((t) => {
+      const clave = String(t.trabajador_id ?? t.trabajador?.nombre ?? '');
+      if (!clave) return;
+      const actual = mapa.get(clave) || { clave, nombre: t.trabajador?.nombre || clave, salidas: [] };
+      if (!actual.salidas.includes(s.codigo)) actual.salidas.push(s.codigo);
+      mapa.set(clave, actual);
+    }));
+    return Array.from(mapa.values()).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [seleccionadas]);
+  const devolucionesGeneral = useMemo(() => seleccionadas
+    .flatMap((salida) => (salida.devoluciones || []).map((d) => ({
+      d, salida, item: (salida.items || []).find((it) => Number(it.id) === Number(d.salida_item_id)),
+    })))
+    .sort((a, b) => new Date(b.d.fecha || b.d.created_at || 0).getTime() - new Date(a.d.fecha || a.d.created_at || 0).getTime()),
+  [seleccionadas]);
+  // Lo que recibe la ventana de devolver: cada material con el código de su salida.
+  const materialesDevolucion = useMemo(() => filas.map((it) => ({
+    id: Number(it.id),
+    salidaCodigo: it.salida.codigo,
+    product_id: it.product_id,
+    descripcion: it.descripcion,
+    unidad: it.unidad,
+    cantidad: numero(it.cantidad),
+    cantidad_devuelta: numero(it.cantidad_devuelta),
+    costo_unitario: numero(it.costo_unitario),
+  })), [filas]);
 
   if (!isOpen) return null;
+
+  const abrirDevoluciones = () => {
+    setDevolver({});
+    setFecha(hoy());
+    setTrabajador('');
+    setDevolucionesOpen(true);
+  };
 
   // Al elegir una salida ya fusionada se marcan TODAS las de ese general.
   // Al volver a hacer clic, se deselecciona todo el grupo (solo UI, sin desvincular en BD).
@@ -247,10 +297,11 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
 
   const devolverTodo = async () => {
     if (procesando) return;
-    // 30/11/2026: igual que en el detalle, los materiales por unidad no aceptan decimales.
+    // 30/11/2026: igual que en el detalle, los materiales por unidad no aceptan decimales
+    // (10/12/2026: salvo que lo pendiente ya sea una fracción, como en el detalle).
     const decimalEnUnidad = filas.find((it) => {
       const cant = Math.min(numero(devolver[Number(it.id)]), it.pendiente);
-      return cant > 0 && !esDecimal({ unit: it.unidad }) && !Number.isInteger(cant);
+      return cant > 0 && !admiteDecimalDevolucion(it.unidad, it.pendiente) && !Number.isInteger(cant);
     });
     if (decimalEnUnidad) {
       avisar(`«${decimalEnUnidad.descripcion}» se devuelve por unidad: escribe un número entero (sin decimales).`);
@@ -289,8 +340,10 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
         if (error) throw error;
       }
       avisar('Devolución registrada. El stock volvió al almacén.');
+      // 10/12/2026: se cierra solo la ventana de devolver; el GENERAL queda abierto y se actualiza.
+      setDevolucionesOpen(false);
+      setDevolver({});
       onReload();
-      onClose();
     } catch (err: any) {
       avisar(err.message || 'No se pudo registrar la devolución');
     } finally {
@@ -367,7 +420,7 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
                         key={f.id}
                         id={`btn-abrir-fusion-general-${f.id}`}
                         type="button"
-                        onClick={() => { setElegidas(f.salida_ids); setFusionGuardada(f); setEnGeneral(true); setDevolver({}); }}
+                        onClick={() => { setElegidas(f.salida_ids); setFusionGuardada(f); setEnGeneral(true); setDevolver({}); window.setTimeout(() => document.getElementById('buscador-materiales-general')?.focus(), 60); }}
                         data-nav-fusion={`2000,${f.id}`}
                         className="px-2.5 py-1 border-2 border-indigo-700 text-indigo-800 font-black uppercase text-[10px] flex items-center gap-1.5 cursor-pointer hover:bg-indigo-700 hover:text-white"
                       >
@@ -458,14 +511,23 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
               </div>
             </div>
           ) : (
+            // 10/12/2026 (dueño): el GENERAL se ve IGUAL que el detalle de una salida (datos arriba, personal,
+            // materiales de solo lectura, devoluciones abajo) y la devolución se hace en SU PROPIA ventana
+            // (la misma del detalle), no con todos los campos apretados en una sola pantalla.
             <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-1 font-mono text-xs space-y-4">
-              <div>
-                <p className="font-black uppercase mb-2">Salidas en este general · la X las desvincula (no las borra)</p>
-                <div className="flex flex-wrap gap-2">
+              <div id="inicio-general-fusion" className="border-2 border-[var(--color-border)] bg-[var(--color-bg)] p-3">
+                <p className="font-black uppercase text-[var(--color-ink)] mb-2 flex items-center gap-2">
+                  <Layers size={14} /> Salidas en este general
+                  <span className="text-[10px] font-bold text-[var(--color-muted)] normal-case">La X la quita del general (no borra la salida)</span>
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {seleccionadas.map((s, idx) => (
-                    <span key={s.id} className="inline-flex items-center gap-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] px-2 py-1 font-black">
-                      <span>{s.codigo}</span>
-                      <span className="hidden sm:inline uppercase font-bold text-[var(--color-muted)]">{nombreClienteSalida(s, 'NO REGISTRADO')}</span>
+                    <div key={s.id} className="flex items-center gap-2 border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-2 min-w-0">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-black whitespace-nowrap">{s.codigo} <span className="font-bold text-[var(--color-muted)]">· {s.fecha ? String(s.fecha).slice(0, 10) : '-'}</span></p>
+                        <p className="uppercase font-bold truncate" title={nombreClienteSalida(s, 'NO REGISTRADO')}>{nombreClienteSalida(s, 'NO REGISTRADO')}</p>
+                        <p className="text-[10px] font-black uppercase text-[var(--color-muted)]">{s.estado === 'FINALIZADO' ? 'Finalizado' : s.estado === 'CANCELADO' ? 'Cancelado' : 'En proceso'}</p>
+                      </div>
                       <button
                         id={`btn-desvincular-salida-${s.id}`}
                         type="button"
@@ -473,43 +535,110 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
                         title={`Desvincular ${s.codigo} del general`}
                         aria-label={`Desvincular ${s.codigo} del general`}
                         data-nav-fusion={`0,${idx}`}
-                        className="w-6 h-6 border-2 border-[var(--color-ink)] flex items-center justify-center cursor-pointer hover:bg-[var(--color-danger)] hover:text-white"
+                        className="w-7 h-7 shrink-0 border-2 border-[var(--color-ink)] flex items-center justify-center cursor-pointer hover:bg-[var(--color-danger)] hover:text-white"
                       ><X size={14} /></button>
-                    </span>
+                    </div>
                   ))}
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-black uppercase mb-1" htmlFor="input-fecha-devolucion-fusion">Fecha de la devolución</label>
-                  <input id="input-fecha-devolucion-fusion" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} data-nav-fusion="1,0" className={campoCls} />
-                </div>
-                <div>
-                  <label className="block font-black uppercase mb-1" htmlFor="select-trabajador-devolucion-fusion">Trabajador que devolvió</label>
-                  <select id="select-trabajador-devolucion-fusion" value={trabajador} onChange={(e) => setTrabajador(e.target.value)} data-nav-fusion="1,1" className={campoCls}>
-                    <option value="">-- NO ESPECIFICAR --</option>
-                    {trabajadores.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-black uppercase mb-1" htmlFor="input-motivo-devolucion-fusion">Motivo</label>
-                  <input id="input-motivo-devolucion-fusion" value={motivo} onChange={(e) => setMotivo(e.target.value)} data-nav-fusion="1,2" className={campoCls} />
+                <div className="grid grid-cols-3 gap-2 mt-2">
+                  <div className="border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-2">
+                    <p className="text-[10px] font-black uppercase text-[var(--color-muted)]">Salidas</p>
+                    <p className="font-black text-sm">{seleccionadas.length}</p>
+                  </div>
+                  <div className="border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-2">
+                    <p className="text-[10px] font-black uppercase text-[var(--color-muted)]">Materiales</p>
+                    <p className="font-black text-sm">{filas.length}</p>
+                  </div>
+                  <div className="border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-2">
+                    <p className="text-[10px] font-black uppercase text-[var(--color-muted)]">Pendiente por devolver</p>
+                    <p id="total-fusion" data-total-fusion={money(totalPendiente)} className="font-black text-sm text-amber-700">S/ {money(totalPendiente)}</p>
+                  </div>
                 </div>
               </div>
 
               <div>
-                <p className="font-black uppercase mb-1">Resumen de todo lo fusionado</p>
-                <div className="border-2 border-[var(--color-ink)] overflow-x-auto custom-scrollbar">
-                  <table id="tabla-resumen-fusion" className="w-full text-left" data-fusion-resumen="true">
-                    <thead className="bg-[var(--color-ink)] text-white font-black uppercase text-[10px] tracking-widest">
-                      <tr><th className="p-2">Material</th><th className="p-2">Unidad</th><th className="p-2 text-right">Cantidad total</th><th className="p-2 text-right">Pendiente</th></tr>
+                <p className="font-black uppercase text-[var(--color-ink)] mb-1 flex items-center gap-2">
+                  <User size={14} /> Personal técnico
+                </p>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                  {personalGeneral.length === 0 && <p className="text-[var(--color-muted)] italic">Sin personal registrado</p>}
+                  {personalGeneral.map((p) => (
+                    <div key={p.clave} className="flex gap-2 border border-[var(--color-border)] bg-[var(--color-surface)] p-2">
+                      <span className="font-black uppercase">{p.nombre}</span>
+                      <span className="text-[var(--color-muted)]">· {p.salidas.join(', ')}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="font-black uppercase text-[var(--color-ink)] mb-1 flex items-center gap-2">
+                  <MapPin size={14} /> Materiales y repuestos
+                </p>
+                <div className="buscador-sobrio mb-2">
+                  <div className="buscador-sobrio__icono"><Search size={16} /></div>
+                  <input
+                    id="buscador-materiales-general"
+                    type="search"
+                    value={buscarMaterial}
+                    onChange={(e) => setBuscarMaterial(e.target.value)}
+                    placeholder="Buscar material o salida"
+                    aria-label="Buscar material o salida"
+                    data-nav-fusion="1,0"
+                  />
+                </div>
+                <div className="border-2 border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto custom-scrollbar">
+                  <table className="w-full text-left text-[11px]">
+                    <thead className="bg-[var(--color-ink)] text-white font-black uppercase">
+                      <tr>
+                        <th className="p-2 w-24">Salida</th>
+                        <th className="p-2">Descripción</th>
+                        <th className="p-2 w-20 text-center">Unidad</th>
+                        <th className="p-2 w-20 text-right">Cantidad</th>
+                        <th className="p-2 w-20 text-right">Devuelto</th>
+                        <th className="p-2 w-20 text-right">Pendiente</th>
+                        <th className="p-2 w-24 text-right">Costo unit.</th>
+                        <th className="p-2 w-24 text-right">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-border)]" data-fusion-filas="true">
+                      {filasVista.length === 0 && (
+                        <tr><td colSpan={8} className="p-4 text-center text-[var(--color-muted)]">
+                          {buscarMaterial ? 'No hay materiales que coincidan con la búsqueda' : 'No hay materiales registrados'}
+                        </td></tr>
+                      )}
+                      {filasVista.map((it) => (
+                        <tr key={`${it.salida.id}-${it.id}`} className="hover:bg-black/5">
+                          <td className="p-2 font-black whitespace-nowrap">{it.salida.codigo}</td>
+                          <td className="p-2 font-bold uppercase">
+                            {it.descripcion}
+                            {it.es_externo && <span className="ml-2 text-[9px] text-amber-700 font-black">EXTERNO</span>}
+                          </td>
+                          <td className="p-2 text-center"><UnidadMaterial unidad={it.unidad} /></td>
+                          <td className="p-2 text-right font-bold">{numero(it.cantidad)}</td>
+                          <td className="p-2 text-right font-bold text-amber-700">{numero(it.cantidad_devuelta) || '-'}</td>
+                          <td className="p-2 text-right font-bold">{it.pendiente}</td>
+                          <td className="p-2 text-right">S/ {money(it.costo_unitario)}</td>
+                          <td className="p-2 text-right font-black">S/ {money(it.pendiente * numero(it.costo_unitario))}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <p className="font-black uppercase text-[var(--color-ink)] mb-1">Total por material (todas las salidas juntas)</p>
+                <div className="border-2 border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto custom-scrollbar">
+                  <table id="tabla-resumen-fusion" className="w-full text-left text-[11px]" data-fusion-resumen="true">
+                    <thead className="bg-[var(--color-bg)] text-[var(--color-ink)] font-black uppercase">
+                      <tr><th className="p-2">Material</th><th className="p-2 w-20 text-center">Unidad</th><th className="p-2 w-28 text-right">Cantidad total</th><th className="p-2 w-24 text-right">Pendiente</th></tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--color-border)]">
                       {resumen.map((r) => (
                         <tr key={`${r.descripcion}|${r.unidad}`}>
                           <td className="p-2 font-bold uppercase">{r.descripcion}</td>
-                          <td className="p-2 uppercase">{r.unidad}</td>
+                          <td className="p-2 text-center"><UnidadMaterial unidad={r.unidad} /></td>
                           <td className="p-2 text-right font-black">{r.cantidad}</td>
                           <td className="p-2 text-right font-black text-amber-700">{r.pendiente}</td>
                         </tr>
@@ -520,62 +649,45 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
               </div>
 
               <div>
-                <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
-                  <p className="font-black uppercase">Materiales por salida · escribe cuánto devolver</p>
-                  <span id="total-fusion" className="font-black" data-total-fusion={money(totalPendiente)}>
-                    Pendiente: S/ {money(totalPendiente)} · A devolver: S/ {money(totalElegido)}
-                  </span>
+                <div className="flex items-center justify-between mb-1 gap-2 flex-wrap">
+                  <p className="font-black uppercase text-[var(--color-ink)] flex items-center gap-2">
+                    <RotateCcw size={14} /> Devoluciones
+                  </p>
+                  <button
+                    id="btn-fusion-abrir-devoluciones"
+                    type="button"
+                    disabled={procesando || totalPendienteCant <= 0}
+                    onClick={abrirDevoluciones}
+                    data-nav-fusion="2,0"
+                    className="px-3 py-1 border-2 border-[var(--color-ink)] font-black uppercase text-xs cursor-pointer hover:bg-[var(--color-ink)] hover:text-white disabled:opacity-40"
+                  >Devolver materiales</button>
                 </div>
-                <div className="border-2 border-[var(--color-ink)] overflow-x-auto custom-scrollbar max-h-[42vh]">
-                  <table className="w-full text-left">
-                    <thead className="bg-[var(--color-ink)] text-white font-black uppercase text-[10px] tracking-widest sticky top-0">
-                      <tr>
-                        <th className="p-2">Salida</th><th className="p-2">Material</th><th className="p-2">Unidad</th>
-                        <th className="p-2 text-right">Cant.</th><th className="p-2 text-right">Devuelta</th><th className="p-2 text-right">Pendiente</th>
-                        <th className="p-2">A devolver</th><th className="p-2 text-right">Costo</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--color-border)]" data-fusion-filas="true">
-                      {filas.map((it, idx) => (
-                        <tr key={`${it.salida.id}-${it.id}`}>
-                          <td className="p-2 font-bold">{it.salida.codigo}</td>
-                          <td className="p-2 uppercase font-bold">{it.descripcion}</td>
-                          <td className="p-2 uppercase">{it.unidad}</td>
-                          <td className="p-2 text-right">{numero(it.cantidad)}</td>
-                          <td className="p-2 text-right">{numero(it.cantidad_devuelta)}</td>
-                          <td className="p-2 text-right font-black text-amber-700">{it.pendiente}</td>
-                          <td className="p-2">
-                            <input
-                              id={`input-devolver-fusion-${it.id}`}
-                              type="number"
-                              inputMode={esDecimal({ unit: it.unidad }) ? 'decimal' : 'numeric'}
-                              min="0"
-                              max={it.pendiente}
-                              step={esDecimal({ unit: it.unidad }) ? '0.001' : '1'}
-                              disabled={it.pendiente <= 0}
-                              value={devolver[Number(it.id)] || ''}
-                              onChange={(e) => {
-                                const escrito = e.target.value;
-                                if (esDecimal({ unit: it.unidad })) {
-                                  setDevolver((prev) => ({ ...prev, [Number(it.id)]: escrito }));
-                                  return;
-                                }
-                                const n = Number(escrito);
-                                const limpio = escrito === '' || !Number.isFinite(n) ? '' : String(Math.trunc(n));
-                                setDevolver((prev) => ({ ...prev, [Number(it.id)]: limpio }));
-                              }}
-                              onKeyDown={(e) => {
-                                if (!esDecimal({ unit: it.unidad }) && ['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
-                              }}                              data-nav-fusion={`${idx + 2},0`}
-                              className={`${campoCls} w-24`}
-                            />
-                          </td>
-                          <td className="p-2 text-right">{money(it.costo_unitario)}</td>
+                {devolucionesGeneral.length > 0 ? (
+                  <div className="border border-[var(--color-border)] overflow-x-auto custom-scrollbar">
+                    <table className="w-full text-left text-[11px]">
+                      <thead className="bg-[var(--color-bg)] text-[var(--color-ink)] font-black uppercase">
+                        <tr>
+                          <th className="p-1">Fecha</th><th className="p-1">Salida</th><th className="p-1">Material</th>
+                          <th className="p-1 text-right">Cantidad</th><th className="p-1">Trabajador</th><th className="p-1">Motivo</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--color-border)]">
+                        {devolucionesGeneral.map(({ d, salida, item }) => (
+                          <tr key={`${salida.id}-${d.id}`}>
+                            <td className="p-1 whitespace-nowrap">{d.fecha ? new Date(d.fecha).toLocaleString('es-PE') : '-'}</td>
+                            <td className="p-1 font-black whitespace-nowrap">{salida.codigo}</td>
+                            <td className="p-1 font-bold uppercase">{item?.descripcion || `Item #${d.salida_item_id}`}</td>
+                            <td className="p-1 text-right font-black text-amber-700">{d.cantidad} <UnidadMaterial unidad={item?.unidad} /></td>
+                            <td className="p-1 uppercase">{d.trabajador?.nombre || trabajadores.find((t) => String(t.id) === String(d.trabajador_id))?.nombre || '—'}</td>
+                            <td className="p-1 uppercase">{d.motivo || '-'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-[var(--color-muted)] italic">Todavía no hay devoluciones en estas salidas.</p>
+                )}
               </div>
             </div>
           )}
@@ -600,14 +712,6 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
                     <Printer size={16} className="hidden sm:block" /> Imprimir general
                   </button>
                   <button
-                    id="btn-fusion-devolver-todo"
-                    type="button"
-                    disabled={procesando}
-                    onClick={() => void devolverTodo()}
-                    data-nav-fusion="1000,2"
-                    className="h-10 px-3 bg-emerald-700 text-white font-black uppercase text-[11px] sm:text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  ><RotateCcw size={16} className="hidden sm:block" /> Devolver todo</button>
-                  <button
                     id="btn-fusion-guardar"
                     type="button"
                     disabled={guardando || elegidas.length < 2}
@@ -621,6 +725,27 @@ export const ModalFusionarSalidas: React.FC<Props> = ({ isOpen, salidas, fusione
           </div>
         </div>
       </div>
+
+      {/* 10/12/2026: devolver del GENERAL en su propia ventana, igual que el detalle de una salida. */}
+      {devolucionesOpen && (
+        <ModalDevolucionesSalida
+          isOpen={devolucionesOpen}
+          codigo={`General ${fusionGuardada?.codigo || ''}`.trim()}
+          materiales={materialesDevolucion}
+          devolver={devolver}
+          setDevolver={setDevolver}
+          motivoDev={motivo}
+          setMotivoDev={setMotivo}
+          fechaDev={fecha}
+          setFechaDev={setFecha}
+          trabajadorDev={trabajador}
+          setTrabajadorDev={setTrabajador}
+          trabajadoresCatalogo={trabajadores}
+          procesando={procesando}
+          onConfirmar={() => void devolverTodo()}
+          onClose={() => setDevolucionesOpen(false)}
+        />
+      )}
 
       {previaOpen && general && (
         <VistaPreviaSalida

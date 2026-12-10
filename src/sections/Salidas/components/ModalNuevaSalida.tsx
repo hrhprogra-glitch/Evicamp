@@ -65,6 +65,10 @@ let _cacheCatalogosServic: {
 
 const CLAVE_BORRADOR_SALIDA = 'siumax_servic_borrador_salida';
 
+// 10/12/2026 (dueño): «que resalten más los títulos de cada cosa; la primera vez no se entiende y marea tanta letra».
+// Título de cada campo: más grande, negro y con una barra de color a la izquierda, separado de lo que se escribe.
+const TITULO_CAMPO = 'block text-[12px] sm:text-[13px] font-black uppercase tracking-wide text-[var(--color-ink)] mb-1.5 pl-2 border-l-4 border-[var(--color-accent)] leading-tight';
+
 // Al editar una salida, las etiquetas CLIENTE:/ATIENDE: se vuelven a armar desde los campos
 // (clienteLibre/bienLibre). Se quitan de la nota guardada para no duplicarlas.
 const sinEtiquetasNota = (texto?: string | null): string =>
@@ -389,7 +393,10 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
         }
       }
       setTimeout(() => {
-        document.getElementById('select-tipo-salida')?.focus();
+        // 10/12/2026: el Cliente va primero, el selector empieza ahí. Si ya trae un nombre (borrador o
+        // edición) la lista de sugerencias no se abre sola: se abre al escribir.
+        document.getElementById('buscar-cliente-salida')?.focus();
+        setClienteListaAbierta(false);
       }, 50);
     }
   }, [isOpen, salidaRaiz, datosIniciales, yo?.id]);
@@ -841,8 +848,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     setClienteListaAbierta(false);
     setIndiceCliente(0);
     // La nota se conserva: si el dueño elige un cliente real después, ese id manda; el nombre sigue en la nota.
-    // Con cliente registrado, "Lo que se atiende" ya está habilitado: el selector baja ahí.
-    bajarAlCampoSiguiente('select-bien-salida');
+    bajarAlCampoSiguiente('select-tipo-salida'); // 10/12/2026: después del Cliente viene el Tipo de trabajo
   };
 
   // Última opción del desplegable: registra el nombre escrito como nota y le pone el cliente interno invisible
@@ -854,8 +860,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     setClienteLibre(nombre);
     setClienteListaAbierta(false);
     setIndiceCliente(0);
-    // 224: con la referencia interna ya puesta, "Lo que se atiende" está habilitado y el selector baja ahí.
-    bajarAlCampoSiguiente('select-bien-salida');
+    bajarAlCampoSiguiente('select-tipo-salida'); // 10/12/2026: después del Cliente viene el Tipo de trabajo
   };
 
   const handleKeyDownBuscarCliente = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -1154,19 +1159,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
                 ✓ Borrador auto-guardado
               </span>
             )}
-            {!salidaRaiz && (
-              <button
-                id="btn-guardar-y-otra-salida"
-                type="button"
-                disabled={guardando}
-                onClick={() => handleGuardarSalida(true)}
-                title="Guardar esta salida y dejar el formulario listo para otra (sin comprobante)"
-                className="flex items-center gap-1 px-3 py-1.5 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-[var(--color-ink)] font-black uppercase tracking-wider text-[10px] hover:bg-[var(--color-ink)] hover:text-white cursor-pointer rounded-none disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Plus size={14} />
-                Espera
-              </button>
-            )}
+            {/* 10/12/2026: se quitó «Espera» (guardar y otra) por pedido del dueño: ya no lo usaba. */}
             <button
               id="btn-cerrar-modal-nueva-salida"
               onClick={onClose}
@@ -1180,26 +1173,11 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
         {/* Contenido con Scroll */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 font-mono text-xs space-y-4">
-          {/* Fila 1: Tipo y Cliente */}
+          {/* Fila 1: Cliente, Tipo y Lo que se atiende. 10/12/2026: el dueño pidió el Cliente PRIMERO
+              y el Tipo de trabajo segundo; las flechas siguen el orden de la pantalla (flechasEspaciales). */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block font-black uppercase text-[var(--color-ink)] mb-1">
-                Tipo de Trabajo *
-              </label>
-              <select
-                id="select-tipo-salida"
-                value={tipo}
-                onChange={(e) => setTipo(e.target.value as TipoSalida)}
-                onKeyDown={(e) => handleKeyDownForm(e, 'select-tipo-salida')}
-                className="w-full p-2 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] outline-none font-bold uppercase bg-[var(--color-surface)] rounded-none"
-              >
-                <option value="SERVICIO">SERVICIO (MANTENIMIENTO / PUNTUAL)</option>
-                <option value="OBRA">OBRA (INSTALACIÓN / PROYECTO)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-black uppercase text-[var(--color-ink)] mb-1">
+              <label htmlFor="buscar-cliente-salida" className={TITULO_CAMPO}>
                 Cliente *
               </label>
               {/* data-permitir-salto-enter: el Enter de este buscador lo atiende la pantalla (como en Caja) y la
@@ -1295,7 +1273,23 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
             </div>
 
             <div>
-              <label className="block font-black uppercase text-[var(--color-ink)] mb-1">
+              <label htmlFor="select-tipo-salida" className={TITULO_CAMPO}>
+                Tipo de trabajo *
+              </label>
+              <select
+                id="select-tipo-salida"
+                value={tipo}
+                onChange={(e) => setTipo(e.target.value as TipoSalida)}
+                onKeyDown={(e) => handleKeyDownForm(e, 'select-tipo-salida')}
+                className="w-full p-2 min-h-[48px] sm:min-h-[44px] border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] outline-none font-bold uppercase bg-[var(--color-surface)] rounded-none"
+              >
+                <option value="SERVICIO">SERVICIO (MANTENIMIENTO / PUNTUAL)</option>
+                <option value="OBRA">OBRA (INSTALACIÓN / PROYECTO)</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="select-bien-salida" className={TITULO_CAMPO}>
                 Lo que se atiende
               </label>
               <select
@@ -1335,7 +1329,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
           {/* Fila 2: Dirección y Fecha */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block font-black uppercase text-[var(--color-muted)] mb-1">
+              <label htmlFor="input-direccion-salida" className={TITULO_CAMPO}>
                 Dirección / Lugar de la obra
               </label>
               <input
@@ -1349,7 +1343,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
               />
             </div>
             <div>
-              <label className="block font-black uppercase text-[var(--color-ink)] mb-1">
+              <label htmlFor="input-fecha-salida" className={TITULO_CAMPO}>
                 Fecha de Salida *
               </label>
               <input
@@ -1367,7 +1361,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
           {/* Fila 2b: Empleado responsable (dueño 23/11/2026) */}
           <div>
-            <label htmlFor="select-empleado-salida" className="block font-black uppercase text-[var(--color-ink)] mb-1">
+            <label htmlFor="select-empleado-salida" className={TITULO_CAMPO}>
               Empleado responsable *
             </label>
             <select
@@ -1392,7 +1386,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
           {/* Fila 3: Trabajadores Asignados */}
           <div>
-            <label className="block font-black uppercase text-[var(--color-ink)] mb-1">
+            <label className={TITULO_CAMPO}>
               Personal Técnico Asignado *
             </label>
             <div className="flex flex-wrap gap-2 p-2 border-2 border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -1427,8 +1421,8 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-2">
               <div className="flex items-center gap-2">
                 <Zap size={16} className="text-[var(--color-accent)]" />
-                <span className="font-black uppercase tracking-wider text-[var(--color-ink)] text-xs">
-                  Registro Rápido de Materiales (Tipo SUNAT)
+                <span className="font-black uppercase tracking-wide text-[var(--color-ink)] text-[12px] sm:text-[13px]">
+                  Materiales que salen
                 </span>
                 <span className="text-[10px] text-[var(--color-muted)] hidden sm:inline">
                   [Escribe/Escanea › Enter › Cantidad › Enter]
@@ -1817,7 +1811,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
 
           {/* Fila 5: Observaciones */}
           <div>
-            <label className="block font-black uppercase text-[var(--color-muted)] mb-1">
+            <label htmlFor="input-observaciones-salida" className={TITULO_CAMPO}>
               Observaciones / Instrucciones de trabajo
             </label>
             <input

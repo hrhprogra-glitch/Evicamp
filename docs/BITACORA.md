@@ -7,6 +7,17 @@
 
 ---
 
+## 10/12/2026 - Salidas: General como el detalle, devolver aparte, tabla, Nueva salida y limpieza de ecosistema — CÓDIGO EN NEGO, DATOS EN ECOSISTEMA
+- Revisión de datos de las 460 salidas de ecosistema (solo lectura): sin códigos repetidos, devoluciones cuadradas, sin huérfanas. El dueño aprobó:
+- **Datos ecosistema** (`ai-scripts/limpiar-salidas-migradas-ecosistema.cjs`, ensayo → real): quitado «Importado de Supabase grupo <uuid>» de **395** notas (se conserva el resto, ej. «SE LLEVO DOS HERRAMIENTAS…»), y **FINALIZADO** en 4 migradas con todo devuelto (SAL-MIG-00322, 00339, 00352, 00394). Respaldo `/root/backups/ecosistema-salidas-antes-limpiar-notas-20261210152808.dump`; deshacer `servidor/sql/deshacer-limpiar-salidas-ecosistema-20261210152808.sql` (valores originales).
+- **Código (solo Nego, `index-BVvDC-bR.js`):**
+  - Devolver: nuevo `admiteDecimalDevolucion` (ModalDevolucionesSalida) — acepta decimales si la unidad los lleva o si lo PENDIENTE ya es fracción (27 materiales viejos de ecosistema, ej. 0.4 de tubo, no se podían devolver). Pendientes enteros siguen enteros. Aplicado en la ventana, en el candado del detalle y en el General.
+  - **General de fusión** = mismo diseño que el detalle (salidas con X, totales, personal, materiales solo lectura con buscador, total por material, historial de devoluciones) y **Devolver materiales** abre la ventana de devolver propia (con columna Salida). Se quitó «Devolver todo» del pie; tras devolver se cierra solo esa ventana y el General se actualiza. Escape cierra solo la de arriba.
+  - Tabla: código en una línea, fusión como etiqueta corta `FUS-xxxx` al lado del tipo, Ver/General en una fila.
+  - Nueva salida: **Cliente primero**, Tipo de trabajo segundo; títulos de campo 13 px con barra de color (`TITULO_CAMPO`); el selector empieza en Cliente y al elegirlo baja a Tipo; quitado el botón **Espera**; «Materiales que salen».
+- Prueba en Nego solo mirando (`scratchpad/probar-salidas-nego.cjs`): **17/17**, 0 errores JS (no se confirmó ninguna devolución ni salida). `tsc -b` limpio.
+- **Falta:** que el dueño pruebe en Nego y dé el OK para subir el código a ecosistema y Evicamp. Sin push.
+
 ## 10/12/2026 - Ecosistema: personal asignado en 383 salidas migradas — HECHO EN LA BASE (solo agregar)
 - El dueño (con captura): en la tabla de Salidas la columna «Personal asignado» salía «-» en las salidas viejas, aunque el detalle mostraba el nombre. Causa: el detalle lee `salidas.usuario` (texto importado de Supabase) y la tabla lee `salida_trabajadores`, que quedó vacía en la migración para **394** salidas `SAL-MIG-*`. El código está bien.
 - Propuesta revisada y aprobada por el dueño: 375 nombres exactos + 8 con alias confirmados (Antony Chuco/ANTONI → Antoni Chuco, JORGE → Jorge Luis, FREDDY/FREDDY GOMEZ → FREDY); varios nombres = 1.º RESPONSABLE y los demás AYUDANTE (regla de `ModalNuevaSalida`). Quedan sin personal 10 sin nombre + 1 «venta» (el dueño: «no hay problema»). La clave de Supabase de `eco-sistema/.env.local` está vencida y la base local está vacía; no se pudo consultar.

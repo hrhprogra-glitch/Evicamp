@@ -5,9 +5,8 @@ import { useCerrarConEscape } from '../../../utils/useCerrarConEscape';
 import { avisar, confirmar } from '../../../utils/dialogos';
 import { direccionLegible } from '../../../utils/direccion';
 import { buscarYOrdenar } from '../../../utils/busqueda';
-import { esDecimal } from '../../../utils/unidades';
 import { VistaPreviaSalida } from './VistaPreviaSalida';
-import { ModalDevolucionesSalida } from './ModalDevolucionesSalida';
+import { ModalDevolucionesSalida, admiteDecimalDevolucion } from './ModalDevolucionesSalida';
 import { UnidadMaterial } from './UnidadMaterial';
 import { useEmpresaComprobante } from '../empresa';
 import type { Salida, SalidaDevolucion, SalidaFusion, SalidaItem } from '../types';
@@ -124,9 +123,11 @@ export const ModalDetalleSalida: React.FC<ModalDetalleSalidaProps> = ({
     }
     // 30/11/2026: los materiales por unidad (UND, CAJA, ROLLO…) no aceptan decimales.
     // Se comprueba aquí también, porque un navegador o el teclado podrían dejar pasar "0.5".
+    // 10/12/2026: salvo que lo pendiente ya sea una fracción (salidas viejas con tubos cortados).
     const conDecimales = pendientes.find((d) => {
       const it = materialesRef.current.find((m) => Number(m.id) === d.item_id);
-      return it && !esDecimal({ unit: it.unidad }) && !Number.isInteger(d.cantidad);
+      const pendiente = it ? Math.max(0, Number(it.cantidad || 0) - Number(it.cantidad_devuelta || 0)) : 0;
+      return it && !admiteDecimalDevolucion(it.unidad, pendiente) && !Number.isInteger(d.cantidad);
     });
     if (conDecimales) {
       const it = materialesRef.current.find((m) => Number(m.id) === conDecimales.item_id);

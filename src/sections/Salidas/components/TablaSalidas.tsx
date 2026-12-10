@@ -121,20 +121,22 @@ export const TablaSalidas: React.FC<TablaSalidasProps> = ({
                     className="tabla-fila h-[79px] cursor-pointer"
                   >
                     <td className="p-4" data-etiqueta="Código / Tipo">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-black text-[var(--color-ink)]">{s.codigo}</span>
+                      {/* 10/12/2026 (dueño): el código ya no se parte en dos líneas y la fusión es una etiqueta
+                          corta al lado del tipo, para que la fila no crezca ni se vea apretada. */}
+                      <span className="font-black text-[var(--color-ink)] whitespace-nowrap block">{s.codigo}</span>
+                      <div className="flex items-center gap-1 mt-1 whitespace-nowrap">
                         {getTipoBadge(s.tipo)}
+                        {s.fusion && (
+                          <span
+                            id={`badge-fusion-${s.id}`}
+                            data-fusion-codigo={s.fusion.codigo}
+                            title={`Fusionada: está en el general ${s.fusion.codigo}`}
+                            className="bg-indigo-100 text-indigo-800 border border-indigo-300 px-1.5 py-0.5 text-[9px] font-black uppercase inline-flex items-center gap-1"
+                          ><Layers size={10} />{s.fusion.codigo}</span>
+                        )}
                       </div>
                       {s.salida_raiz_codigo && (
-                        <span className="text-[9px] text-blue-700 font-bold block mt-0.5">Cont. de {s.salida_raiz_codigo}</span>
-                      )}
-                      {s.fusion && (
-                        <span
-                          id={`badge-fusion-${s.id}`}
-                          data-fusion-codigo={s.fusion.codigo}
-                          title={`Guardada en el general ${s.fusion.codigo}`}
-                          className="bg-indigo-100 text-indigo-800 border border-indigo-300 px-1.5 py-0.5 text-[9px] font-black uppercase block mt-0.5 w-fit"
-                        >Fusionada · {s.fusion.codigo}</span>
+                        <span className="text-[9px] text-blue-700 font-bold block mt-0.5 whitespace-nowrap">Cont. de {s.salida_raiz_codigo}</span>
                       )}
                     </td>
                     <td className="p-4 text-[11px] whitespace-nowrap" data-etiqueta="Fecha">{s.fecha}</td>
@@ -180,11 +182,11 @@ export const TablaSalidas: React.FC<TablaSalidasProps> = ({
                     </td>
                     <td className="p-4 text-center" data-etiqueta="Estado">{getEstadoBadge(s.estado)}</td>
                     <td className="p-4 text-center" data-etiqueta="Acciones" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center justify-center gap-1 flex-wrap">
+                      <div className="flex items-center justify-center gap-1 flex-nowrap">
                         <button
                           id={`btn-ver-salida-${s.id}`}
                           onClick={() => onVerDetalle(s)}
-                          className="px-2.5 py-1 border border-[var(--color-border)] hover:bg-[var(--color-ink)] hover:text-white font-bold uppercase text-[10px] flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 border border-[var(--color-border)] hover:bg-[var(--color-ink)] hover:text-white font-bold uppercase text-[10px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
                         >
                           <Eye size={12} /> Ver
                         </button>
@@ -194,7 +196,7 @@ export const TablaSalidas: React.FC<TablaSalidasProps> = ({
                             type="button"
                             onClick={() => onVerGeneral(s.fusion!)}
                             title={`Ver general ${s.fusion.codigo}`}
-                            className="px-2.5 py-1 border-2 border-indigo-700 text-indigo-800 font-black uppercase text-[10px] flex items-center gap-1 cursor-pointer hover:bg-indigo-700 hover:text-white"
+                            className="px-2.5 py-1 border border-indigo-700 text-indigo-800 font-bold uppercase text-[10px] flex items-center gap-1 cursor-pointer whitespace-nowrap hover:bg-indigo-700 hover:text-white"
                           >
                             <Layers size={12} /> General
                           </button>
