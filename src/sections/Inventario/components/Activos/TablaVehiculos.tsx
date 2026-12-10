@@ -115,14 +115,14 @@ export const TablaVehiculos: React.FC<TablaVehiculosProps> = ({
       <div className="w-full overflow-x-auto custom-scrollbar">
         <div className="md:min-w-[960px]">
           <div className="tabla-cabecera hidden md:grid grid-cols-12 p-4 items-center">
-            <div className="col-span-2">Placa</div>
+            <div className="col-span-1">Placa</div>
             <div className="col-span-2">Vehículo</div>
-            <div className="col-span-1">Kilometraje</div>
+            <div className="col-span-1 text-center" title="Kilometraje">Km</div>
             <div className="col-span-2">SOAT</div>
             <div className="col-span-2">Rev. Técnica</div>
             <div className="col-span-1">Conductor</div>
             <div className="col-span-1 text-center">Estado</div>
-            <div className="col-span-1 text-center">Acciones</div>
+            <div className="col-span-2 text-center">Acciones</div>
           </div>
 
           {vehiculos.length === 0 ? (
@@ -153,7 +153,7 @@ export const TablaVehiculos: React.FC<TablaVehiculosProps> = ({
                     className="grid grid-cols-12 items-center min-h-[79px] p-3 md:p-4 border-b border-[var(--color-border)] hover:bg-[var(--color-bg)] focus:outline-none focus-visible:bg-[var(--color-bg-2)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-ink)] transition-colors cursor-pointer"
                   >
                     {/* Placa */}
-                    <div className="col-span-2 pr-2 min-w-0">
+                    <div className="col-span-1 pr-2 min-w-0">
                       <span className="inline-block bg-[var(--color-bg-2)] px-2 py-1 border border-[var(--color-border)] text-sm font-black text-[var(--color-ink)] uppercase rounded-none truncate max-w-full" title={v.placa}>
                         {v.placa}
                       </span>
@@ -190,14 +190,14 @@ export const TablaVehiculos: React.FC<TablaVehiculosProps> = ({
                     </div>
 
                     {/* Estado */}
-                    <div className="col-span-1 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2 py-1 border font-black text-[10px] uppercase tracking-widest rounded-none ${estadoClase}`}>
-                        {v.estado}
+                    <div className="col-span-1 text-center px-1">
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-1 border font-black text-[10px] uppercase tracking-wide whitespace-nowrap rounded-none ${estadoClase}`}>
+                        {String(v.estado).replace(/_/g, ' ')}
                       </span>
                     </div>
 
-                    {/* Acciones */}
-                    <div className="col-span-1 flex items-center justify-center gap-3">
+                    {/* Acciones: 10/12/2026 con 2 columnas para que el estado no tape los botones */}
+                    <div className="col-span-2 flex items-center justify-center gap-2">
                       <button
                         id={`btn-mant-veh-${v.id}`}
                         onClick={(e) => { e.stopPropagation(); onMantenimiento(v); }}

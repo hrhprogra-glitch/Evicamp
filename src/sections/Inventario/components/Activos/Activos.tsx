@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Wrench, Car, Plus, HandHelping, Search, History } from 'lucide-react';
+import { Wrench, Car, Plus, Search } from 'lucide-react';
 import { supabase } from '../../../../db/supabase';
 import { avisar, usePermiso, avisarSinPermiso } from '../../../../utils/permisos';
 import { confirmar } from '../../../../utils/dialogos';
@@ -7,8 +7,6 @@ import type { Herramienta, Vehiculo } from './types';
 import { TablaHerramientas } from './TablaHerramientas';
 import { TablaVehiculos } from './TablaVehiculos';
 import { ModalNuevaHerramienta } from './ModalNuevaHerramienta';
-import { ModalPrestarHerramienta } from './ModalPrestarHerramienta';
-import { ModalHistorialPrestamos } from './ModalHistorialPrestamos';
 import { ModalNuevoVehiculo } from './ModalNuevoVehiculo';
 import { ModalMantenimiento } from './ModalMantenimiento';
 import { ModalHistorialMantenimientos } from './ModalHistorialMantenimientos';
@@ -28,10 +26,6 @@ export const Activos: React.FC = () => {
   // Modales Herramientas
   const [modalHerrOpen, setModalHerrOpen] = useState(false);
   const [herramientaAEditar, setHerramientaAEditar] = useState<Herramienta | null>(null);
-  const [modalPrestarOpen, setModalPrestarOpen] = useState(false);
-  const [herramientaAPrestar, setHerramientaAPrestar] = useState<Herramienta | null>(null);
-  const [modalHistorialPrestamosOpen, setModalHistorialPrestamosOpen] = useState(false);
-  const [herramientaHistorial, setHerramientaHistorial] = useState<Herramienta | null>(null);
 
   // Modales Vehículos
   const [modalVehOpen, setModalVehOpen] = useState(false);
@@ -201,24 +195,8 @@ export const Activos: React.FC = () => {
         <div className="flex items-center gap-2 shrink-0">
           {subtab === 'HERRAMIENTAS' ? (
             <>
-              <button
-                id="btn-prestar-herramienta"
-                onClick={() => {
-                  setHerramientaAPrestar(null);
-                  setModalPrestarOpen(true);
-                }}
-                className="boton-cabecera px-4 h-12 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer rounded-none"
-              >
-                <HandHelping size={15} /> Prestar
-              </button>
-              <button
-                id="btn-historial-prestamos"
-                onClick={() => { setHerramientaHistorial(null); setModalHistorialPrestamosOpen(true); }}
-                title="Ver todas las entregas y devoluciones de herramientas"
-                className="boton-cabecera px-4 h-12 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer rounded-none"
-              >
-                <History size={15} /> Historial
-              </button>
+              {/* 10/12/2026 (dueño): aquí solo se registran las herramientas y su cantidad. Prestar y su
+                  historial salen de esta sección: quién se llevó y quién devolvió se verá en Salidas. */}
               <button
                 id="btn-nueva-herramienta"
                 onClick={() => {
@@ -266,14 +244,6 @@ export const Activos: React.FC = () => {
           pagina={paginaHerr}
           totalPaginas={totalPaginasHerr}
           onCambiarPagina={setPaginaHerr}
-          onPrestar={(h) => {
-            setHerramientaAPrestar(h);
-            setModalPrestarOpen(true);
-          }}
-          onHistorial={(h) => {
-            setHerramientaHistorial(h);
-            setModalHistorialPrestamosOpen(true);
-          }}
           onEditar={(h) => {
             if (!puedeEditar) { avisarSinPermiso('editar herramientas'); return; }
             setHerramientaAEditar(h);
@@ -310,21 +280,6 @@ export const Activos: React.FC = () => {
         onClose={() => setModalHerrOpen(false)}
         herramientaEditar={herramientaAEditar}
         onSaved={cargarDatos}
-      />
-
-      <ModalPrestarHerramienta
-        isOpen={modalPrestarOpen}
-        onClose={() => setModalPrestarOpen(false)}
-        herramientaPreseleccionada={herramientaAPrestar}
-        herramientas={herramientas}
-        onPrestamoExitoso={cargarDatos}
-      />
-
-      <ModalHistorialPrestamos
-        isOpen={modalHistorialPrestamosOpen}
-        onClose={() => setModalHistorialPrestamosOpen(false)}
-        herramienta={herramientaHistorial}
-        onDevolucionExitosa={cargarDatos}
       />
 
       <ModalNuevoVehiculo

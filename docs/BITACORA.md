@@ -7,6 +7,11 @@
 
 ---
 
+## 10/12/2026 - Herramientas sin préstamo y tablas de Herramientas/Vehículos acomodadas — CÓDIGO EN NEGO
+- El dueño (capturas): en Herramientas y Vehículos el ESTADO tapaba las acciones; y *«en herramientas no tiene que estar el prestar sino en salidas, para saber quién se llevó la herramienta y quién la devolvió; ahí solo registrar las herramientas y la cantidad»*.
+- Hecho (solo código, Nego `index-cT3RLyja.js`): quitados Prestar e Historial de préstamos (cabecera y fila) de `Activos.tsx`/`TablaHerramientas.tsx` (los modales siguen en el repo para reusarlos en Salidas). Herramientas: Código 1 col, Estado 2 cols, Acciones (Editar/Eliminar) 1 col. Vehículos: Placa 1, Acciones 2, cabecera «Km», estado «EN TALLER» sin desbordar. Medido en Nego 1366 y 1920 px: ≥53 px entre estado y botones, 0 errores JS.
+- **Pendiente:** propuesta de «Herramientas en Salidas» (quién se llevó / quién devolvió) para el OK del dueño.
+
 ## 10/12/2026 - Compras: «Anular» pasa a «Eliminar» — CÓDIGO EN NEGO
 - El dueño: *«en compras solo me permite anular mas no eliminar; quiero que en vez de anular sea eliminar»*.
 - `PanelCompras.tsx`: el botón **Eliminar** reemplaza a Anular en pedidos PENDIENTES y aparece también en los ya ANULADOS. Borra la compra con `DELETE /compras` (permiso `almacen_ingresar_lotes`, ya existía; `compras_detalle` y `compras_historial` caen en cascada). No toca inventario. Si el pedido ya tiene parte ingresada (`batch_id`), no deja: pide «Devolver lo ingresado» primero. Sin SQL.

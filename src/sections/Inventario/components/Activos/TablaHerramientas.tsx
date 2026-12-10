@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, HandHelping, History, Edit2, Trash2, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
+import { Search, Edit2, Trash2, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 import { PaginacionSobrio } from '../../../../components/PaginacionSobrio';
 import type { Herramienta } from './types';
 
@@ -8,8 +8,6 @@ interface TablaHerramientasProps {
   pagina: number;
   totalPaginas: number;
   onCambiarPagina: (pagina: number) => void;
-  onPrestar: (h: Herramienta) => void;
-  onHistorial: (h: Herramienta) => void;
   onEditar: (h: Herramienta) => void;
   onEliminar: (h: Herramienta) => void;
 }
@@ -21,8 +19,6 @@ export const TablaHerramientas: React.FC<TablaHerramientasProps> = ({
   pagina,
   totalPaginas,
   onCambiarPagina,
-  onPrestar,
-  onHistorial,
   onEditar,
   onEliminar,
 }) => {
@@ -67,13 +63,13 @@ export const TablaHerramientas: React.FC<TablaHerramientasProps> = ({
       <div className="w-full overflow-x-auto custom-scrollbar">
         <div className="md:min-w-[960px]">
           <div className="tabla-cabecera hidden md:grid grid-cols-12 p-4 items-center">
-            <div className="col-span-2">Código</div>
+            <div className="col-span-1">Código</div>
             <div className="col-span-3">Nombre y Marca</div>
             <div className="col-span-2">Categoría</div>
             <div className="col-span-1 text-center">Total</div>
             <div className="col-span-1 text-center">En Uso</div>
             <div className="col-span-1 text-center">Disponibles</div>
-            <div className="col-span-1 text-center">Estado</div>
+            <div className="col-span-2 text-center">Estado</div>
             <div className="col-span-1 text-center">Acciones</div>
           </div>
 
@@ -106,7 +102,7 @@ export const TablaHerramientas: React.FC<TablaHerramientasProps> = ({
                     className="grid grid-cols-12 items-center min-h-[79px] p-3 md:p-4 border-b border-[var(--color-border)] hover:bg-[var(--color-bg)] focus:outline-none focus-visible:bg-[var(--color-bg-2)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-ink)] transition-colors cursor-pointer"
                   >
                     {/* Código */}
-                    <div className="col-span-2 pr-2 min-w-0">
+                    <div className="col-span-1 pr-2 min-w-0">
                       <span className="inline-block bg-[var(--color-bg-2)] px-2 py-1 border border-[var(--color-border)] text-sm font-black text-[var(--color-ink)] rounded-none truncate max-w-full" title={h.codigo || undefined}>
                         {h.codigo || '—'}
                       </span>
@@ -151,34 +147,17 @@ export const TablaHerramientas: React.FC<TablaHerramientasProps> = ({
                     </div>
 
                     {/* Estado */}
-                    <div className="col-span-1 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2 py-1 border font-black text-[10px] uppercase tracking-widest rounded-none ${estadoClase}`}>
+                    <div className="col-span-2 text-center px-1">
+                      <span className={`inline-flex items-center gap-1 px-2 py-1 border font-black text-[10px] uppercase tracking-wide whitespace-nowrap rounded-none ${estadoClase}`}>
                         {h.estado === 'OPERATIVO' && <CheckCircle2 size={11} />}
                         {h.estado === 'EN_MANTENIMIENTO' && <AlertTriangle size={11} />}
                         {h.estado === 'DE_BAJA' && <XCircle size={11} />}
-                        {h.estado}
+                        {String(h.estado).replace(/_/g, ' ')}
                       </span>
                     </div>
 
-                    {/* Acciones */}
-                    <div className="col-span-1 flex items-center justify-center gap-3">
-                      <button
-                        id={`btn-prestar-herr-${h.id}`}
-                        onClick={(e) => { e.stopPropagation(); onPrestar(h); }}
-                        disabled={disponibles <= 0}
-                        title="Prestar a trabajador"
-                        className="text-[#94A3B8] hover:text-[#3B82F6] focus:text-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6] p-1 transition-colors cursor-pointer disabled:opacity-30"
-                      >
-                        <HandHelping size={16} />
-                      </button>
-                      <button
-                        id={`btn-historial-herr-${h.id}`}
-                        onClick={(e) => { e.stopPropagation(); onHistorial(h); }}
-                        title="Historial de préstamos"
-                        className="text-[#94A3B8] hover:text-[var(--color-info)] focus:text-[var(--color-info)] focus:outline-none focus:ring-2 focus:ring-[var(--color-info)] p-1 transition-colors cursor-pointer"
-                      >
-                        <History size={16} />
-                      </button>
+                    {/* Acciones: 10/12/2026 solo editar y eliminar; prestar pasa a Salidas */}
+                    <div className="col-span-1 flex items-center justify-center gap-2">
                       <button
                         id={`btn-editar-herr-${h.id}`}
                         onClick={(e) => { e.stopPropagation(); onEditar(h); }}
