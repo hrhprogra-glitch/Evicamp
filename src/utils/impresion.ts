@@ -23,6 +23,13 @@ export const imprimirEnTicketera = async (html: string, titulo: string) => {
   return escritorio ? escritorio.imprimir(html, titulo) : null;
 };
 
+// Mismo ajuste que usa la app de escritorio (escritorio/main.js, aprobado en la Epson TM-T20IV):
+// sin márgenes arriba y 4 mm a la izquierda, porque la Epson empieza a imprimir a 3,75 mm del
+// borde. Sin esto la web salía corrida ("chueca") aunque completa. 10/12/2026.
+const AJUSTE_TICKETERA = '<style data-siumax-print>@media print{html,body{margin:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}html{padding:0!important}body{padding:0 0 0 4mm!important;box-sizing:border-box!important}body>*:first-child{margin-top:0!important}.item,.cab,.pie,.nota,.datos,tr{break-inside:avoid;page-break-inside:avoid}}</style>';
+const conAjusteTicketera = (html: string) =>
+  /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `${AJUSTE_TICKETERA}</head>`) : AJUSTE_TICKETERA + html;
+
 let imprimiendoTicket80 = false;
 /** Imprime un ticket 80mm ya armado como HTML completo.
  *  Escritorio: ticketera directa. Navegador: iframe oculto de tamaño real (no 0x0),
@@ -61,7 +68,7 @@ export const imprimirTicket80mm = async (html: string, titulo: string): Promise<
         }
       }, 300);
     };
-    frame.srcdoc = html;
+    frame.srcdoc = conAjusteTicketera(html);
     document.body.appendChild(frame);
   });
 };

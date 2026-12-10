@@ -158,20 +158,20 @@ const ticketHtml = async (salida: Salida, empresa: EmpresaComprobante) => {
   return `<!doctype html><html lang="es"><head><meta charset="UTF-8"><title>Vale ${esc(salida.codigo)}</title><style>
 @page { size: 80mm auto; margin: 0; }
 * { box-sizing: border-box; overflow-wrap: break-word; word-break: break-word; }
-html, body { margin: 0; background: #fff; color: #000; font: 700 14px/1.4 'Courier New', Courier, monospace; }
+html, body { margin: 0; background: #fff; color: #000; font: 700 12px/1.35 Arial, Helvetica, sans-serif; }
 body { width: 72mm; max-width: 100%; margin: 0 auto; padding: 3mm 3mm 4mm; }
-.cab { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 6px; }
-.cab img { display: block; margin: 0 auto 4px; max-height: 22mm; max-width: 50mm; object-fit: contain; }
-.cab h1 { margin: 0; font-size: 17px; text-transform: uppercase; letter-spacing: .08em; }
-.cab .tipo { margin-top: 6px; font-weight: 900; text-transform: uppercase; font-size: 13px; }
-.cab .num { font-size: 18px; font-weight: 900; letter-spacing: .12em; }
-.datos { text-transform: uppercase; font-size: 12px; border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 4px; }
-h2 { font-size: 13px; text-transform: uppercase; margin: 8px 0 2px; }
-.item { padding: 4px 0; border-bottom: 1px dotted #999; }
-.item .nom { font-weight: 900; text-transform: uppercase; }
-.fila { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
-.nota { margin-top: 8px; border: 1px solid #000; padding: 4px; font-size: 12px; }
-.pie { margin-top: 10px; text-align: center; font-size: 12px; }
+.cab { text-align: center; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 5px; }
+.cab img { display: block; margin: 0 auto 4px; max-height: 20mm; max-width: 46mm; object-fit: contain; }
+.cab h1 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+.cab .tipo { margin-top: 5px; font-weight: 900; text-transform: uppercase; font-size: 12px; }
+.cab .num { font-size: 16px; font-weight: 900; letter-spacing: .1em; }
+.datos { text-transform: uppercase; font-size: 11px; border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 4px; }
+h2 { font-size: 12px; text-transform: uppercase; margin: 7px 0 2px; }
+.item { padding: 3px 0; border-bottom: 1px dashed #000; break-inside: avoid; page-break-inside: avoid; }
+.item .nom { font-weight: 700; text-transform: uppercase; }
+.fila { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; }
+.nota { margin-top: 7px; border: 1px solid #000; padding: 4px; font-size: 11px; }
+.pie { margin-top: 8px; text-align: center; font-size: 11px; }
 </style></head><body>
 <div class="cab">${logo ? `<img src="${logo}" alt="">` : ''}<h1>${esc(empresa.nombre)}</h1>
 <div class="tipo">Vale de salida a ${esc(salida.tipo)}</div><div class="num">${esc(salida.codigo)}</div></div>

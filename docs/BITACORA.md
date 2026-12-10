@@ -7,6 +7,17 @@
 
 ---
 
+## 10/12/2026 - Ticket largo en el .exe, web chueca y letra más clara — WEB EN NEGO, .EXE SIN PUBLICAR
+- El dueño: en el `.exe` los tickets muy largos no imprimen; en la web imprimen completos pero un poco chuecos. Pidió letra un poco más pequeña (mediana) y luego más clara. Tiene la Epson TM-T20IV conectada a esta PC: se probó en papel real.
+- **Causas (medidas):** (1) Chromium ignora `@page{size:80mm auto}` y mandaba el ticket largo en hojas CARTA (2-4 páginas) → la Epson cancelaba (eso tenía la 1.2.26). (2) Con largo personalizado (`pageSize` 80x384 mm) el driver lo ignora, usa su papel 80x297 y **cortó en el material 12**. (3) El área imprimible del driver empieza a 3,75 mm y mide 72,2 mm; la web no compensaba ese margen.
+- **Arreglo `.exe` (`escritorio/main.js`):** cortos igual que el boceto 1.2.25; largos con `pageSize {80000, 297000}` (hojas del driver) sin `size` en `@page` ni `preferCSSPageSize`, y `break-inside:avoid` en bloques. **En papel: completo 1-15, una sola tira, sin corte ni blanco, centrado** (confirmado por el dueño). También se corrigió el WIP del dueño (`altoPx` usado antes de declararse → habría fallado todo) y se conserva su icono ECO en la ventana.
+- **Web (`src/utils/impresion.ts`):** el iframe del ticket 80mm recibe el mismo ajuste del `.exe` (`@media print`, padding-left 4 mm, sin margen arriba).
+- **Ticket de Salidas (`VistaPreviaSalida.tsx`):** letra 12 px (antes 14) y **Arial negrita** (el dueño eligió la opción B entre Courier, Arial, Arial 900 y Consolas impresas), líneas negras discontinuas entre materiales. Ticket de 15 materiales: ~38 cm → ~29 cm.
+- Pruebas: `verificar-impresion-ticket-largo.cjs` actualizada **31/31**; `tsc -b` limpio; impresiones reales OK.
+- **Publicado SOLO en Nego:** `index-DKX9kOfl.js` / `index-ByWYtWhn.css` (ecosistema y Evicamp siguen en `index-DZGvh7W0.js`). **El .exe 1.2.27 NO se publicó**: el dueño prueba en Nego y luego dirá si va a ecosistema y/o al canal genérico (Evicamp). Sin SQL, sin push.
+- **Pendiente acordado:** personal de salidas viejas en ecosistema (384 tienen el nombre en `salidas.usuario`; 10 sin nombre a buscar en Supabase por grupo, solo lectura), varias categorías por producto (tabla nueva, la principal se mantiene), SKU internos (prefijo+número; códigos de proveedor a Marca/Modelo/Versión en opciones avanzadas), y revisión completa. Rol del personal = el cargo de cada trabajador salvo que la salida diga otro.
+- VPS (solo lectura): copia `ecosistema123.antes-canal-1.2.26` dentro de `sites-enabled` (nginx avisa nombre duplicado), aviso de nombre duplicado también para evicamp, y `siumax-bot` caído desde el 26/11. Sin tocar.
+
 ## 05/12/2026 - Salida con fecha pasada subía como la más nueva — ARREGLADO Y PUBLICADO EN LOS 3
 - El dueño: *«agregué una salida con fecha pasada pero se puso adelante de todas las salidas y no en orden de fecha; eso pasó en la sesión Salidas, revisa ese caso y corrígelo, es la salida SAL-0071»*.
 - **Causa:** la lista de Salidas se pedía a la base con `.order('id', { ascending: false })`, o sea **por número de registro, no por fecha**. SAL-0071 se guardó con fecha **01/12/2026** pero fue la última en registrarse, así que subía arriba de SAL-0070 (05/12). El buscador tampoco desempataba por fecha.

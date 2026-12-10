@@ -45,7 +45,11 @@ const MARCAS_POR_DOMINIO = {
 
 const aplicarIconoRemoto = async (origen) => {
   if (!ventana || ventana.isDestroyed() || !origen) return;
-  const urlIcono = `${origen}/icons/icon-192.png`;
+  // En ecosistema el icono es ECO también en la ventana de la app; si se pidiera el
+  // genérico, la barra superior volvía a mostrar el logo SiuMax (01/12/2026).
+  const host = new URL(origen).hostname.toLowerCase();
+  const rutaIcono = MARCAS_POR_DOMINIO[host] ? '/icons/icono-ecosistema-192.png' : '/icons/icon-192.png';
+  const urlIcono = `${origen}${rutaIcono}`;
   try {
     const res = await net.fetch(urlIcono, { cache: 'no-store' });
     if (!res.ok) return;
@@ -181,10 +185,13 @@ ipcMain.handle('imprimir', async (_e, { html, titulo }) => {
     // y compensa los 2-3 mm que la Epson TM-T20IV recorta a la izquierda (sin scale).
     const cssBase = 'html,body{margin:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}html{padding:0!important}body{padding:0 0 0 4mm!important;box-sizing:border-box!important}body>*:first-child{margin-top:0!important}';
     const paginaCorta = '@page{margin:0!important;size:auto}';
-    // 01/12/2026: igual que la web, el rollo es 80 mm de ancho y alto "auto"
-    // (la Epson admite hasta 3276 mm). Con size:auto + ventana gigante, los tickets
-    // largos venían como una página prohibida y el spooler cancelaba el trabajo.
-    const paginaLarga = '@page{size:80mm auto;margin:0!important}';
+    // Tickets largos (10/12/2026, probado en la Epson TM-T20IV del dueño): Chromium ignora
+    // "size:80mm auto" (mandaba hojas CARTA y la Epson cancelaba) y el driver ignora un largo
+    // personalizado (usaba 80x297 y cortaba lo demás). Lo que sí funciona, igual que la web:
+    // varias hojas de 80x297 mm (el papel del driver) que la Epson imprime seguidas en UNA
+    // tira, sin corte ni blanco. Ningún bloque se parte entre dos hojas.
+    const paginaLarga = '@page{margin:0!important}'
+      + '.item,.cab,.pie,.nota,.datos,.fila,tr,li,p,h1,h2,h3,img{break-inside:avoid!important;page-break-inside:avoid!important}';
     const inyectarEstilo = (pagina) => `(() => {
       document.querySelectorAll('style[data-siumax-print]').forEach((s) => s.remove());
       const st = document.createElement('style');
@@ -231,10 +238,12 @@ ipcMain.handle('imprimir', async (_e, { html, titulo }) => {
           printBackground: true,
           deviceName: impresora || undefined,
           margins: { marginType: 'none' },
-          pageRanges: [{ from: 0, to: 0 }],
           scaleFactor: 100,
-          // En largos: @page 80mm auto manda el rollo continuo (hasta 3276 mm), como la web.
-          ...(ticketLargo ? { preferCSSPageSize: true, header: '', footer: '' } : {}),
+          // Cortos: se mantiene "solo la página 1" del boceto aprobado. Largos: todas las
+          // hojas de 80x297 mm (tamaño del driver, en micras), seguidas en una sola tira.
+          ...(ticketLargo
+            ? { pageSize: { width: 80000, height: 297000 } }
+            : { pageRanges: [{ from: 0, to: 0 }] }),
         },
         (ok, motivo) => resolve({ ok, motivo: ok ? null : motivo || 'No se pudo imprimir' })
       );

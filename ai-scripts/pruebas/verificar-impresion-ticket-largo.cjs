@@ -1,5 +1,5 @@
 // Prueba SIN impresora: ejecuta el handler real de escritorio/main.js con Electron falso
-// y comprueba que los tickets cortos quedan igual y los largos usan rollo 80mm auto (hasta 3276 mm).
+// y comprueba que los tickets cortos quedan igual y los largos van en hojas 80x297 seguidas (probado en la Epson real).
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -95,16 +95,22 @@ async function probar(nombre, alto, esperado) {
   opcionesImpresion = null;
   const r = await imprimir({}, { html: '<!doctype html><html><body>ticket</body></html>', titulo: nombre });
   const estilo = estilos[estilos.length - 1] || '';
+  const altoFinal = Math.max(alto + 20, 200);
+  // 10/12/2026, comprobado en la Epson real: largos = hojas 80x297 mm seguidas (pageSize en
+  // micras), sin "size" en @page ni preferCSSPageSize (Chromium ignora 80mm auto y manda CARTA;
+  // el driver ignora largos personalizados y corta a 297 mm). Bloques sin partirse entre hojas.
+  const hojas80x297 = opcionesImpresion?.pageSize?.width === 80000 && opcionesImpresion?.pageSize?.height === 297000;
   const chequeos = [
     ['impresión correcta', r.ok === true],
     ['márgenes sin blanco', opcionesImpresion?.margins?.marginType === 'none'],
-    ['solo la página 1', JSON.stringify(opcionesImpresion?.pageRanges) === '[{"from":0,"to":0}]'],
+    ['página 1 solo en cortos', esperado.largo ? opcionesImpresion?.pageRanges === undefined : JSON.stringify(opcionesImpresion?.pageRanges) === '[{"from":0,"to":0}]'],
     ['escala 100', opcionesImpresion?.scaleFactor === 100],
     ['padding izquierdo 4mm', estilo.includes('padding:0 0 0 4mm')],
-    ['tamaño de página', esperado.largo ? estilo.includes('@page{size:80mm auto;margin:0!important}') : estilo.includes('@page{margin:0!important;size:auto}')],
-    ['preferCSSPageSize', esperado.largo ? opcionesImpresion?.preferCSSPageSize === true : opcionesImpresion?.preferCSSPageSize === undefined],
-    ['cubierta de 3276 mm', !esperado.largo || (estilo.includes('80mm auto') && opcionesImpresion?.header === '' && opcionesImpresion?.footer === '')],
-    ['ventana acorde al alto', contenidoSize && contenidoSize[1] >= Math.max(alto + 20, 200)],
+    ['tamaño de página', esperado.largo ? (estilo.includes('@page{margin:0!important}') && !/@page\{[^}]*size/.test(estilo)) : estilo.includes('@page{margin:0!important;size:auto}')],
+    ['sin preferCSSPageSize', opcionesImpresion?.preferCSSPageSize === undefined],
+    ['largos en hojas 80x297 del driver', esperado.largo ? hojas80x297 : opcionesImpresion?.pageSize === undefined],
+    ['materiales sin partirse entre hojas', !esperado.largo || estilo.includes('.item,') && estilo.includes('break-inside:avoid')],
+    ['ventana acorde al alto', contenidoSize && contenidoSize[1] >= altoFinal],
   ];
   for (const [etiqueta, ok] of chequeos) console.log(`${ok ? 'OK   ' : 'FALLO'} ${nombre}: ${etiqueta}`);
   return chequeos.every(([, ok]) => ok);
@@ -114,6 +120,10 @@ async function probar(nombre, alto, esperado) {
   let todoBien = true;
   todoBien = (await probar('corto (1 producto, ~290px)', 290, { largo: false })) && todoBien;
   todoBien = (await probar('largo (15 productos, ~1067px)', 1067, { largo: true })) && todoBien;
+  todoBien = (await probar('muy largo (tope 3276 mm)', 14000, { largo: true })) && todoBien;
+  const iconoEco = codigo.includes('/icons/icono-ecosistema-192.png');
+  console.log(`${iconoEco ? 'OK   ' : 'FALLO'} icono ECO en la ventana de la app`);
+  todoBien = iconoEco && todoBien;
   console.log(`\n${todoBien ? 'TODO BIEN' : 'HAY FALLOS'}`);
   process.exit(todoBien ? 0 : 1);
 })();

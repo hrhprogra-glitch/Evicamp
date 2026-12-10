@@ -8,6 +8,13 @@
 
 ---
 
+## 10/12/2026 — Ticket largo en la Epson: lo que de verdad funciona (probado en papel)
+- `@page{size:80mm auto}` **no sirve** en impresión silenciosa: Chromium lo cambia por CARTA y la Epson cancela. Un `pageSize` con largo personalizado tampoco: el driver usa su 80x297 y corta. **Lo que funciona:** `pageSize:{width:80000,height:297000}` (el papel del driver) + `break-inside:avoid`; la Epson imprime las hojas seguidas en una tira sin corte. Comprobar con `printToPDF` (cuenta páginas y MediaBox) antes de gastar papel.
+- El driver dice: área imprimible desde 3,75 mm y 72,2 mm de ancho (`Get-PrintConfiguration` → PrintCapabilitiesXML). Por eso el `padding-left:4mm`; la web ahora usa el mismo ajuste.
+- Letra del ticket: el dueño eligió **Arial negrita 12 px** (más clara que Courier en la térmica). Para que elija, imprimir muestras A/B/C/D en un solo ticket.
+- En esta PC no existe `node_modules/.bin`: usar `node node_modules/typescript/bin/tsc -b` y `node node_modules/vite/bin/vite.js build`. No hay Python.
+- Ecosistema es empresa aparte que **no paga** (como Evicamp): mismo código en los 3, bases distintas. **Nunca** borrar/modificar sus datos sin OK; correcciones = respaldo + lista para revisar + solo agregar + script de deshacer.
+
 ## 01/12/2026 — El boceto de impresión 80mm está aprobado: no lo cambies por completo
 - El dueño confirmó en su Epson TM-T20IV la versión 1.2.25 del `.exe` y pidió *«ahora sí imprimió completo, no toques nada»*. Ese bloque de `escritorio/main.js` (medir alto del body, `@page size:auto`, `padding-left:4mm`, `pageRanges 0-0`, sin `pageSize` ni `preferCSSPageSize`) es sagrado para tickets cortos.
 - Apareció un caso nuevo: una salida con **15 materiales** (ticket de ~282 mm) devuelve `Print job canceled` solo en el `.exe`; con 1 producto (~77 mm) imprime y en la web imprime. La causa es la **página única extra larga**, no la impresora ni el HTML.
