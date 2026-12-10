@@ -7,6 +7,11 @@
 
 ---
 
+## 10/12/2026 (noche) - PUBLICADO en los 3: Pagos, Activos, Imprimir arriba y restricciones; jhon restringido
+- Con el OK del dueño. **SQL primero:** `pagos-empresa.sql` en ecosistema y Evicamp (respaldo de `fn_permisos_servicios` en `/root/backups/<base>-fn_permisos_servicios-antes-pagos-*.sql`, ensayo ROLLBACK y real) + `NOTIFY pgrst`. **Después** bundle `index-Cc1O0eiW.js` / `index-BkBoqsMZ.css` en ecosistema y Evicamp + iconos ECO; marca verificada.
+- **jhon** (ecosistema): `ocultar_encargos` y `ocultar_ganancias` en true, **acceso total intacto** (respaldo `/root/backups/ecosistema-empleados-antes-restricciones-jhon-20261210201246.dump`). Para deshacer: desmarcar en Ajustes › Usuarios.
+- Verificado en ecosistema solo mirando: Finanzas abre en Pagos (sin Caja), la ficha de jhon muestra las 2 restricciones, 0 errores JS ni fallas de API.
+
 ## 10/12/2026 (noche) - Restricciones por usuario (para jhon): ocultar Encargos y ganancias — EN NEGO
 - Pedido del dueño: a **jhon** (ecosistema) no mostrarle **Encargos** ni en Utilidades la pestaña **Productos** (ganancias por producto, gráficos y detalle); sí **Análisis de salidas + Imprimir productos**.
 - **Hallazgo:** quitarle el acceso total era peligroso: en el servidor toda escritura sin permiso propio exige `sistema_acceso_total` (`coalesce(v_requeridos, ARRAY[sistema_acceso_total])`). Por eso jhon **conserva el acceso total** y se agregaron **restricciones** en `permisos` que valen aunque tenga acceso total (solo pantalla): `ocultar_encargos`, `ocultar_ganancias`. «Otorgar acceso total» no las toca.
