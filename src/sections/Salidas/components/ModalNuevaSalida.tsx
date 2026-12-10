@@ -70,16 +70,14 @@ const CLAVE_BORRADOR_SALIDA = 'siumax_servic_borrador_salida';
 const TituloCampo: React.FC<{ htmlFor?: string; icono: React.ElementType; titulo: string; ayuda?: string; obligatorio?: boolean }> = ({
   htmlFor, icono: Icono, titulo, ayuda, obligatorio,
 }) => (
-  <label htmlFor={htmlFor} className="flex items-center gap-2 mb-1.5 cursor-pointer select-none">
-    <span className="w-7 h-7 shrink-0 flex items-center justify-center bg-[var(--color-ink)] text-[var(--color-accent)]" aria-hidden="true">
-      <Icono size={15} strokeWidth={2.5} />
+  // Punto medio (dueño: «exageraste con lo vistoso»): ícono pequeño sin cuadro, título algo más grande
+  // y la ayuda en la misma línea, en gris.
+  <label htmlFor={htmlFor} className="flex items-center gap-1.5 mb-1 cursor-pointer select-none min-w-0 leading-tight">
+    <Icono size={13} strokeWidth={2.25} className="shrink-0 text-[var(--color-muted)]" aria-hidden="true" />
+    <span className="shrink-0 text-[12px] sm:text-[13px] font-black uppercase text-[var(--color-ink)]">
+      {titulo}{obligatorio && <span className="text-[var(--color-danger,#dc2626)] ml-0.5" title="Obligatorio">*</span>}
     </span>
-    <span className="min-w-0 leading-tight">
-      <span className="block text-[13px] sm:text-sm font-black uppercase tracking-wide text-[var(--color-ink)]">
-        {titulo}{obligatorio && <span className="text-[var(--color-danger,#dc2626)] ml-1" title="Obligatorio">*</span>}
-      </span>
-      {ayuda && <span className="block text-[10.5px] font-bold normal-case text-[var(--color-muted)] truncate">{ayuda}</span>}
-    </span>
+    {ayuda && <span className="min-w-0 truncate text-[10.5px] font-semibold normal-case text-[var(--color-muted)]">· {ayuda}</span>}
   </label>
 );
 
@@ -1299,7 +1297,7 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
             </div>
 
             <div>
-              <TituloCampo htmlFor="select-bien-salida" icono={Target} titulo="Lo que se atiende" ayuda="Piscina, equipo o bien (opcional)" />
+              <TituloCampo htmlFor="select-bien-salida" icono={Target} titulo="Lo que se atiende" ayuda="Opcional: piscina o equipo" />
               <select
                 id="select-bien-salida"
                 value={bienId}
