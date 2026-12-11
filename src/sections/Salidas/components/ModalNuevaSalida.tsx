@@ -587,6 +587,29 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     }, 30);
   };
 
+  // ── Control de stock (11/12/2026, dueño: «productos agotados igual me deja ingresarlos») ──
+  const numCorto = (n: number) => String(Number(n.toFixed(3)));
+  // Al EDITAR una salida, lo que ya tenía guardado ya salió del almacén: cuenta como disponible para ella.
+  const yaGuardadoEnSalida = (idProd: number) => (salidaRaiz?.items || [])
+    .filter((x) => !x.es_externo && Number(x.product_id) === idProd)
+    .reduce((a, x) => a + (Number(x.cantidad) || 0), 0);
+  // Devuelve el aviso si `cantidad` (en la unidad real) + lo demás de ese producto en la lista pasa el stock.
+  // `sinIndice`: la fila que se está cambiando (no se suma dos veces); -1 = material nuevo.
+  const excedeStock = (idProd: number, cantidad: number, sinIndice: number): string | null => {
+    if (!idProd) return null;
+    const prod = productos.find((p) => Number(p.id) === idProd);
+    if (!prod) return null; // sin datos del producto: lo decide el servidor
+    const hay = (Number(prod.quantity) || 0) + yaGuardadoEnSalida(idProd);
+    const enLista = items
+      .filter((x, i) => i !== sinIndice && !x.es_externo && Number(x.product_id) === idProd)
+      .reduce((a, x) => a + (Number(x.cantidad) || 0), 0);
+    if (enLista + cantidad <= hay + 0.0001) return null;
+    const u = prod.unit || 'UND';
+    if (hay <= 0) return `«${prod.name}» está AGOTADO (stock 0). No se puede sacar.`;
+    return `Stock insuficiente de «${prod.name}»: solo hay ${numCorto(hay)} ${u}`
+      + (enLista > 0 ? ` y ya tienes ${numCorto(enLista)} ${u} en la lista` : '') + '.';
+  };
+
   // Agregar item a la tabla (con teclado o clic)
   const handleAgregarItem = () => {
     if (esExterno) {
@@ -650,13 +673,13 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
         return;
       }
       const metros = Number((c * (enPresentacion ? factor : 1)).toFixed(4));
-      if (factor > 1) {
-        const stockMetros = Number(prodBase?.quantity ?? prodAAgregar.quantity) || 0;
-        if (metros > stockMetros) {
-          const unidadEscrita = enPresentacion ? (pres?.unidad || 'esa presentación') : (prodBase?.unit || 'M');
-          avisar(`Stock insuficiente: solo hay ${stockMetros} ${prodBase?.unit || 'M'} para ${unidadEscrita}.`);
-          return;
-        }
+      // 11/12/2026 (dueño, error crítico): antes solo se revisaba en productos con presentación (tubos);
+      // un producto por unidad AGOTADO entraba igual. Ahora se revisa SIEMPRE, sumando lo que ya está en la lista.
+      const faltaStock = excedeStock(idReal, metros, -1);
+      if (faltaStock) {
+        avisar(faltaStock);
+        inputCantRef.current?.focus();
+        return;
       }
 
       setItems((prev) => {
@@ -779,6 +802,8 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
     const metros = pr
       ? Number((nuevaCantidad * pr.factor).toFixed(4))
       : Number(nuevaCantidad.toFixed(4));
+    const faltaStock = items[index]?.es_externo ? null : excedeStock(Number(items[index]?.product_id), metros, index);
+    if (faltaStock) { avisar(faltaStock); return; }
     setItems((prev) => {
       const copia = [...prev];
       copia[index] = { ...copia[index], cantidad: metros };
@@ -806,6 +831,11 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
   const handlePasoCantidad = (index: number, delta: number) => {
     const pr = items[index]?.modoPres ? presDeItem(items[index]) : undefined;
     const paso = pr ? pr.factor : 1; // en TUBO, +1 suma un tubo entero (5 M)
+    const it = items[index];
+    if (delta > 0 && it && !it.es_externo) {
+      const faltaStock = excedeStock(Number(it.product_id), Number((it.cantidad + delta * paso).toFixed(4)), index);
+      if (faltaStock) { avisar(faltaStock); return; }
+    }
     setItems((prev) => {
       const copia = [...prev];
       const nueva = Math.max(paso, Number((copia[index].cantidad + delta * paso).toFixed(4)));
@@ -952,6 +982,25 @@ export const ModalNuevaSalida: React.FC<ModalNuevaSalidaProps> = ({
       const pr = presDeItem(itemConDecimal)!;
       avisar(`«${itemConDecimal.descripcion}» está en ${pr.unidad} con decimales. Usa un número entero o cambia la unidad a ${itemConDecimal.unidad}.`);
       return;
+    }
+
+    // 11/12/2026 (dueño, error crítico): justo antes de guardar se lee el stock FRESCO de la base (otra PC pudo
+    // sacar lo último). Si algún material no alcanza, no se guarda. El servidor también lo bloquea.
+    const idsAlmacen = [...new Set(items.filter((it) => !it.es_externo && it.product_id != null).map((it) => Number(it.product_id)))];
+    if (idsAlmacen.length > 0) {
+      const { data: frescos, error: errFrescos } = await supabase.from('products').select('id, name, unit, quantity').in('id', idsAlmacen);
+      if (!errFrescos && frescos) {
+        const faltan: string[] = [];
+        for (const p of frescos as any[]) {
+          const pide = items.filter((it) => !it.es_externo && Number(it.product_id) === Number(p.id)).reduce((a, it) => a + (Number(it.cantidad) || 0), 0);
+          const hay = (Number(p.quantity) || 0) + yaGuardadoEnSalida(Number(p.id));
+          if (pide > hay + 0.0001) faltan.push(`• ${p.name}: pides ${numCorto(pide)} ${p.unit || ''}, ${hay > 0 ? `solo hay ${numCorto(hay)}` : 'AGOTADO'}`);
+        }
+        if (faltan.length > 0) {
+          await avisar(`No se puede guardar: no hay stock suficiente.\n\n${faltan.join('\n')}\n\nCorrige la cantidad o quita el material.`);
+          return;
+        }
+      }
     }
 
     // 10/12/2026 (dueño): «agregué una salida, no la vi en la otra PC, la volví a hacer y salió doble».
