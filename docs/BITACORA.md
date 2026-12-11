@@ -7,14 +7,14 @@
 
 ---
 
-## 11/12/2026 - ERROR CRÍTICO: Salidas dejaba sacar productos AGOTADOS — ARREGLADO EN NEGO
+## 11/12/2026 - ERROR CRÍTICO: Salidas dejaba sacar productos AGOTADOS — PUBLICADO EN LOS 3
 - Dueño: *«hay productos agotados y en Salidas igual me deja ingresarlos y guardarlos como si todavía hubiera»*.
 - **Causa doble:** (1) `ModalNuevaSalida.tsx` solo revisaba stock en productos con presentación (tubos/rollos, `factor > 1`); (2) en el servidor `fn_registrar_salida` y `fn_descontar_stock_salida` (la usa `fn_editar_salida`) descontaban aunque no hubiera → stock negativo.
 - **Pantalla:** `excedeStock()` revisa TODOS los productos al agregar, al cambiar la cantidad y con +/−, sumando lo que ya está en la lista; al editar cuenta lo que la salida ya tenía. Antes de guardar lee el stock FRESCO de la base y no guarda si falta.
 - **Servidor:** `servidor/sql/salidas-sin-stock-negativo.sql` agrega el control (RAISE «Stock insuficiente…», se deshace toda la salida). Solo agrega; repetible. Respaldo de las funciones: `/root/backups/siumax-funciones-salida-antes-stock-20261211150454.sql`.
 - **Pruebas en Nego:** servidor 7/7 (agotado, pedir de más, 2 filas que juntas pasan, exacto sí, externo sí, editar de más no, editar hasta lo que hay sí; todo con ROLLBACK, stock intacto). Pantalla 6/6. Ensayo con ROLLBACK OK también en ecosistema y Evicamp.
 - **Ecosistema ya tiene 5 productos en negativo** por esto (17 salidas del 25/11 al 10/12): ARENA DE CUARZO 1/32 (−1), NIPLE 1"x2" INOX (−6), NIPLE 1"x4" INOX (−1), RELÉ ENCAPSULADO 220V (−1), TARUGOS AZUL (−35). NO se tocaron: el dueño decide (ajuste o lote).
-- **Pendiente:** con el OK del dueño, aplicar el SQL en ecosistema y Evicamp (respaldo → real + NOTIFY) y subir el bundle.
+- **Publicado con OK del dueño** (*«subelo a ecosistema y evicamp»*): SQL en ecosistema y Evicamp (respaldos `/root/backups/{ecosistema,postgres}-funciones-salida-antes-stock-20261211164837.sql`; para deshacer, ejecutar ese archivo) y bundle `index-lk_F-lPJ.js` en los 3. Marca verificada (ECO SISTEMAS URH / EVICAMP), 0 errores JS. En ecosistema NO se hizo prueba con ROLLBACK para no saltar números de código de salida; se verificó que las 2 funciones tienen el control.
 
 ## 10/12/2026 (noche) - Lo de otra PC aparece solo + aviso de salida duplicada — PUBLICADO EN LOS 3
 - Pedido del dueño: *«agrego algo en una computadora y en la otra no lo veo; agregué una salida, no la vi, la volví a hacer y al refrescar salió doble»*.
