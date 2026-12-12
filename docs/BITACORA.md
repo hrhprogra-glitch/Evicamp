@@ -7,6 +7,12 @@
 
 ---
 
+## 12/12/2026 - Compras: guardar una lista SIN archivo daba error — ARREGLADO Y PUBLICADO EN LOS 3
+- Dueño (captura en ecosistema): *«No se pudo guardar la lista: null value in column "archivos" of relation "compras" violates not-null constraint»* al no poner archivo o imagen.
+- Causa: `PanelCompras.tsx` mandaba `archivos: null` sin archivo; la columna `compras.archivos` es NOT NULL (default '[]') en las 3 bases. Arreglo: mandar la lista vacía `[]`. Sin SQL.
+- Publicado con OK del dueño (*«súbelo ya, lo necesitan rápido»*): bundle `index-oEMOFUCp.js` en Nego, ecosistema y Evicamp; iconos ECO repuestos. Prueba en Nego: lista guardada sin archivo (`archivos=[]`), 0 errores JS, lista de prueba borrada.
+- Lección: al leer restricciones de una tabla, mirar también NOT NULL con default (la primera revisión filtró `column_default is null` y no lo vio).
+
 ## 11/12/2026 - ERROR CRÍTICO: Salidas dejaba sacar productos AGOTADOS — PUBLICADO EN LOS 3
 - Dueño: *«hay productos agotados y en Salidas igual me deja ingresarlos y guardarlos como si todavía hubiera»*.
 - **Causa doble:** (1) `ModalNuevaSalida.tsx` solo revisaba stock en productos con presentación (tubos/rollos, `factor > 1`); (2) en el servidor `fn_registrar_salida` y `fn_descontar_stock_salida` (la usa `fn_editar_salida`) descontaban aunque no hubiera → stock negativo.

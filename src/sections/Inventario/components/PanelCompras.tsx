@@ -1539,7 +1539,8 @@ Elige "— Sin proveedor —" para sugerir de todos los productos.`);
       const id = compra?.id ?? Date.now();
       const cabecera = {
         provider_id: prov?.id || null, proveedor: prov?.razon_social || null, notas: notas.trim() || null,
-        archivos: archivos.length ? archivos : null,
+        // 12/12/2026 (dueño): sin archivo se manda lista vacía; la base no acepta null («archivos» es NOT NULL).
+        archivos,
       };
       const r1 = compra
         ? await supabase.from('compras').update(cabecera).eq('id', id)
