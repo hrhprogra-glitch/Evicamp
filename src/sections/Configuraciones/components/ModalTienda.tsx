@@ -116,7 +116,7 @@ export const ModalTienda: React.FC<ModalTiendaProps> = ({ tienda, onClose }) => 
               onChange={(e) => setNombre(e.target.value)}
               placeholder="Ej. Tienda Central, Almacén 2..."
               required
-              className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
+              className="w-full px-3 py-2 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
             />
           </div>
 
@@ -132,7 +132,7 @@ export const ModalTienda: React.FC<ModalTiendaProps> = ({ tienda, onClose }) => 
                 onChange={(e) => setCodigo(e.target.value.toUpperCase())}
                 placeholder="Ej. T01, AL02"
                 maxLength={10}
-                className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none uppercase"
+                className="w-full px-3 py-2 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none uppercase"
               />
             </div>
 
@@ -146,7 +146,7 @@ export const ModalTienda: React.FC<ModalTiendaProps> = ({ tienda, onClose }) => 
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
                 placeholder="Ej. 01 2345678"
-                className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
+                className="w-full px-3 py-2 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
               />
             </div>
           </div>
@@ -161,7 +161,7 @@ export const ModalTienda: React.FC<ModalTiendaProps> = ({ tienda, onClose }) => 
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="Ej. 987654321"
-              className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
+              className="w-full px-3 py-2 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
             />
           </div>
 
@@ -175,7 +175,7 @@ export const ModalTienda: React.FC<ModalTiendaProps> = ({ tienda, onClose }) => 
               value={direccion}
               onChange={(e) => setDireccion(e.target.value)}
               placeholder="Ej. Av. Central 123, Mz B Lote 4"
-              className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
+              className="w-full px-3 py-2 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] rounded-none"
             />
           </div>
 

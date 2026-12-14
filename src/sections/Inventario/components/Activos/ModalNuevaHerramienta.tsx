@@ -171,7 +171,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setCodigo(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-nombre')}
                 placeholder="Ej: HER-001"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -184,7 +184,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-categoria')}
                 placeholder="Ej: Taladro Percutor 750W"
                 required
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
@@ -199,7 +199,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setCategoria(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-marca')}
                 placeholder="Ej: Eléctrica"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -211,7 +211,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setMarca(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-modelo')}
                 placeholder="Ej: Bosch"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -223,7 +223,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setModelo(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-serie')}
                 placeholder="Ej: GSB 13 RE"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
@@ -238,7 +238,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setSerie(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-cantidad')}
                 placeholder="Ej: SN-9283748"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -251,7 +251,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setCantidadTotal(parseInt(e.target.value) || 0)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'select-herr-estado')}
                 required
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -261,7 +261,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 value={estado}
                 onChange={(e) => setEstado(e.target.value as any)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-ubicacion')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               >
                 <option value="OPERATIVO">OPERATIVO</option>
                 <option value="EN_MANTENIMIENTO">EN MANTENIMIENTO</option>
@@ -280,7 +280,7 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setUbicacion(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-herr-observaciones')}
                 placeholder="Ej: Estante 3 - Gaveta B"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -292,13 +292,13 @@ export const ModalNuevaHerramienta: React.FC<ModalNuevaHerramientaProps> = ({
                 onChange={(e) => setObservaciones(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'btn-guardar-herramienta')}
                 placeholder="Notas adicionales..."
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
 
           {/* Botones */}
-          <div className="pt-4 border-t-2 border-[var(--color-ink)] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t-2 border-[var(--color-border)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}

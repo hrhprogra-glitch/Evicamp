@@ -168,7 +168,7 @@ export const ModalPrestarHerramienta: React.FC<ModalPrestarHerramientaProps> = (
               value={herramientaId}
               onChange={(e) => setHerramientaId(e.target.value ? Number(e.target.value) : '')}
               onKeyDown={(e) => handleKeyDownEnter(e, 'select-trabajador-prestamo')}
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             >
               <option value="">-- Seleccionar Herramienta --</option>
               {herramientas.map((h) => {
@@ -199,7 +199,7 @@ export const ModalPrestarHerramienta: React.FC<ModalPrestarHerramientaProps> = (
                 if (trab) setTrabajadorNombre(trab.nombre);
               }}
               onKeyDown={(e) => handleKeyDownEnter(e, 'input-cant-prestamo')}
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             >
               <option value="">-- Seleccionar Trabajador --</option>
               {trabajadores.map((t) => (
@@ -222,7 +222,7 @@ export const ModalPrestarHerramienta: React.FC<ModalPrestarHerramientaProps> = (
                 onChange={(e) => setCantidad(e.target.value === '' ? '' : parseInt(e.target.value) || 0)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-fecha-esperada-prestamo')}
                 required
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -233,7 +233,7 @@ export const ModalPrestarHerramienta: React.FC<ModalPrestarHerramientaProps> = (
                 value={fechaEsperada}
                 onChange={(e) => setFechaEsperada(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-notas-prestamo')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
@@ -247,12 +247,12 @@ export const ModalPrestarHerramienta: React.FC<ModalPrestarHerramientaProps> = (
               onChange={(e) => setNotas(e.target.value)}
               onKeyDown={(e) => handleKeyDownEnter(e, 'btn-guardar-prestamo')}
               placeholder="Ej: Para obra en Surco / mantenimiento general"
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             />
           </div>
 
           {/* Botones */}
-          <div className="pt-4 border-t-2 border-[var(--color-ink)] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t-2 border-[var(--color-border)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}

@@ -7,6 +7,12 @@
 
 ---
 
+## 14/12/2026 - Estética: bordes negros en ventanas viejas (Activos, Traspasos, Tiendas) — EN NEGO
+- Dueño (capturas): Editar herramienta, Nuevo vehículo, Registrar mantenimiento y Traspasos tienen «bordes muy negros».
+- Causa: esas ventanas son anteriores al estilo Sobrio y sus campos usan `border-2 border-[var(--color-ink)]` (negro siempre). El estándar (Nueva salida, Compras) es `border-[var(--color-border)]` gris y `focus:border-[var(--color-ink)]` solo en el campo activo.
+- Cambiado: Activos/ModalNuevaHerramienta, ModalNuevoVehiculo, ModalMantenimiento, ModalPrestarHerramienta (campos y línea del pie), ModalHistorialMantenimientos/Prestamos (rejilla de la tabla), ModalTraspaso (campos, pestañas, cajas, tabla, pie) y Configuraciones/ModalTienda. Botones y el borde exterior de la ventana siguen negros (es el estilo). Capturas revisadas en Nego, 0 errores JS.
+- **Pendiente:** OK del dueño para subir a ecosistema y Evicamp.
+
 ## 12/12/2026 - Compras: guardar una lista SIN archivo daba error — ARREGLADO Y PUBLICADO EN LOS 3
 - Dueño (captura en ecosistema): *«No se pudo guardar la lista: null value in column "archivos" of relation "compras" violates not-null constraint»* al no poner archivo o imagen.
 - Causa: `PanelCompras.tsx` mandaba `archivos: null` sin archivo; la columna `compras.archivos` es NOT NULL (default '[]') en las 3 bases. Arreglo: mandar la lista vacía `[]`. Sin SQL.

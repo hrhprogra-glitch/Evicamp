@@ -159,7 +159,7 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
                 if (v && v.kilometraje) setKilometraje(v.kilometraje);
               }}
               onKeyDown={(e) => handleKeyDownEnter(e, 'input-mant-fecha')}
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             >
               <option value="">-- Seleccionar Vehículo --</option>
               {vehiculos.map((v) => (
@@ -180,7 +180,7 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
                 onChange={(e) => setFecha(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'select-mant-tipo')}
                 required
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -190,7 +190,7 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value as any)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-mant-km')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               >
                 <option value="PREVENTIVO">PREVENTIVO (Cambio aceite, filtros, etc.)</option>
                 <option value="CORRECTIVO">CORRECTIVO (Reparación mecánica/eléctrica)</option>
@@ -209,7 +209,7 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
                 onChange={(e) => setKilometraje(e.target.value ? parseInt(e.target.value) : '')}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-mant-costo')}
                 placeholder="Ej: 45000"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -223,7 +223,7 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
                 onChange={(e) => setCosto(e.target.value ? parseFloat(e.target.value) : '')}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-mant-taller')}
                 placeholder="Ej: 350.00"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
@@ -237,7 +237,7 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
               onChange={(e) => setTallerProveedor(e.target.value)}
               onKeyDown={(e) => handleKeyDownEnter(e, 'input-mant-desc')}
               placeholder="Ej: Lubricentro San Jorge / Taller Central"
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             />
           </div>
 
@@ -251,7 +251,7 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
               onKeyDown={(e) => handleKeyDownEnter(e, 'input-mant-obs')}
               placeholder="Ej: Cambio de aceite 10W-40, filtro de aire y pastillas de freno"
               required
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             />
           </div>
 
@@ -264,12 +264,12 @@ export const ModalMantenimiento: React.FC<ModalMantenimientoProps> = ({
               onChange={(e) => setObservaciones(e.target.value)}
               onKeyDown={(e) => handleKeyDownEnter(e, 'btn-guardar-mantenimiento')}
               placeholder="Notas adicionales..."
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             />
           </div>
 
           {/* Botones */}
-          <div className="pt-4 border-t-2 border-[var(--color-ink)] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t-2 border-[var(--color-border)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}

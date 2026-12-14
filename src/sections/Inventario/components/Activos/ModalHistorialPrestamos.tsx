@@ -115,16 +115,16 @@ export const ModalHistorialPrestamos: React.FC<ModalHistorialPrestamosProps> = (
               No hay préstamos registrados para esta herramienta.
             </div>
           ) : (
-            <div className="overflow-x-auto border-2 border-[var(--color-ink)]">
+            <div className="overflow-x-auto border-2 border-[var(--color-border)]">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[var(--color-surface)] border-b-2 border-[var(--color-ink)] font-black uppercase text-[11px]">
+                <thead className="bg-[var(--color-surface)] border-b-2 border-[var(--color-border)] font-black uppercase text-[11px]">
                   <tr>
-                    {!herramienta && <th className="p-2 border-r border-[var(--color-ink)]">Herramienta</th>}
-                    <th className="p-2 border-r border-[var(--color-ink)]">Fecha Préstamo</th>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Trabajador</th>
-                    <th className="p-2 border-r border-[var(--color-ink)] text-center">Cant.</th>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Estado</th>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Devolución</th>
+                    {!herramienta && <th className="p-2 border-r border-[var(--color-border)]">Herramienta</th>}
+                    <th className="p-2 border-r border-[var(--color-border)]">Fecha Préstamo</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Trabajador</th>
+                    <th className="p-2 border-r border-[var(--color-border)] text-center">Cant.</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Estado</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Devolución</th>
                     <th className="p-2 text-right">Acción</th>
                   </tr>
                 </thead>
@@ -134,21 +134,21 @@ export const ModalHistorialPrestamos: React.FC<ModalHistorialPrestamosProps> = (
                     return (
                       <tr key={p.id} className="hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60 transition-colors">
                         {!herramienta && (
-                          <td className="p-2 border-r border-[var(--color-ink)] font-bold">
+                          <td className="p-2 border-r border-[var(--color-border)] font-bold">
                             {p.herramienta?.codigo ? `[${p.herramienta.codigo}] ` : ''}
                             {p.herramienta?.nombre || 'Herramienta'}
                           </td>
                         )}
-                        <td className="p-2 border-r border-[var(--color-ink)]">
+                        <td className="p-2 border-r border-[var(--color-border)]">
                           {new Date(p.fecha_prestamo).toLocaleDateString()}
                         </td>
-                        <td className="p-2 border-r border-[var(--color-ink)] font-bold">
+                        <td className="p-2 border-r border-[var(--color-border)] font-bold">
                           {p.trabajador_nombre}
                         </td>
-                        <td className="p-2 border-r border-[var(--color-ink)] text-center font-black">
+                        <td className="p-2 border-r border-[var(--color-border)] text-center font-black">
                           {p.cantidad}
                         </td>
-                        <td className="p-2 border-r border-[var(--color-ink)]">
+                        <td className="p-2 border-r border-[var(--color-border)]">
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-black uppercase border ${
                               esPrestado
@@ -160,7 +160,7 @@ export const ModalHistorialPrestamos: React.FC<ModalHistorialPrestamosProps> = (
                             {p.estado}
                           </span>
                         </td>
-                        <td className="p-2 border-r border-[var(--color-ink)] text-[11px]">
+                        <td className="p-2 border-r border-[var(--color-border)] text-[11px]">
                           {p.fecha_devolucion
                             ? new Date(p.fecha_devolucion).toLocaleDateString()
                             : p.fecha_esperada_devolucion
@@ -192,7 +192,7 @@ export const ModalHistorialPrestamos: React.FC<ModalHistorialPrestamosProps> = (
         </div>
 
         {/* Pie */}
-        <div className="p-3 border-t-2 border-[var(--color-ink)] bg-[var(--color-surface)] flex justify-end">
+        <div className="p-3 border-t-2 border-[var(--color-border)] bg-[var(--color-surface)] flex justify-end">
           <button
             onClick={onClose}
             className="px-4 py-2 border-2 border-[var(--color-ink)] font-bold uppercase hover:bg-neutral-200 cursor-pointer text-xs"

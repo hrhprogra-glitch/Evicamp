@@ -359,11 +359,11 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
         </div>
 
         {/* Pestañas */}
-        <div className="flex border-b-2 border-[var(--color-ink)] bg-[var(--color-surface)]">
+        <div className="flex border-b-2 border-[var(--color-border)] bg-[var(--color-surface)]">
           <button
             id="tab-nuevo-traspaso"
             onClick={() => setTabActiva('NUEVO')}
-            className={`px-6 py-2.5 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer border-r-2 border-[var(--color-ink)] ${
+            className={`px-6 py-2.5 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer border-r-2 border-[var(--color-border)] ${
               tabActiva === 'NUEVO'
                 ? 'bg-[var(--color-ink)] text-[var(--color-accent)]'
                 : 'hover:bg-[var(--color-bg)] text-[var(--color-muted)]'
@@ -374,7 +374,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
           <button
             id="tab-historial-traspasos"
             onClick={() => setTabActiva('HISTORIAL')}
-            className={`px-6 py-2.5 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer border-r-2 border-[var(--color-ink)] ${
+            className={`px-6 py-2.5 text-xs font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer border-r-2 border-[var(--color-border)] ${
               tabActiva === 'HISTORIAL'
                 ? 'bg-[var(--color-ink)] text-[var(--color-accent)]'
                 : 'hover:bg-[var(--color-bg)] text-[var(--color-muted)]'
@@ -400,7 +400,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
             ) : (
               <div className="space-y-4">
                 {/* Ruta de Origen a Destino */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-[var(--color-surface)] border-2 border-[var(--color-ink)]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-[var(--color-surface)] border-2 border-[var(--color-border)]">
                   <div>
                     <label className="block text-xs font-black uppercase mb-1 text-red-600">
                       Desde (Almacén de Origen / Salida)
@@ -409,7 +409,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
                       id="select-traspaso-origen"
                       value={origenId}
                       onChange={(e) => setOrigenId(Number(e.target.value))}
-                      className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-bg)] font-bold text-xs uppercase focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                      className="w-full px-3 py-2 border-2 border-[var(--color-border)] bg-[var(--color-bg)] font-bold text-xs uppercase focus:outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-accent)]"
                     >
                       {tiendas.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -427,7 +427,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
                       id="select-traspaso-destino"
                       value={destinoId}
                       onChange={(e) => setDestinoId(Number(e.target.value))}
-                      className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-bg)] font-bold text-xs uppercase focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                      className="w-full px-3 py-2 border-2 border-[var(--color-border)] bg-[var(--color-bg)] font-bold text-xs uppercase focus:outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-accent)]"
                     >
                       {tiendas.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -455,7 +455,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
                       }}
                       onFocus={() => setBusquedaAbierta(true)}
                       placeholder="Escribe el nombre del producto, código de barras o variante..."
-                      className="flex-1 min-w-0 px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                      className="flex-1 min-w-0 px-3 py-2 border-2 border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-sans focus:outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-accent)]"
                     />
                     <BotonEscanerCelular
                       id="btn-escaner-traspaso"
@@ -511,7 +511,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
                 </div>
 
                 {/* Tabla de Productos a Traspasar */}
-                <div className="border-2 border-[var(--color-ink)] bg-[var(--color-surface)] overflow-x-auto">
+                <div className="border-2 border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-[var(--color-ink)] text-white">
@@ -546,7 +546,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
                                 max={it.stock_disponible}
                                 value={it.cantidad}
                                 onChange={(e) => handleCantidadChange(idx, e.target.value)}
-                                className="w-20 px-2 py-1 text-center font-bold font-mono border-2 border-[var(--color-ink)] bg-[var(--color-bg)]"
+                                className="w-20 px-2 py-1 text-center font-bold font-mono border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] outline-none bg-[var(--color-bg)]"
                               />
                             </td>
                             <td className="p-2 text-right">
@@ -577,7 +577,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
                       value={notas}
                       onChange={(e) => setNotas(e.target.value)}
                       placeholder="Ej. Reposición de fin de semana, pedido especial..."
-                      className="w-full px-3 py-2 border-2 border-[var(--color-ink)] bg-[var(--color-surface)] text-xs font-sans"
+                      className="w-full px-3 py-2 border-2 border-[var(--color-border)] focus:border-[var(--color-ink)] outline-none bg-[var(--color-surface)] text-xs font-sans"
                     />
                   </div>
 
@@ -597,7 +597,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
                 </div>
 
                 {/* Botón de Confirmación */}
-                <div className="flex justify-end pt-3 border-t-2 border-[var(--color-ink)]">
+                <div className="flex justify-end pt-3 border-t-2 border-[var(--color-border)]">
                   <button
                     type="button"
                     id="btn-confirmar-traspaso"
@@ -620,7 +620,7 @@ export const ModalTraspaso: React.FC<ModalTraspasoProps> = ({ onClose, onTraspas
             )
           ) : (
             /* Tab Historial */
-            <div className="border-2 border-[var(--color-ink)] bg-[var(--color-surface)] overflow-x-auto">
+            <div className="border-2 border-[var(--color-border)] bg-[var(--color-surface)] overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-[var(--color-ink)] text-white">

@@ -88,25 +88,25 @@ export const ModalHistorialMantenimientos: React.FC<ModalHistorialMantenimientos
               No hay mantenimientos registrados para este vehículo.
             </div>
           ) : (
-            <div className="overflow-x-auto border-2 border-[var(--color-ink)]">
+            <div className="overflow-x-auto border-2 border-[var(--color-border)]">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[var(--color-surface)] border-b-2 border-[var(--color-ink)] font-black uppercase text-[11px]">
+                <thead className="bg-[var(--color-surface)] border-b-2 border-[var(--color-border)] font-black uppercase text-[11px]">
                   <tr>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Fecha</th>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Tipo</th>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Km</th>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Costo (S/)</th>
-                    <th className="p-2 border-r border-[var(--color-ink)]">Taller</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Fecha</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Tipo</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Km</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Costo (S/)</th>
+                    <th className="p-2 border-r border-[var(--color-border)]">Taller</th>
                     <th className="p-2">Descripción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-ink)]">
                   {mantenimientos.map((m) => (
                     <tr key={m.id} className="hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60 transition-colors">
-                      <td className="p-2 border-r border-[var(--color-ink)] font-bold whitespace-nowrap">
+                      <td className="p-2 border-r border-[var(--color-border)] font-bold whitespace-nowrap">
                         {m.fecha}
                       </td>
-                      <td className="p-2 border-r border-[var(--color-ink)]">
+                      <td className="p-2 border-r border-[var(--color-border)]">
                         <span
                           className={`inline-block px-1.5 py-0.5 text-[10px] font-black uppercase border ${
                             m.tipo === 'PREVENTIVO'
@@ -117,13 +117,13 @@ export const ModalHistorialMantenimientos: React.FC<ModalHistorialMantenimientos
                           {m.tipo}
                         </span>
                       </td>
-                      <td className="p-2 border-r border-[var(--color-ink)] font-bold">
+                      <td className="p-2 border-r border-[var(--color-border)] font-bold">
                         {m.kilometraje ? `${m.kilometraje.toLocaleString()} km` : '—'}
                       </td>
-                      <td className="p-2 border-r border-[var(--color-ink)] font-black text-right whitespace-nowrap">
+                      <td className="p-2 border-r border-[var(--color-border)] font-black text-right whitespace-nowrap">
                         S/ {Number(m.costo || 0).toFixed(2)}
                       </td>
-                      <td className="p-2 border-r border-[var(--color-ink)] font-medium">
+                      <td className="p-2 border-r border-[var(--color-border)] font-medium">
                         {m.taller_proveedor || '—'}
                       </td>
                       <td className="p-2">
@@ -139,7 +139,7 @@ export const ModalHistorialMantenimientos: React.FC<ModalHistorialMantenimientos
         </div>
 
         {/* Pie */}
-        <div className="p-3 border-t-2 border-[var(--color-ink)] bg-[var(--color-surface)] flex justify-end">
+        <div className="p-3 border-t-2 border-[var(--color-border)] bg-[var(--color-surface)] flex justify-end">
           <button
             onClick={onClose}
             className="px-4 py-2 border-2 border-[var(--color-ink)] font-bold uppercase hover:bg-neutral-200 cursor-pointer text-xs"

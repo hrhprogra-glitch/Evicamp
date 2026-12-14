@@ -185,7 +185,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-marca')}
                 placeholder="Ej: ABC-123"
                 required
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold uppercase focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold uppercase focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -197,7 +197,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 onChange={(e) => setMarca(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-modelo')}
                 placeholder="Ej: Toyota"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
@@ -212,7 +212,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 onChange={(e) => setModelo(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-anio')}
                 placeholder="Ej: Hilux"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -224,7 +224,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 onChange={(e) => setAnio(e.target.value ? parseInt(e.target.value) : '')}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-color')}
                 placeholder="Ej: 2021"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -236,7 +236,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 onChange={(e) => setColor(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-km')}
                 placeholder="Ej: Blanco"
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
@@ -251,7 +251,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 value={kilometraje}
                 onChange={(e) => setKilometraje(e.target.value ? parseInt(e.target.value) : 0)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-soat')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -262,7 +262,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 value={vencimientoSoat}
                 onChange={(e) => setVencimientoSoat(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-rev-tec')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
             <div>
@@ -273,7 +273,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 value={vencimientoRevisionTecnica}
                 onChange={(e) => setVencimientoRevisionTecnica(e.target.value)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'select-veh-conductor')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               />
             </div>
           </div>
@@ -286,7 +286,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 value={trabajadorAsignadoId}
                 onChange={(e) => setTrabajadorAsignadoId(e.target.value ? Number(e.target.value) : '')}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'select-veh-estado')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               >
                 <option value="">-- Sin conductor asignado --</option>
                 {trabajadores.map((t) => (
@@ -303,7 +303,7 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
                 value={estado}
                 onChange={(e) => setEstado(e.target.value as any)}
                 onKeyDown={(e) => handleKeyDownEnter(e, 'input-veh-obs')}
-                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+                className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
               >
                 <option value="OPERATIVO">OPERATIVO</option>
                 <option value="EN_TALLER">EN TALLER</option>
@@ -321,12 +321,12 @@ export const ModalNuevoVehiculo: React.FC<ModalNuevoVehiculoProps> = ({
               onChange={(e) => setObservaciones(e.target.value)}
               onKeyDown={(e) => handleKeyDownEnter(e, 'btn-guardar-vehiculo')}
               placeholder="Notas sobre el vehículo..."
-              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-ink)] p-2 font-bold focus:outline-none focus:bg-[var(--color-surface)]"
+              className="w-full bg-[var(--color-bg)] border-2 border-[var(--color-border)] p-2 font-bold focus:outline-none focus:border-[var(--color-ink)] focus:bg-[var(--color-surface)]"
             />
           </div>
 
           {/* Botones */}
-          <div className="pt-4 border-t-2 border-[var(--color-ink)] flex items-center justify-end gap-3">
+          <div className="pt-4 border-t-2 border-[var(--color-border)] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
