@@ -24,9 +24,13 @@ const CLAVE_CERRADO = 'siuhub_aviso_plan_cerrado';
 export const fechaPe = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : '');
 
 // Estado del plan del cliente (null en Evicamp/SiuMax, que no tienen /suscripcion.json)
+// Sitios propios sin plan de pago: ni se pregunta, así el navegador no muestra el error 404 en rojo
+const SIN_PLAN = /^(www\.)?(ecosistema123\.duckdns\.org|evicamp\.duckdns\.org|nego\.siumax\.duckdns\.org|localhost|127\.0\.0\.1)$/i;
+
 export const useSuscripcion = () => {
   const [plan, setPlan] = useState<Suscripcion | null>(null);
   useEffect(() => {
+    if (SIN_PLAN.test(window.location.hostname)) return;
     const revisar = () => {
       fetch('/suscripcion.json', { cache: 'no-store' })
         .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('json') ? r.json() : null))

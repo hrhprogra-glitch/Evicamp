@@ -99,6 +99,88 @@ export const SideBar: React.FC<SideBarProps> = ({ isOpen, currentView, onNavigat
   const cerrar = useRef(onClose);
   useEffect(() => { cerrar.current = onClose; });
 
+  // === GESTO DE DESLIZAR (solo tablet/celular) ===
+  // Arrastrar el dedo a la derecha abre el menú; a la izquierda lo cierra. El panel sigue al dedo.
+  const asideRef = useRef<HTMLElement>(null);
+  const estadoGesto = useRef({ abierto: isOpen, abrir: onToggle, cerrar: onClose });
+  useEffect(() => { estadoGesto.current = { abierto: isOpen, abrir: onToggle, cerrar: onClose }; });
+  useEffect(() => {
+    const esMovil = () => window.matchMedia('(max-width: 1023px)').matches;
+    // No robar el gesto a tablas o listas que se desplazan de lado, ni a campos de texto/deslizadores
+    const enZonaConScrollLateral = (el: EventTarget | null) => {
+      let n = el as HTMLElement | null;
+      while (n && n !== document.body) {
+        if (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' || n.tagName === 'SELECT') return true;
+        const ox = getComputedStyle(n).overflowX;
+        if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+        n = n.parentElement;
+      }
+      return false;
+    };
+    let ini: { x: number; y: number; t: number; abierto: boolean } | null = null;
+    let modo: 'nada' | 'arrastre' | 'descartado' = 'nada';
+    let ancho = 0;
+    let dxFinal = 0;
+
+    const limpiar = () => {
+      const a = asideRef.current;
+      if (a) { a.style.transform = ''; a.style.transition = ''; }
+    };
+    const onStart = (e: TouchEvent) => {
+      ini = null; modo = 'nada';
+      if (!esMovil() || e.touches.length !== 1) return;
+      const abierto = estadoGesto.current.abierto;
+      if (!abierto) {
+        if (document.querySelector('[role="dialog"]') || document.querySelector('.fixed.inset-0.z-50')) return;
+        if (enZonaConScrollLateral(e.target)) return;
+      }
+      const t = e.touches[0];
+      ini = { x: t.clientX, y: t.clientY, t: Date.now(), abierto };
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!ini || modo === 'descartado') return;
+      const t = e.touches[0];
+      const dx = t.clientX - ini.x, dy = t.clientY - ini.y;
+      if (modo === 'nada') {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        const horizontal = Math.abs(dx) > Math.abs(dy) * 1.5;
+        const sentidoOk = ini.abierto ? dx < 0 : dx > 0;
+        if (!horizontal || !sentidoOk) { modo = 'descartado'; return; }
+        modo = 'arrastre';
+        const a = asideRef.current;
+        ancho = a?.offsetWidth || 260;
+        if (a) a.style.transition = 'none';
+      }
+      if (e.cancelable) e.preventDefault();
+      dxFinal = dx;
+      const a = asideRef.current;
+      if (!a) return;
+      const x = ini.abierto ? Math.min(0, dx) : Math.min(0, -ancho + dx);
+      a.style.transform = `translateX(${x}px)`;
+    };
+    const onEnd = () => {
+      if (!ini || modo !== 'arrastre') { ini = null; modo = 'nada'; return; }
+      const rapido = Math.abs(dxFinal) / Math.max(1, Date.now() - ini.t) > 0.5;
+      const suficiente = Math.abs(dxFinal) > ancho * 0.3 || (rapido && Math.abs(dxFinal) > 40);
+      const estabaAbierto = ini.abierto;
+      ini = null; modo = 'nada';
+      limpiar();
+      if (!suficiente) return;
+      if (estabaAbierto) estadoGesto.current.cerrar();
+      else estadoGesto.current.abrir();
+    };
+    document.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+    document.addEventListener('touchcancel', onEnd);
+    return () => {
+      document.removeEventListener('touchstart', onStart);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onEnd);
+      document.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
+
   const marcarActividad = () => {
     ultimaActividad.current = Date.now();
     setRestante(AUTO_OCULTAR_MS);
@@ -324,6 +406,7 @@ export const SideBar: React.FC<SideBarProps> = ({ isOpen, currentView, onNavigat
 
     {/* En tablet/celular el menú es un panel deslizable sobre el contenido; en escritorio es una columna fija que se expande o contrae */}
     <aside
+      ref={asideRef}
       id="evicamp-sidebar"
       data-sidebar-open={isOpen ? "true" : "false"}
       tabIndex={-1}

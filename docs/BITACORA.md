@@ -7,6 +7,13 @@
 
 ---
 
+## 16/12/2026 - Celular: abrir/cerrar el menú deslizando + sin error 404 de suscripcion.json — EN NEGO
+- Dueño: en el celular quiere arrastrar a la derecha para sacar el menú y a la izquierda para ocultarlo (antes solo con el botón).
+- `src/layout/SideBar.tsx`: gesto táctil (solo < 1024 px). El panel sigue al dedo; se abre o cierra si pasa el 30 % del ancho o si es un movimiento rápido. No roba el gesto en tablas con desplazamiento lateral, campos de texto ni con una ventana abierta. Los movimientos verticales no cuentan.
+- Dueño: le fastidia el error rojo `GET /suscripcion.json 404` en la consola de ecosistema. `src/layout/AvisoSuscripcion.tsx`: no se pide en ecosistema123, evicamp, nego ni localhost (solo lo tienen los clientes del Panel de Control). El navegador no deja ocultar un 404 desde el código, así que la solución es no pedirlo.
+- Prueba en Nego con celular simulado (390x844, toques reales): 6/6 (cerrado → derecha abre; arrastre corto no cierra; izquierda cierra; arrastre corto no abre; vertical no abre); 0 pedidos a suscripcion.json; 0 errores JS.
+- Pendiente: OK del dueño para subir esto Y los bordes del 14/12 a ecosistema y Evicamp.
+
 ## 14/12/2026 - Estética: bordes negros en ventanas viejas (Activos, Traspasos, Tiendas) — EN NEGO
 - Dueño (capturas): Editar herramienta, Nuevo vehículo, Registrar mantenimiento y Traspasos tienen «bordes muy negros».
 - Causa: esas ventanas son anteriores al estilo Sobrio y sus campos usan `border-2 border-[var(--color-ink)]` (negro siempre). El estándar (Nueva salida, Compras) es `border-[var(--color-border)]` gris y `focus:border-[var(--color-ink)]` solo en el campo activo.
