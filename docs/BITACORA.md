@@ -7,6 +7,15 @@
 
 ---
 
+## 17/12/2026 - Celular: TODAS las tablas en tarjetas (fichas) — EN NEGO
+- Dueño preguntó cómo se llama la vista de Clientes en celular (tarjetas/fichas) y pidió («si si quiero») que todas las tablas se vean así.
+- Antes solo Clientes, Trabajadores y Finanzas (caja). No cabían: Cotizaciones, Contratos (min-w 980), Taller (min-w 980), Utilidades, Ajustes › Tiendas y › Usuarios.
+- `utils/tablasMovil.ts`: ahora toma TODAS las `main table` con cabecera, menos Salidas (`#tabla-salidas-lista`, ya tiene su vista) y las marcadas `data-sin-fichas`. Cabeceras vacías se conservan (si no, las etiquetas se corrían).
+- `index.css` (fichas, < 768 px): fila con alto automático (Contratos tenía `h-[79px]` y las fichas se montaban), celdas con 2+ datos en la columna del dato, textos nowrap/truncate se pueden partir.
+- Contratos y Taller: `min-w-[980px]` → `md:min-w-[980px]`.
+- Capturas en Nego (390 px) de 15 vistas: todas en fichas, ancho = pantalla, nada montado; Clientes/Trabajadores/Finanzas igual que antes; 0 errores JS. En PC sin cambios (CSS solo en celular).
+- Pendiente: OK del dueño para ecosistema y Evicamp.
+
 ## 17/12/2026 - Celular: detalle del cliente ordenado — PUBLICADO EN LOS 3
 - Dueño (captura del detalle de «Cliente no registrado» en celular): «ajusta bien esa parte»; los botones Editar / Agregar a un grupo salían de distinto ancho y uno bajo otro.
 - `ModalDetalleCliente.tsx`: en celular los botones van en rejilla de 2 columnas del mismo tamaño (centrados, texto 11px, alto mínimo 44px, pueden partir en 2 líneas) y si el último queda solo ocupa la fila entera; igual en los cuadros del resumen (Deuda, Créditos, Total, Última compra, Viene cada). En PC sin cambios.

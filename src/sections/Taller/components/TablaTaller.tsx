@@ -68,7 +68,7 @@ export const TablaTaller: React.FC<Props> = ({ ordenes, pagina, totalPaginas, on
       />
 
       <div className="w-full overflow-x-auto custom-scrollbar">
-        <div className="min-w-[980px]" id="tabla-ordenes-taller">
+        <div className="md:min-w-[980px]" id="tabla-ordenes-taller">
           {ordenes.length === 0 ? (
             <div className="vacio-sobrio">
               <Wrench size={32} />

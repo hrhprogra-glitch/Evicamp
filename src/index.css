@@ -1484,6 +1484,13 @@ html.sitio-ecosistema[data-theme="dark"] .paginacion-sobria__boton:focus-visible
     white-space: normal !important;
   }
   main table[data-tabla-movil="true"] tbody td:last-child { border-bottom: 0; }
+  /* Filas con alto fijo de la tabla de PC (h-[79px]…): en ficha el alto es el del contenido (si no, se montaban) */
+  main table[data-tabla-movil="true"] tbody tr { height: auto !important; min-height: 0 !important; max-height: none !important; }
+  main table[data-tabla-movil="true"] tbody td { height: auto !important; max-width: 100% !important; }
+  /* Celdas con 2+ datos (título y debajo el detalle): todo en la columna del dato, la etiqueta sola a la izquierda */
+  main table[data-tabla-movil="true"] tbody td:not([colspan]) > * { grid-column: 2; min-width: 0; }
+  /* Textos que en PC no se partían (whitespace-nowrap / truncate): en ficha se pueden partir */
+  main table[data-tabla-movil="true"] tbody td [class*="truncate"], main table[data-tabla-movil="true"] tbody td [class*="whitespace-nowrap"] { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
   main table[data-tabla-movil="true"] tbody td::before {
     content: attr(data-etiqueta-movil);
     display: block;

@@ -1,26 +1,22 @@
-// Corrección puntual de celular para Clientes (y su pestaña Trabajadores) y Finanzas solamente.
-// Pone el texto de cada <th> como etiqueta de su <td> para que esas dos tablas
-// se vean como fichas completas. NO toca Inventario ni las demás sesiones.
+// En celular, las tablas de las secciones se ven como fichas (etiqueta | dato).
+// Pone el texto de cada <th> como etiqueta de su <td>.
 
 const ETIQUETA = 'data-etiqueta-movil';
 const MARCA = 'data-tabla-movil';
 
+// 17/12/2026 (dueño: «sí quiero» todas en tarjetas): TODAS las tablas de las secciones (dentro de <main>) con
+// cabecera se ven como fichas en celular. Se excluyen Salidas (ya tiene su propia vista) y las marcadas data-sin-fichas.
+// Solo cambia en celular (el CSS de fichas está dentro de @media max-width 767px); en PC la tabla queda igual.
 function tablasArregladas(): HTMLTableElement[] {
-  const encontradas = new Set<HTMLTableElement>();
-  const finanzas = document.querySelector<HTMLTableElement>('#tabla-movimientos-caja');
-  if (finanzas) encontradas.add(finanzas);
-  document.querySelectorAll('[data-fila-cliente="true"], [data-fila-trabajador="true"]').forEach((fila) => {
-    const tabla = fila.closest('table');
-    if (tabla) encontradas.add(tabla);
-  });
-  return Array.from(encontradas);
+  return Array.from(document.querySelectorAll<HTMLTableElement>('main table'))
+    .filter((t) => !t.closest('#tabla-salidas-lista') && !t.hasAttribute('data-sin-fichas') && !!t.querySelector('thead th'));
 }
 
 function etiquetarTabla(tabla: HTMLTableElement) {
   const cabeceras = Array.from(tabla.querySelectorAll('thead th'))
-    .map((th) => (th.textContent || '').replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-  if (!cabeceras.length) return;
+    .map((th) => (th.textContent || '').replace(/\s+/g, ' ').trim());
+  // Se guardan también las cabeceras vacías: si se quitaran, las etiquetas se correrían de columna
+  if (!cabeceras.some(Boolean)) return;
 
   tabla.setAttribute(MARCA, 'true');
 

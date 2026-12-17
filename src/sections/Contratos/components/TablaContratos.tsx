@@ -60,7 +60,7 @@ export const TablaContratos: React.FC<TablaContratosProps> = ({
       />
 
       <div className="w-full overflow-x-auto custom-scrollbar">
-        <div className="min-w-[980px]" id="tabla-contratos">
+        <div className="md:min-w-[980px]" id="tabla-contratos">
           {contratos.length === 0 ? (
             <div className="vacio-sobrio">
               <Search size={32} />
