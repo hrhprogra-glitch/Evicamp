@@ -1523,3 +1523,12 @@ html.sitio-ecosistema[data-theme="dark"] .paginacion-sobria__boton:focus-visible
   #btn-pos-header-cliente { padding-left: 6px !important; padding-right: 6px !important; }
   #avisos-caja button { font-size: 11px !important; letter-spacing: 0 !important; }
 }
+
+
+/* "Cargando..." sin parpadeo (dueño 17/12/2026: «cuando entro a una sesión parpadea»).
+   Los datos suelen llegar en ~0,2 s: el aviso de carga queda invisible el primer medio segundo y solo
+   aparece (suave) si de verdad tarda. Así al entrar a una sección no destella una pantalla en blanco. */
+@keyframes carga-diferida { from { opacity: 0; } to { opacity: 1; } }
+.carga-diferida { animation: carga-diferida 0.2s ease-out 0.5s backwards; }
+/* Botones desactivados (ej. flecha de página al inicio): sin animación de entrada; si no, aparecían enteros y luego se aclaraban de golpe (parpadeo). */
+button:disabled, button[aria-disabled="true"] { animation: none !important; }

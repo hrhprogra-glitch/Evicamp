@@ -160,7 +160,7 @@ export const Contratos: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto min-h-0">
         {cargando ? (
-          <div className="p-12 text-center text-[var(--color-muted)] text-xs">Cargando contratos...</div>
+          <div className="carga-diferida p-12 text-center text-[var(--color-muted)] text-xs">Cargando contratos...</div>
         ) : pestana === 'contratos' ? (
           <TablaContratos
             contratos={contratosPaginados}

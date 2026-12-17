@@ -220,7 +220,7 @@ export const FormularioEmpresa: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 gap-4">
+      <div className="carga-diferida flex flex-col items-center justify-center p-12 gap-4">
         <div className="w-8 h-8 border-4 border-[var(--color-border)] border-t-[var(--color-ink)] animate-spin rounded-full"></div>
         <span className="text-[12px] font-black text-[var(--color-ink)] uppercase tracking-widest font-mono">Cargando...</span>
       </div>

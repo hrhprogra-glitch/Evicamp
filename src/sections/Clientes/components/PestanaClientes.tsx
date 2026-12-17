@@ -12,6 +12,7 @@ import { formatearMonto } from '../../../utils/formato';
 
 interface Props {
   clientes: Cliente[];
+  cargando?: boolean;                      // primera carga: no mostrar «Todavía no hay clientes» (parpadeaba al entrar)
   fiados: Fiado[];
   grupos?: GrupoClientes[];                // para mostrar (y buscar) el grupo de cada cliente
   onNuevo: () => void;
@@ -42,7 +43,7 @@ export const resumenDeCliente = (cliente: Cliente, fiados: Fiado[]) => {
   return { deuda, ultimo, creditos: suyos.length, tieneVencido };
 };
 
-export const PestanaClientes: React.FC<Props> = ({ clientes, fiados, grupos = [], onNuevo, onAbrir, onEditar, onEliminar, idPestana }) => {
+export const PestanaClientes: React.FC<Props> = ({ clientes, cargando = false, fiados, grupos = [], onNuevo, onAbrir, onEditar, onEliminar, idPestana }) => {
   const [busqueda, setBusqueda] = useState('');
   const [filtro, setFiltro] = useState<'TODOS' | 'CON_DEUDA' | 'SIN_DEUDA'>('TODOS');
   const [orden, setOrden] = useState<'RECIENTES' | 'A-Z' | 'DEUDA'>('RECIENTES');
@@ -350,7 +351,8 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, fiados, grupos = []
 
       {/* TABLA: SIN SCROLL VERTICAL INTERNO (el scroll lo maneja la ventana general) */}
       <div className="w-full overflow-x-auto custom-scrollbar">
-        <table className="w-full text-left border-collapse">
+        {/* data-tabla-movil desde el inicio: en celular sin la barra negra de títulos aunque todavía no lleguen filas (parpadeaba) */}
+        <table data-tabla-movil="true" className="w-full text-left border-collapse">
           <thead className="tabla-cabecera sticky top-0 z-10">
             <tr className="uppercase text-[11px] font-black tracking-widest">
               {/* DNI/RUC, teléfono, plazo y dirección se ven SIEMPRE */}
@@ -449,7 +451,7 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, fiados, grupos = []
             )) : (
               <tr>
                 <td colSpan={9}>
-                  <div className="vacio-sobrio"><Search size={32} />{clientes.length ? 'No se encontraron clientes con esos parámetros.' : 'Todavía no hay clientes registrados.'}</div>
+                  {cargando && !clientes.length ? <div className="min-h-[200px]" /> : <div className="vacio-sobrio"><Search size={32} />{clientes.length ? 'No se encontraron clientes con esos parámetros.' : 'Todavía no hay clientes registrados.'}</div>}
                 </td>
               </tr>
             )}

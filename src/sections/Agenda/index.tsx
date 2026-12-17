@@ -379,7 +379,7 @@ export const Agenda: React.FC<{ onIrAPagos?: () => void }> = ({ onIrAPagos }) =>
 
       <div className="flex-1 overflow-y-auto">
         {loading ? (
-          <div className="p-12 text-center text-xs text-[var(--color-muted)] uppercase">
+          <div className="carga-diferida p-12 text-center text-xs text-[var(--color-muted)] uppercase">
             Cargando agenda...
           </div>
         ) : (

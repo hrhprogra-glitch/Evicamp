@@ -175,7 +175,8 @@ export const PestanaTrabajadores: React.FC<Props> = ({ idPestana, pedirNuevo }) 
       {/* TABLA, como la de Clientes */}
       <div className="tabla-marco flex flex-col">
         <div className="w-full overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left border-collapse">
+          {/* data-tabla-movil desde el inicio: en celular sin la barra negra de títulos aunque todavía no lleguen filas (parpadeaba) */}
+        <table data-tabla-movil="true" className="w-full text-left border-collapse">
             <thead className="tabla-cabecera sticky top-0 z-10">
               <tr className="uppercase text-[11px] font-black tracking-widest">
                 <th className="py-3 sm:py-4 px-3 sm:px-4 sm:pl-6 border-r border-white/20">Trabajador</th>

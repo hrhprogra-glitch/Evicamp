@@ -101,7 +101,7 @@ export const Cotizaciones: React.FC<Props> = ({ onNavigatePOS, pedirNueva = 0 })
       />
       <div className="pb-6">
         {cargando ? (
-          <div className="p-12 text-center text-[var(--color-muted)] text-sm">Cargando cotizaciones…</div>
+          <div className="carga-diferida p-12 text-center text-[var(--color-muted)] text-sm">Cargando cotizaciones…</div>
         ) : (
           <TablaCotizaciones
             cotizaciones={paginadas}

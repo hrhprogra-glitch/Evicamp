@@ -7,6 +7,15 @@
 
 ---
 
+## 17/12/2026 - «Cuando entro a una sesión parpadea» — EN NEGO
+- Grabado cuadro por cuadro (screencast) en Nego: al entrar, 7 secciones mostraban "Cargando..." ~0,1-0,25 s (Clientes y Utilidades con un velo blanco borroso a pantalla completa). No había recargas automáticas (useCambiosEn no se dispara al entrar).
+- Arreglo: clase `.carga-diferida` (index.css): el aviso de carga queda invisible el primer 0,5 s y solo aparece si de verdad tarda. Puesta en los avisos de Clientes, Conteos, Utilidades, ModalDetalleTicket, Agenda, Encargos (Cotizaciones), Contratos y Ajustes (FormularioEmpresa).
+- Clientes: mientras carga ya no dice «Todavía no hay clientes» (prop `cargando`), y las tablas de Clientes/Trabajadores llevan `data-tabla-movil` desde el inicio (en celular no asoma la barra negra de títulos sin filas).
+- Salto pequeño: los botones desactivados (`disabled` o `aria-disabled`, ej. flechas de página) no tienen animación de entrada (aparecían enteros y se aclaraban de golpe).
+- Medido: 0 saltos al terminar animaciones; aviso de carga con opacidad 0 en Clientes/Agenda/Utilidades; cuadros de Clientes sin destello; 0 errores JS.
+- Para secciones nuevas: poner `carga-diferida` en el aviso de "Cargando".
+- Pendiente: OK del dueño para ecosistema y Evicamp.
+
 ## 17/12/2026 - Celular: botón de limpiar filtros chico en todas las secciones — PUBLICADO EN LOS 3
 - Dueño: «si» (arreglarlo también en las demás secciones).
 - En celular la fila de filtros era `grid grid-cols-2` y el botón de limpiar ocupaba media fila. Ahora: `flex flex-wrap` y, solo en celular (`max-sm:`), los filtros crecen (`flex-1`, base 40 %) y el botón (marcado con la clase `boton-limpiar`) queda de su tamaño. En PC no cambia.
