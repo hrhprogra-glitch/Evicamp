@@ -17,7 +17,8 @@
 - **Cobrar:** interruptor de impresión 64x36 en celular (`ModalCobro.tsx`).
 - Pruebas (Nego con el bundle local inyectado, escrituras bloqueadas, una foto falsa solo en pantalla): 390/360/320 px sin nada fuera, 0 errores JS, 0 escrituras; PC 1366 comparada píxel a píxel con lo publicado: igual salvo el logo animado y una fracción de píxel en la ventana Cliente (no visible ni ampliada). `tsc -b` OK.
 - Publicado con el flujo del dueño («súbelo a nego y luego a evicamp y ecosistema»): Nego verificado en vivo en celular, luego ecosistema y Evicamp; iconos de ECO repuestos; los 3 en **`index-CQv8GphF.js` / `index-FGGp6nmE.css`**, marca OK (ecosistema: ECO SISTEMAS URH, icono y manifiesto propios), 0 errores JS. Sin SQL ni push.
-- Siguiente en el orden del menú: **Encargos**.
+- 17/12, a pedido del dueño («súbelo a evicamp y ecosistema y github… voy a continuar en otra compu»): Evicamp y ecosistema re-verificados en **index-CQv8GphF.js** (0 errores, marca de ECO OK) y **push de la rama `fase-11-sunat`** a GitHub con todo lo del 17/12 (Clientes y Caja en celular, app 1.2.28, login sin 406, memoria). `main` no se tocó (sigue como en noviembre, igual que en los push anteriores).
+- Siguiente en el orden del menú: **Encargos** (en la otra PC: `git checkout fase-11-sunat` + `git pull`).
 
 ## 17/12/2026 (otra PC) - Error 406 en fn_login (consola) — ARREGLADO Y PUBLICADO EN LOS 3
 - Dueño pegó: `/rest/v1/rpc/fn_login: Failed to load resource: 406 (Not Acceptable)` y pidió arreglarlo.

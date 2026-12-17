@@ -2056,4 +2056,5 @@
 - *«Descargué la app para PC de negosiumax y se instaló el panel de control, eso está mal»*: era el link viejo guardado en la PC. Aprobó (*«si»*) el arreglo en la app (1.2.28: links viejos pasan solos a Nego, «nego» funciona, el Panel se rechaza).
 - Pegó el error 406 de `fn_login` y pidió *«arréglalo»*: era la consola al poner una clave incorrecta (o sesión vencida). Arreglado y publicado en los 3.
 - **Caja:** eligió **Lista compacta** (una columna, foto chica, + grande) y además ticket con botones grandes, cabecera más baja, quitar los atajos de teclado y el interruptor de impresión grande. Se le reenviaron las preguntas porque se confundió la primera vez. Publicado en los 3 (Nego primero).
+- *«Antes voy a continuar en otra compu: súbelo a evicamp y ecosistema y github con la memoria»*: los 3 sitios verificados y push de `fase-11-sunat`. Pidió un mensaje para saber dónde quedamos en la otra PC.
 - Orden de las secciones en celular: se sigue el menú (Caja, Encargos, Agenda, Salidas, Contratos, Taller, Inventario, Conteos, Finanzas, Utilidades, Ajustes); Clientes ya está.
