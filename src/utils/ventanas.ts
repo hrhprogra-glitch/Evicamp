@@ -223,6 +223,14 @@ export const recordarSeleccionEnVentanas = (fallbackRestaurar?: () => void) => {
     const guardado = enVentana.get(v);
     const el = guardado ? destino(guardado, v) : null;
     const objetivo = el || primeroDe(v);
+    // Pantalla táctil + campo de escribir: NO enfocar el campo (abriría el teclado y tecladoTactil.ts le quita el foco,
+    // esto se lo devolvía y así sin parar: el campo «parpadeaba», dueño 17/12/2026). El foco queda en la ventana misma.
+    const esCampo = objetivo instanceof HTMLTextAreaElement || (objetivo instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'range', 'color', 'file'].includes(objetivo.type));
+    if (esCampo && window.matchMedia('(pointer: coarse)').matches) {
+      if (!v.hasAttribute('tabindex')) v.setAttribute('tabindex', '-1');
+      v.focus({ preventScroll: true });
+      return;
+    }
     objetivo?.focus();
   };
   const luego = (ms = 0) => setTimeout(() => { if (!estaImprimiendo() && hayVentanaAbierta()) asegurarEnVentana(); }, ms);

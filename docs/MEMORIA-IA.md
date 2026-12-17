@@ -25,6 +25,7 @@
 - **Borroso:** una animación con `forwards` deja `transform`/`opacity` pegados; el navegador dibuja ese bloque como imagen y en celular el texto se ve borroso (peor si empezó con `scale(0.98)`). Usar siempre `backwards` en animaciones de entrada (`AGY_ANIMACIONES_GLOBALES` y `.aparecer` en index.css).
 - **Título:** en celular el nombre de la sección lo pone la barra de arriba (App.tsx, con icono). El icono + título de la cabecera de cada sección va con `hidden lg:flex`.
 - **Tablas en celular:** solo se vuelven fichas las que agrega `utils/tablasMovil.ts` (Clientes, Trabajadores, Finanzas). Dentro de cada celda la ficha es una rejilla de 2 columnas (etiqueta | dato): si una celda tiene 2 cosas sueltas (nombre + cargo), envolverlas en un `div`.
+- **Foco en celular:** `utils/tecladoTactil.ts` (quita el foco a campos no tocados) y `utils/ventanas.ts` (devuelve el foco a la ventana abierta) se pelean: ya causaron «Maximum call stack» y un campo que parpadeaba. En táctil, ventanas.ts enfoca la ventana misma, no un campo. Probar siempre en celular simulado contando eventos focusin.
 - **Gesto del menú:** Chrome usa «deslizar de lado» para volver atrás. Frenar el gesto (`preventDefault`) desde el PRIMER movimiento, no ignorar el gesto solo porque empieza sobre un campo, y probar con un dedo simulado (pasos de 4 px y curva), no con saltos grandes.
 
 ## 10/12/2026 — «Lo agregué y no aparece» = la pantalla no se recargaba, no faltaba el dato
