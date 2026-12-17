@@ -326,7 +326,7 @@ export const TablaFiadosAgrupados: React.FC<Props> = ({ clientes, onView }) => {
             </div>
           )}
         </div>
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto max-sm:[&>*:not(.boton-limpiar)]:flex-1 max-sm:[&>*:not(.boton-limpiar)]:basis-[40%] max-sm:[&>*:not(.boton-limpiar)]:min-w-0">
           <select id="filtro-estado-fiados" value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value as any)}
             onKeyDown={teclasFiltro(searchTerm ? 'btn-borrar-buscador-fiados' : 'buscador-global-fiados', 'filtro-orden-fiados')} className="filtro-sobrio w-full sm:w-auto">
             <option value="ACTIVOS">DEUDORES</option>
@@ -339,7 +339,7 @@ export const TablaFiadosAgrupados: React.FC<Props> = ({ clientes, onView }) => {
             <option value="ALFABETICO">ALFABÉTICO</option>
           </select>
           <button id="btn-limpiar-filtros-fiados" type="button" onClick={limpiarFiltros} onKeyDown={teclasFiltro('filtro-orden-fiados', 'btn-pag-ant-fiados-arriba')}
-            className="limpiar-sobrio" title={hayFiltrosActivos ? 'Limpiar todos los filtros' : 'Sin filtros'}>
+            className="limpiar-sobrio boton-limpiar" title={hayFiltrosActivos ? 'Limpiar todos los filtros' : 'Sin filtros'}>
             <FilterX size={16} />
           </button>
         </div>

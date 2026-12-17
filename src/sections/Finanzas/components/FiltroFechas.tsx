@@ -84,7 +84,7 @@ export const FiltroFechas: React.FC<Props> = ({ onFilter, onLimpiar }) => {
   );
 
   return (
-    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+    <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto max-sm:[&>*:not(.boton-limpiar)]:flex-1 max-sm:[&>*:not(.boton-limpiar)]:basis-[40%] max-sm:[&>*:not(.boton-limpiar)]:min-w-0">
       {fecha('filtro-fecha-desde-finanzas', desde, setDesde, lastDateDesdeRef, 'Desde (fecha de apertura)', 'buscador-historial-cajas', 'filtro-fecha-hasta-finanzas')}
       {fecha('filtro-fecha-hasta-finanzas', hasta, setHasta, lastDateHastaRef, 'Hasta (fecha de apertura)', 'filtro-fecha-desde-finanzas', 'btn-limpiar-fechas-finanzas')}
       <button
@@ -92,7 +92,7 @@ export const FiltroFechas: React.FC<Props> = ({ onFilter, onLimpiar }) => {
         type="button"
         onClick={limpiarFiltros}
         onKeyDown={teclas('filtro-fecha-hasta-finanzas', null)}
-        className="limpiar-sobrio"
+        className="limpiar-sobrio boton-limpiar"
         title="Limpiar todos los filtros"
       >
         <FilterX size={16} />

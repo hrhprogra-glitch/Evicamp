@@ -1169,7 +1169,7 @@ export const Finanzas: React.FC<{ pestanas?: React.ReactNode }> = ({ pestanas })
                   </div>
                 )}
                </div>
-               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+               <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto max-sm:[&>*:not(.boton-limpiar)]:flex-1 max-sm:[&>*:not(.boton-limpiar)]:basis-[40%] max-sm:[&>*:not(.boton-limpiar)]:min-w-0">
                <select
                  id="filtro-categoria-finanzas"
                  value={filtroCategoria}
@@ -1266,7 +1266,7 @@ export const Finanzas: React.FC<{ pestanas?: React.ReactNode }> = ({ pestanas })
                  <option value="CON_DEUDA">CON DEUDA</option>
                  <option value="SIN_DEUDA">SIN DEUDA</option>
                </select>
-               <button id="btn-limpiar-filtros-finanzas" type="button" title="Limpiar todos los filtros" className="limpiar-sobrio"
+               <button id="btn-limpiar-filtros-finanzas" type="button" title="Limpiar todos los filtros" className="limpiar-sobrio boton-limpiar"
                  onClick={() => { setSearchTerm(''); setFiltroCategoria('TODOS'); setFiltroEstado('TODOS'); setFiltroDeuda('TODOS'); document.getElementById('buscador-finanzas')?.focus(); }}
                  onKeyDown={(e) => {
                    if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); document.getElementById('filtro-deuda-finanzas')?.focus(); }

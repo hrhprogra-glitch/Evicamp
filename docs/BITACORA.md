@@ -7,6 +7,13 @@
 
 ---
 
+## 17/12/2026 - Celular: botón de limpiar filtros chico en todas las secciones — EN NEGO
+- Dueño: «si» (arreglarlo también en las demás secciones).
+- En celular la fila de filtros era `grid grid-cols-2` y el botón de limpiar ocupaba media fila. Ahora: `flex flex-wrap` y, solo en celular (`max-sm:`), los filtros crecen (`flex-1`, base 40 %) y el botón (marcado con la clase `boton-limpiar`) queda de su tamaño. En PC no cambia.
+- Aplicado en Salidas, Inventario, Conteos, Finanzas (historial de cajas + filtro de fechas), Utilidades y Clientes › Créditos. Ajustes › Usuarios y Contratos no tienen botón de limpiar (no se tocaron).
+- Prueba Nego (360 px): el botón mide 50 px en las 6 secciones; capturas OK; 0 errores JS.
+- Pendiente: OK del dueño para ecosistema y Evicamp.
+
 ## 17/12/2026 - ERROR «Maximum call stack size exceeded» al enfocar (táctil) — PUBLICADO EN LOS 3
 - Dueño pegó la consola (bundle index-D6SH9Bxc): ciclo infinito onFocus ↔ focusin.
 - Causa: `utils/tecladoTactil.ts` (en pantallas táctiles quita el foco a un campo que no tocaste, para que no se abra el teclado) hacía `blur()` en focusin; después el `onFocus={select()}` de React (ej. `input-cantidad-lote` de Ingreso de stock, enfocado solo con setTimeout) volvía a enfocar → blur → select → … Reproducido en Nego (43 vueltas y el error).

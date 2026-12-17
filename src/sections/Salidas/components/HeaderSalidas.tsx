@@ -187,7 +187,7 @@ export const HeaderSalidas: React.FC<HeaderSalidasProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto shrink-0">
+        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto max-sm:[&>*:not(.boton-limpiar)]:flex-1 max-sm:[&>*:not(.boton-limpiar)]:basis-[40%] max-sm:[&>*:not(.boton-limpiar)]:min-w-0 shrink-0">
           <select
             id="filtro-tipo-salidas"
             value={filtroTipo}
@@ -229,7 +229,7 @@ export const HeaderSalidas: React.FC<HeaderSalidasProps> = ({
               type="button"
               onClick={() => onFiltroFechaChange('')}
               title="Ver salidas de todos los días"
-              className="limpiar-sobrio"
+              className="limpiar-sobrio boton-limpiar"
             >
               <FilterX size={16} />
             </button>

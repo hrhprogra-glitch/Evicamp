@@ -198,7 +198,7 @@ export const FiltrosInventario: React.FC<Props> = ({
       </div>
 
       {/* BLOQUE DE FILTROS Y ORDENAMIENTO (A la derecha) */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+      <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto max-sm:[&>*:not(.boton-limpiar)]:flex-1 max-sm:[&>*:not(.boton-limpiar)]:basis-[40%] max-sm:[&>*:not(.boton-limpiar)]:min-w-0">
         
         {/* SELECT CATEGORÍA */}
         <select 
@@ -329,7 +329,7 @@ export const FiltrosInventario: React.FC<Props> = ({
             }
           }}
           title="Limpiar todos los filtros"
-          className="h-11 sm:h-14 px-4 flex items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg-2)] text-[var(--color-muted)] hover:bg-[var(--color-ink)] hover:text-white hover:border-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)] transition-all cursor-pointer"
+          className="boton-limpiar h-11 sm:h-14 px-4 flex items-center justify-center border border-[var(--color-border)] bg-[var(--color-bg-2)] text-[var(--color-muted)] hover:bg-[var(--color-ink)] hover:text-white hover:border-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)] transition-all cursor-pointer"
         >
           <FilterX size={16} />
         </button>

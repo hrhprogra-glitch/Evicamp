@@ -141,7 +141,7 @@ export const FiltrosConteos: React.FC<Props> = ({
         />
       </div>
 
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+      <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto max-sm:[&>*:not(.boton-limpiar)]:flex-1 max-sm:[&>*:not(.boton-limpiar)]:basis-[40%] max-sm:[&>*:not(.boton-limpiar)]:min-w-0">
         <select id="filtro-motivo-conteos" value={filtroMotivo} onChange={(e) => setFiltroMotivo(e.target.value)}
           onKeyDown={teclas(searchQuery ? 'btn-borrar-buscador-conteos' : 'buscador-global-conteos', 'filtro-orden-conteos')} className="filtro-sobrio w-full sm:w-auto">
           <option value="">TODOS LOS MOTIVOS</option>
@@ -185,7 +185,7 @@ export const FiltrosConteos: React.FC<Props> = ({
         />
 
         <button id="btn-limpiar-filtros-conteos" type="button" onClick={onClearFilters}
-          onKeyDown={teclas('filtro-fecha-conteos', null)} className="limpiar-sobrio"
+          onKeyDown={teclas('filtro-fecha-conteos', null)} className="limpiar-sobrio boton-limpiar"
           title={hasActiveFilters ? 'Limpiar todos los filtros' : 'Sin filtros'}>
           <FilterX size={16} />
         </button>

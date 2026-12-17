@@ -424,7 +424,7 @@ export const TablaAnalisisProductos: React.FC<Props> = ({ datos, fechaInicio, fe
           />
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto max-sm:[&>*:not(.boton-limpiar)]:flex-1 max-sm:[&>*:not(.boton-limpiar)]:basis-[40%] max-sm:[&>*:not(.boton-limpiar)]:min-w-0">
           <select
             id="filtro-categoria-utilidades"
             value={filtroCat} 
@@ -607,7 +607,7 @@ export const TablaAnalisisProductos: React.FC<Props> = ({ datos, fechaInicio, fe
                 focusPaginacionUtilidades();
               }
             }}
-            className="limpiar-sobrio"
+            className="limpiar-sobrio boton-limpiar"
             title={hayFiltrosActivos ? "Limpiar todos los filtros" : "Sin filtros"}
           >
             <FilterX size={16} />
