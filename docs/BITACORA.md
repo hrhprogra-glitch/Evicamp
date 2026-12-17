@@ -7,6 +7,13 @@
 
 ---
 
+## 17/12/2026 - Celular: todo se veía borroso + botón de limpiar filtros enorme en Clientes — EN NEGO
+- Dueño (capturas de Trabajadores, Nuevo trabajador y Clientes): «estoy viendo todo borroso»; el limpiador de filtros de Clientes es muy grande.
+- Causa del borroso: `index.css` (AGY_ANIMACIONES_GLOBALES) animaba tablas, ventanas y botones con `forwards`: al terminar quedaban con transform/opacidad pegados (verificado: la tabla tenía `matrix(1,0,0,1,0,0)` para siempre) y el navegador los dibujaba como imagen. Las ventanas encima empezaban con `scale(0.98)`. Cambiadas las 4 a `backwards` (igual se ven entrar).
+- Limpiar filtros: en celular, Clientes usa `grid-cols-[1fr_1fr_auto]` (2 filtros + botón chico en una fila) y Trabajadores `grid-cols-[1fr_auto]`. Otras secciones tienen el mismo `grid-cols-2` (Salidas, Inventario, Conteos, Contratos, Finanzas, Ajustes › Usuarios, Utilidades, Créditos): no se tocaron (el dueño pidió Clientes).
+- Prueba Nego: la tabla ya no tiene la animación pegada (fill=backwards), capturas nítidas, 0 errores JS.
+- Pendiente: OK del dueño para ecosistema y Evicamp.
+
 ## 17/12/2026 - Celular: título vistoso, Clientes ordenado y Trabajadores en fichas — PUBLICADO EN LOS 3
 - Dueño (capturas de Clientes y Trabajadores en celular): título de arriba más vistoso; acomodar pestañas y botones; la tabla de Trabajadores no se ve completa (la de Clientes sí).
 - `App.tsx` (barra superior, solo < lg): alto 12, icono de la sección (de MENU_SECCIONES) en cuadro de color de acento + nombre blanco text-sm.

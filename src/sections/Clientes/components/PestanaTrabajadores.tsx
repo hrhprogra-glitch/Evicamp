@@ -157,7 +157,8 @@ export const PestanaTrabajadores: React.FC<Props> = ({ idPestana, pedirNuevo }) 
             </div>
           )}
         </div>
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+        {/* En celular: el filtro y el botón de limpiar (chico, solo el icono) en UNA fila */}
+        <div className="grid grid-cols-[1fr_auto] sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
           <select id="filtro-trabajadores" value={filtro} onChange={(e) => setFiltro(e.target.value as typeof filtro)} onKeyDown={teclasBarra('filtro-trabajadores')} className="filtro-sobrio w-full sm:w-auto">
             <option value="ACTIVOS">ACTIVOS</option>
             <option value="INACTIVOS">DESACTIVADOS</option>

@@ -812,6 +812,8 @@ html[data-theme="bosque"] {
 
 
 /* AGY_ANIMACIONES_GLOBALES */
+/* backwards (no forwards): al terminar la animación el elemento vuelve a ser normal. Con forwards se quedaba con
+   transform/opacidad pegados y el navegador lo dibujaba como imagen: en celular el texto se veía BORROSO (dueño 17/12/2026). */
 /* ==========================================================================
    ANIMACIONES DE ENTRADA GLOBALES (EFECTO PREMIUM / DINÁMICO)
    Solicitado: Ventanas flotantes, tablas, y botones de secciones.
@@ -819,10 +821,10 @@ html[data-theme="bosque"] {
 
 /* 1. Ventanas Flotantes (Backdrop y Contenedor) */
 div[role="dialog"] {
-  animation: agy-fade-in 0.2s ease-out forwards;
+  animation: agy-fade-in 0.2s ease-out backwards;
 }
 div[role="dialog"] > div {
-  animation: agy-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: agy-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 /* 2. Tablas y Listas de datos */
@@ -830,7 +832,7 @@ table,
 .grid-cols-1.divide-y-2,
 .overflow-x-auto > table,
 .overflow-y-auto > div.grid {
-  animation: agy-fade-slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: agy-fade-slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 /* 3. Botones de todas las secciones (excluyendo ventanas flotantes) */
@@ -838,7 +840,7 @@ table,
 body *:not(.fixed) > button,
 section button,
 nav button {
-  animation: agy-fade-in 0.5s ease-out forwards;
+  animation: agy-fade-in 0.5s ease-out backwards;
 }
 /* Evitar que botones dentro del modal vuelvan a animarse si el selector de arriba los pesca por accidente */
 .fixed button {

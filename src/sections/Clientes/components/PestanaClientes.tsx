@@ -323,7 +323,8 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, fiados, grupos = []
             </div>
           )}
         </div>
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
+        {/* En celular: los 2 filtros y el botón de limpiar (chico, solo el icono) en UNA fila */}
+        <div className="grid grid-cols-[1fr_1fr_auto] sm:flex sm:flex-wrap items-center gap-2 w-full xl:w-auto">
         <select id="filtro-deuda-clientes" value={filtro} onChange={(e) => { setFiltro(e.target.value as typeof filtro); setPagina(1); }} onKeyDown={teclasBarra('filtro-deuda-clientes')} className={claseSelect}>
           <option value="TODOS">TODOS</option>
           <option value="CON_DEUDA">CON DEUDA</option>
