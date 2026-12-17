@@ -304,7 +304,8 @@ export const ModalDetalleCliente: React.FC<Props> = ({ cliente, fiados, onClose,
         <CuerpoVentana>
           {/* DATOS Y BOTONES */}
           <BarraFiltros>
-            <div className="flex flex-wrap gap-2">
+            {/* En celular: botones en 2 columnas del mismo tamaño (antes quedaban de distinto ancho, uno bajo otro) */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto [&>button]:justify-center [&>button]:min-w-0 max-sm:[&>button]:px-2 max-sm:[&>button]:text-[11px] max-sm:[&>button]:tracking-wider max-sm:[&>button]:h-auto max-sm:[&>button]:min-h-[44px] max-sm:[&>button]:py-2 max-sm:[&>button]:text-center max-sm:[&>button:last-child:nth-child(odd)]:col-span-2">
               <button id={BOTONES[0]} type="button" onClick={() => onEditar(cliente)} className={claseBotonBarra(false)}><Edit size={14} /> Editar</button>
               {conComercio && <button id="btn-detalle-cliente-cuenta" type="button" onClick={() => onEstadoCuenta(cliente)} className={claseBotonBarra(false)}><BookOpen size={14} /> Estado de cuenta</button>}
               <button id="btn-detalle-cliente-grupo" type="button" onClick={() => onGrupo(cliente)} className={claseBotonBarra(false)}>
@@ -334,7 +335,7 @@ export const ModalDetalleCliente: React.FC<Props> = ({ cliente, fiados, onClose,
 
           {conComercio && (<>
           {/* RESUMEN MEJORADO CON COMPRAS */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2 shrink-0" id="resumen-detalle-cliente">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2 shrink-0 max-md:[&>*:last-child:nth-child(odd)]:col-span-2" id="resumen-detalle-cliente">
             {[
               ['Deuda actual', soles(resumen.deuda), resumen.deuda > 0.05 ? 'text-[var(--color-danger)]' : 'text-[var(--color-ink)]'],
               ['Créditos', String(creditos.length), 'text-[var(--color-ink)]'],
