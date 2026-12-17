@@ -190,8 +190,11 @@ export const PestanaTrabajadores: React.FC<Props> = ({ idPestana, pedirNuevo }) 
                 <tr key={t.id} role="button" tabIndex={0} data-row="true" data-fila-trabajador="true" data-trabajador-id={t.id}
                   onClick={() => abrir(t)} onKeyDown={teclasFila(t)} className="tabla-fila cursor-pointer">
                   <td className="py-3 sm:py-4 px-3 sm:px-4 sm:pl-6">
-                    <span className={`font-black uppercase text-base ${t.estado === 'INACTIVO' ? 'text-[var(--color-muted)] line-through' : 'text-[var(--color-ink)]'}`}>{t.nombre}</span>
-                    {t.cargo && <span className="block text-xs text-[var(--color-muted)] mt-0.5 normal-case">{t.cargo}</span>}
+                    {/* Nombre y cargo juntos (en celular la celda es una ficha de 2 columnas: etiqueta | dato) */}
+                    <div className="min-w-0">
+                      <span className={`font-black uppercase text-base ${t.estado === 'INACTIVO' ? 'text-[var(--color-muted)] line-through' : 'text-[var(--color-ink)]'}`}>{t.nombre}</span>
+                      {t.cargo && <span className="block text-xs text-[var(--color-muted)] mt-0.5 normal-case">{t.cargo}</span>}
+                    </div>
                   </td>
                   <td className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{t.dni || <span className="text-[var(--color-subtle)]">—</span>}</td>
                   <td className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{t.telefono || <span className="text-[var(--color-subtle)]">—</span>}</td>

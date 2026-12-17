@@ -1,4 +1,4 @@
-// Corrección puntual de celular para Clientes y Finanzas solamente.
+// Corrección puntual de celular para Clientes (y su pestaña Trabajadores) y Finanzas solamente.
 // Pone el texto de cada <th> como etiqueta de su <td> para que esas dos tablas
 // se vean como fichas completas. NO toca Inventario ni las demás sesiones.
 
@@ -9,7 +9,7 @@ function tablasArregladas(): HTMLTableElement[] {
   const encontradas = new Set<HTMLTableElement>();
   const finanzas = document.querySelector<HTMLTableElement>('#tabla-movimientos-caja');
   if (finanzas) encontradas.add(finanzas);
-  document.querySelectorAll('[data-fila-cliente="true"]').forEach((fila) => {
+  document.querySelectorAll('[data-fila-cliente="true"], [data-fila-trabajador="true"]').forEach((fila) => {
     const tabla = fila.closest('table');
     if (tabla) encontradas.add(tabla);
   });

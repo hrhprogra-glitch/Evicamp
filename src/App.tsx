@@ -387,6 +387,8 @@ export const App: React.FC = () => {
     if (window.innerWidth < 1024) setIsSidebarOpen(false);
   }
 
+  const IconoSeccion = MENU_SECCIONES.flatMap((g) => g.items).find((i) => i.id === vista)?.icon;
+
   return (
     <SesionProvider empleado={empleado}>
     <AlertaYape />
@@ -409,7 +411,7 @@ export const App: React.FC = () => {
         <BarraConexion />
 
         {/* BARRA SUPERIOR SOLO EN TABLET/CELULAR: en esas pantallas el menú está oculto y este botón lo abre */}
-        <header className="lg:hidden shrink-0 h-11 grid grid-cols-[auto_1fr_auto] items-center px-2 bg-[var(--color-ink)] border-b-2 border-[var(--color-accent)] font-mono">
+        <header className="lg:hidden shrink-0 h-12 grid grid-cols-[auto_1fr_auto] items-center px-2 bg-[var(--color-ink)] border-b-2 border-[var(--color-accent)] font-mono">
           <button
             onClick={toggleSidebar}
             aria-label="Abrir menú de sesiones"
@@ -419,9 +421,17 @@ export const App: React.FC = () => {
             <Menu size={18} />
             <span className="text-xs font-black uppercase tracking-widest">Menú</span>
           </button>
-          <span className="text-xs font-black uppercase tracking-[0.15em] text-[var(--color-accent)] text-center truncate px-2">
-            {NOMBRES_SESIONES[vista] || vista}
-          </span>
+          {/* Título de la sección (en celular la cabecera de cada sección no lo repite): icono + nombre bien visible */}
+          <div className="flex items-center justify-center gap-2 min-w-0 px-2">
+            {IconoSeccion && (
+              <span className="w-7 h-7 flex items-center justify-center bg-[var(--color-accent)] text-[var(--color-ink)] shrink-0" aria-hidden="true">
+                <IconoSeccion size={16} strokeWidth={2.5} />
+              </span>
+            )}
+            <span className="text-sm font-black uppercase tracking-[0.2em] text-white truncate">
+              {NOMBRES_SESIONES[vista] || vista}
+            </span>
+          </div>
           <div className="w-[76px]" aria-hidden="true" />
         </header>
 

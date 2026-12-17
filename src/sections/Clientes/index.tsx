@@ -736,7 +736,7 @@ if (fiaData) {
       
       {/* CABECERA (como Inventario): título, pestañas sobrias y "Nuevo cliente" a la derecha */}
       <div className="bg-[var(--color-bg)] border-b-2 border-[var(--color-ink)] px-3 sm:px-4 lg:px-6 py-4 sm:py-6 flex flex-wrap justify-between items-center gap-4 shrink-0">
-      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 lg:gap-8 min-w-0 max-w-full">
+      <div className="flex flex-col md:flex-row items-start md:items-center gap-4 lg:gap-8 min-w-0 max-w-full w-full md:w-auto">
         {/* En celular/tablet el nombre ya está en la barra de arriba (junto a MENÚ): no repetirlo */}
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           <div className="w-10 h-10 bg-[var(--color-accent-bg)] border-2 border-[var(--color-accent)] flex items-center justify-center shadow-[4px_4px_0_0_var(--color-accent)] rounded-none shrink-0">
@@ -776,7 +776,7 @@ if (fiaData) {
       </div>
       </div>
       {pestana === 'CLIENTES' && (
-        <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0 w-full sm:w-auto">
           <button id="btn-nuevo-cliente" type="button" onClick={() => abrirFicha(null)}
             style={{ '--icono': 'var(--color-accent-shadow)' } as React.CSSProperties}
             onKeyDown={(e) => {
@@ -785,7 +785,7 @@ if (fiaData) {
               else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); document.getElementById('buscador-clientes')?.focus(); }
               else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); const pest = document.getElementById(pestanas.find((p) => p.id === pestana)?.boton || ''); if (pest && pest.getBoundingClientRect().bottom <= e.currentTarget.getBoundingClientRect().top) pest.focus(); }
             }}
-            className="boton-cabecera px-3 sm:px-4 lg:px-6 py-3 lg:py-4 font-black text-[10px] lg:text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer rounded-none flex-1 sm:flex-initial">
+            className="boton-cabecera px-3 sm:px-4 lg:px-6 py-3 lg:py-4 font-black text-[10px] lg:text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer rounded-none flex-1 sm:flex-initial whitespace-nowrap">
             <UserPlus size={16} /> Nuevo cliente
           </button>
           <button id="btn-ver-grupos" type="button" onClick={() => setVerListaGrupos(true)}
@@ -796,13 +796,13 @@ if (fiaData) {
               else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); const pest = document.getElementById(pestanas.find((p) => p.id === pestana)?.boton || ''); if (pest && pest.getBoundingClientRect().bottom <= e.currentTarget.getBoundingClientRect().top) pest.focus(); }
               else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); }
             }}
-            className="boton-cabecera px-3 sm:px-4 lg:px-6 py-3 lg:py-4 font-black text-[10px] lg:text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer rounded-none flex-1 sm:flex-initial">
+            className="boton-cabecera px-3 sm:px-4 lg:px-6 py-3 lg:py-4 font-black text-[10px] lg:text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer rounded-none flex-1 sm:flex-initial whitespace-nowrap">
             <Users size={16} /> Grupos ({grupos.length})
           </button>
         </div>
       )}
       {pestana === 'TRABAJADORES' && (
-        <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0 w-full sm:w-auto">
           <button id="btn-nuevo-trabajador" type="button" onClick={() => setPedirNuevoTrabajador((n) => n + 1)}
             style={{ '--icono': 'var(--color-accent-shadow)' } as React.CSSProperties}
             onKeyDown={(e) => {
@@ -811,7 +811,7 @@ if (fiaData) {
               else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); document.getElementById('buscador-trabajadores')?.focus(); }
               else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); const pest = document.getElementById('tab-clientes-trabajadores'); if (pest && pest.getBoundingClientRect().bottom <= e.currentTarget.getBoundingClientRect().top) pest.focus(); }
             }}
-            className="boton-cabecera px-3 sm:px-4 lg:px-6 py-3 lg:py-4 font-black text-[10px] lg:text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer rounded-none flex-1 sm:flex-initial">
+            className="boton-cabecera px-3 sm:px-4 lg:px-6 py-3 lg:py-4 font-black text-[10px] lg:text-xs uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer rounded-none flex-1 sm:flex-initial whitespace-nowrap">
             <HardHat size={16} /> Nuevo trabajador
           </button>
         </div>
