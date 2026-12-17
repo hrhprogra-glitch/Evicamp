@@ -7,6 +7,13 @@
 
 ---
 
+## 17/12/2026 - Celular: revisión de todas las ventanas + ventanas a pantalla completa — EN NEGO
+- Dueño: que todas las ventanas con el parpadeo se arreglen y luego mejorar cómo se ven las ventanas flotantes en celular.
+- Barrido automático en celular (todas las secciones y pestañas, botones de "nuevo/ingresar/registrar…" y la primera fila de cada lista): 67 aperturas (45 + 22 de pestañas de Inventario), todas con 0-4 eventos de foco, 0 errores JS. El arreglo de ventanas.ts cubre todas (es la pieza común).
+- Dueño eligió «Pantalla completa» (AskUserQuestion). `index.css` (@media max-width 639px, solo CSS, sin tocar componentes): el velo `.fixed.inset-0:has(> .ventana-sobria)` sin margen ni blur y alineado abajo; la ventana a todo el ancho con max-height = alto de pantalla (las largas llenan, las cortas quedan pegadas abajo; las de alto fijo h-[..] van a alto completo); cabecera más baja (título máx. 2 líneas si no lleva icono adentro, subtítulo 1 línea recortado antes de la X); pie = último hijo con botones: botones repartidos (flex 1 1 40%, 2 por fila máx.) y margen para la barra del celular.
+- Revisado con capturas (8 ventanas en celular y en PC 1366): en PC sin cambios. Barrido otra vez: 45/45, 0 errores.
+- Pendiente: OK del dueño para ecosistema y Evicamp.
+
 ## 17/12/2026 - Celular: el campo «Nombre» de las ventanas parpadeaba — PUBLICADO EN LOS 3
 - Dueño (captura de Nuevo trabajador): «sigue parpadeando el nombre».
 - Medido en Nego (celular simulado): 607 entradas/salidas de foco en 3 s en `trab-nombre`. Ciclo entre dos piezas: `tecladoTactil.ts` quita el foco al campo (para no abrir el teclado) → el foco queda en body → `ventanas.ts` (asegurarEnVentana) lo devuelve al primer campo → … Antes del arreglo del 17/12 (setTimeout en tecladoTactil) este ciclo daba «Maximum call stack»; después quedó como parpadeo.

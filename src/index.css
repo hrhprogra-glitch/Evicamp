@@ -1532,3 +1532,79 @@ html.sitio-ecosistema[data-theme="dark"] .paginacion-sobria__boton:focus-visible
 .carga-diferida { animation: carga-diferida 0.2s ease-out 0.5s backwards; }
 /* Botones desactivados (ej. flecha de página al inicio): sin animación de entrada; si no, aparecían enteros y luego se aclaraban de golpe (parpadeo). */
 button:disabled, button[aria-disabled="true"] { animation: none !important; }
+
+/* ==========================================================================
+   VENTANAS EN CELULAR: PANTALLA COMPLETA (dueño 17/12/2026, eligió «Pantalla completa»)
+   Solo < 640 px. En PC/tablet las ventanas siguen flotando igual.
+   - La ventana ocupa todo el ancho, sin margen ni fondo borroso alrededor. Las largas llenan la pantalla;
+     las cortas (ej. elegir caja) quedan pegadas abajo.
+   - Cabecera más baja: título en máximo 2 líneas, la explicación en 1 línea.
+   - Botones del pie: reparten el ancho por igual (2 por fila como máximo).
+   ========================================================================== */
+@media (max-width: 639px) {
+  .fixed.inset-0:has(> .ventana-sobria) {
+    padding: 0 !important;
+    align-items: flex-end !important;
+    justify-content: stretch !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .fixed.inset-0 > .ventana-sobria {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: var(--alto-pantalla) !important;
+    margin: 0 !important;
+    border-width: 2px 0 0 0 !important;
+  }
+  /* Las que tenían alto fijo (h-[85vh], h-full…) llenan la pantalla */
+  .fixed.inset-0 > .ventana-sobria:is([class*=" h-["], [class^="h-["], [class*=" h-full"], [class*=" h-screen"]) {
+    height: var(--alto-pantalla) !important;
+  }
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera {
+    padding: 0.6rem 0.75rem !important;
+    gap: 0.5rem !important;
+  }
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera__icono,
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera__titulo > svg:first-child {
+    width: 2rem !important; height: 2rem !important;
+  }
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera h2,
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera h3,
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera__titulo { font-size: 0.8rem !important; }
+  /* Máximo 2 líneas, solo en títulos de texto (los que llevan el icono adentro se quedan en fila) */
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera :is(h2, h3, .ventana-cabecera__titulo):not(:has(> svg)) {
+    display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* El texto de la cabecera se recorta antes de llegar a la X (no se monta encima) */
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera > :first-child,
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera > :first-child > div,
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera > :first-child > div > div { min-width: 0 !important; overflow: hidden; }
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera > :first-child { flex: 1 1 auto; }
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera__subtitulo,
+  .fixed.inset-0 > .ventana-sobria .ventana-cabecera p {
+    font-size: 10px !important;
+    white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+    max-width: 100%;
+  }
+  /* PIE: el último bloque de la ventana con botones (no la zona que se desplaza) */
+  .fixed.inset-0 > .ventana-sobria > :last-child:not(:first-child):not([class*="overflow-y-auto"]):has(button) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: stretch !important;
+    gap: 0.5rem !important;
+    padding: 0.6rem 0.75rem max(0.6rem, env(safe-area-inset-bottom)) !important;
+    overflow: visible !important;
+  }
+  .fixed.inset-0 > .ventana-sobria > :last-child:not(:first-child):not([class*="overflow-y-auto"]):has(button) > :is(button, div:has(> button)) {
+    flex: 1 1 40% !important;
+    min-width: 0 !important;
+  }
+  .fixed.inset-0 > .ventana-sobria > :last-child:not(:first-child):not([class*="overflow-y-auto"]):has(button) > div:has(> button) {
+    display: flex !important; gap: 0.5rem !important; flex-wrap: wrap !important;
+  }
+  .fixed.inset-0 > .ventana-sobria > :last-child:not(:first-child):not([class*="overflow-y-auto"]):has(button) button {
+    flex: 1 1 40% !important;
+    justify-content: center !important;
+    min-height: 2.75rem;
+  }
+}
