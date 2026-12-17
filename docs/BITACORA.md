@@ -7,6 +7,14 @@
 
 ---
 
+## 17/12/2026 (otra PC) - App de escritorio 1.2.28: ya no abre el Panel de Control — PUBLICADA (canal SiuMax)
+- Dueño: «descargué la app para PC de negosiumax y se instaló el panel de control, eso está mal».
+- Causa: el instalador publicado está bien (genérico, `destino.json` con url null; comprobado por su hash 22889548…). El problema era `%APPDATA%/SiuMax/config.json` de la PC: guardaba `https://siumax.duckdns.org` desde octubre (entonces era el sitio de pruebas; desde el 06/11 es el Panel). Reinstalar NO borra esa configuración, así que no preguntó el link. Además «Cambiar link…» con «nego» armaba `nego.nego.siumax…` (no existe).
+- En esta PC se cambió config.json a Nego (copia: `config.json.antes-20261217`).
+- `escritorio/main.js` (con OK del dueño): si el link guardado es siumax / panel.siumax / comerc.siumax / servic.siumax, pasa solo a `https://nego.siumax.duckdns.org` (solo instalador genérico; los fijos como Evicamp no se tocan); escribir «nego» lleva a Nego; el link del Panel se rechaza con aviso. La impresión de tickets NO se tocó.
+- Prueba con Electron simulado (config en carpeta temporal): 13/13, también con el main.js extraído del instalador. Instalador revisado por dentro: 1.2.28, SiuMax, canal siumax.duckdns.org/actualizaciones, destino genérico.
+- Publicado: respaldo previo del canal y del instalador 1.2.27 en `/root/backups/escritorio-siumax-1.2.27-20261217/`; `publicar-actualizacion-escritorio.cjs` → canal SiuMax `latest.yml` 1.2.28 (200), descarga de Nego actualizada. Canal de ecosistema sin cambios (1.2.27). Las apps instaladas (también Evicamp) se actualizan solas; Evicamp sigue con su link.
+
 ## 17/12/2026 (otra PC) - Celular por sección: CLIENTES (tarjeta compacta) — PUBLICADO EN LOS 3
 - Dueño: «vamos a mejorar el apartado móvil, por sesión; primero Clientes y así con el resto». Revisión en celular (390 px) con capturas: cada cliente ocupaba ~250 px (8 renglones casi siempre «—»), pestañas en 2 filas, flechas de página 32 px, descuentos rápidos 30x23 px, título de Grupos cortado («GRUPOS D…»).
 - Dueño eligió (AskUserQuestion): tarjeta **Compacta** + pestañas en 1 fila + botones más grandes + título de Grupos + Trabajadores igual.

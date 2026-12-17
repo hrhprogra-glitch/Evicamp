@@ -2052,3 +2052,5 @@
 - Pidió revisar también la memoria; se corrigieron recuerdos viejos (ECO ya trabaja en ecosistema123).
 - *«Vamos a mejorar el apartado móvil, iremos por sesión, primero el cliente y así pasamos con el resto.»*
 - **Clientes:** eligió la tarjeta **Compacta** (nombre y deuda arriba, solo los datos que hay, botones al costado) y además pestañas en 1 fila, botones más grandes para el dedo, título de Grupos completo y Trabajadores con la misma tarjeta. En PC no cambia nada.
+- Publicar Clientes: *«sí siempre súbelo a nego y luego a evicamp y ecosistema»* (dio la clave de root; se guardó solo en .env.vps).
+- *«Descargué la app para PC de negosiumax y se instaló el panel de control, eso está mal»*: era el link viejo guardado en la PC. Aprobó (*«si»*) el arreglo en la app (1.2.28: links viejos pasan solos a Nego, «nego» funciona, el Panel se rechaza).

@@ -34,6 +34,19 @@ const DESTINO_FIJO = (() => {
   }
 })();
 const urlNegocio = () => (DESTINO_FIJO ? DESTINO_FIJO.url : leerConfig().url || null);
+
+// 17/12/2026: links que ya NO son un negocio. siumax.duckdns.org fue el sitio de pruebas hasta el 06/11/2026 y
+// ahora es el Panel de Control; comerc./servic.siumax se borraron el 13/11/2026. Una PC que guardó uno de esos
+// abría el Panel (o nada): se pasa sola al sistema de pruebas actual, Nego.
+const LINK_PRUEBAS = 'https://nego.siumax.duckdns.org';
+const LINK_VIEJO = /^https?:\/\/(www\.)?(siumax|panel\.siumax|comerc\.siumax|servic\.siumax)\.duckdns\.org\/?$/i;
+const corregirLinkViejo = () => {
+  const guardado = leerConfig().url;
+  if (guardado && LINK_VIEJO.test(guardado)) {
+    guardarConfig({ url: LINK_PRUEBAS });
+    console.log(`Link viejo ${guardado} -> ${LINK_PRUEBAS}`);
+  }
+};
 const origenNegocio = () => {
   const u = urlNegocio();
   return u ? new URL(u).origin : null;
@@ -262,6 +275,8 @@ ipcMain.handle('reintentar', () => cargarSistema());
 ipcMain.handle('configurar', async (_e, texto) => {
   let valor = String(texto || '').trim().toLowerCase();
   if (!valor) return { ok: false, motivo: 'Escribe el link de tu negocio.' };
+  // «nego» es el sistema de pruebas (antes armaba nego.nego.siumax…, que no existe)
+  if (valor === 'nego' || valor === 'nego.siumax.duckdns.org') valor = LINK_PRUEBAS;
   if (!/^https?:\/\//.test(valor)) {
     if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(valor)) {
       return { ok: false, motivo: 'Link inválido: usa solo letras minúsculas, números y guiones.' };
@@ -271,6 +286,9 @@ ipcMain.handle('configurar', async (_e, texto) => {
   let url;
   try { url = new URL(valor); } catch { return { ok: false, motivo: 'Link inválido.' }; }
   if (url.protocol !== 'https:') return { ok: false, motivo: 'El link debe empezar con https://' };
+  if (LINK_VIEJO.test(url.origin)) {
+    return { ok: false, motivo: 'Ese link es el Panel de Control de SiuMax (o uno que ya no existe), no un negocio. Para el sistema de pruebas escribe: nego' };
+  }
   try {
     const r = await fetch(`${url.origin}/manifest.json`, { cache: 'no-store' });
     const manifiesto = r.ok ? await r.json() : null;
@@ -401,6 +419,7 @@ app.whenReady().then(() => {
   // Un instalador de cliente trae su link fijo; se guarda también en la configuración para que,
   // al actualizarse con la versión genérica, la app siga abriendo el mismo negocio.
   if (DESTINO_FIJO && leerConfig().url !== DESTINO_FIJO.url) guardarConfig({ url: DESTINO_FIJO.url });
+  if (!DESTINO_FIJO) corregirLinkViejo();
   crearVentana();
   construirMenu();
   configurarActualizaciones();
