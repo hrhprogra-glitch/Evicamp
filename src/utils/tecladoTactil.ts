@@ -33,6 +33,7 @@ export const instalarProteccionTecladoTactil = () => {
   let ultimoToque = 0;
   let ultimoObjetivoTocado: EventTarget | null = null;
   let ultimaTecla = 0;
+  let ultimoQuitado: { el: Element | null; t: number } = { el: null, t: 0 };
 
   const alTocar = (e: PointerEvent | TouchEvent) => {
     ultimoToque = Date.now();
@@ -56,6 +57,15 @@ export const instalarProteccionTecladoTactil = () => {
     if (fueTocado(el)) return;
     // Teclado físico o control remoto: el usuario está navegando con teclas, se respeta el foco
     if (Date.now() - ultimaTecla < MARGEN_INTERACCION_MS) return;
+    // Sin ciclo: si una pantalla vuelve a enfocar el campo justo al quitarle el foco (p. ej. onFocus → select(),
+    // como Ingreso de stock), quitar el foco otra vez al instante creaba un ciclo infinito
+    // ("Maximum call stack size exceeded", dueño 17/12/2026). La segunda vez se quita un momento después.
+    const ahora = Date.now();
+    if (ultimoQuitado.el === el && ahora - ultimoQuitado.t < 300) {
+      setTimeout(() => { if (document.activeElement === el && !fueTocado(el as HTMLElement)) (el as HTMLElement).blur(); }, 0);
+      return;
+    }
+    ultimoQuitado = { el, t: ahora };
     el.blur();
   };
 

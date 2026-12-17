@@ -7,12 +7,19 @@
 
 ---
 
-## 17/12/2026 - Celular: todo se veía borroso + botón de limpiar filtros enorme en Clientes — EN NEGO
+## 17/12/2026 - ERROR «Maximum call stack size exceeded» al enfocar (táctil) — PUBLICADO EN LOS 3
+- Dueño pegó la consola (bundle index-D6SH9Bxc): ciclo infinito onFocus ↔ focusin.
+- Causa: `utils/tecladoTactil.ts` (en pantallas táctiles quita el foco a un campo que no tocaste, para que no se abra el teclado) hacía `blur()` en focusin; después el `onFocus={select()}` de React (ej. `input-cantidad-lote` de Ingreso de stock, enfocado solo con setTimeout) volvía a enfocar → blur → select → … Reproducido en Nego (43 vueltas y el error).
+- Arreglo: si el mismo campo se vuelve a enfocar dentro de 300 ms después de quitarle el foco, el segundo blur se hace con setTimeout 0 (no en la misma pila). Sigue sin abrir el teclado. Repro: 2 vueltas, 0 errores; Ingreso de stock en celular en Nego: 0 errores.
+- Lección: nunca hacer blur/focus síncrono dentro de un focusin global sin protección contra reentrada.
+- Publicado con OK («si subelo»): los 3 en index-DPhb7Mkp.js; marca OK, iconos repuestos.
+
+## 17/12/2026 - Celular: todo se veía borroso + botón de limpiar filtros enorme en Clientes — PUBLICADO EN LOS 3
 - Dueño (capturas de Trabajadores, Nuevo trabajador y Clientes): «estoy viendo todo borroso»; el limpiador de filtros de Clientes es muy grande.
 - Causa del borroso: `index.css` (AGY_ANIMACIONES_GLOBALES) animaba tablas, ventanas y botones con `forwards`: al terminar quedaban con transform/opacidad pegados (verificado: la tabla tenía `matrix(1,0,0,1,0,0)` para siempre) y el navegador los dibujaba como imagen. Las ventanas encima empezaban con `scale(0.98)`. Cambiadas las 4 a `backwards` (igual se ven entrar).
 - Limpiar filtros: en celular, Clientes usa `grid-cols-[1fr_1fr_auto]` (2 filtros + botón chico en una fila) y Trabajadores `grid-cols-[1fr_auto]`. Otras secciones tienen el mismo `grid-cols-2` (Salidas, Inventario, Conteos, Contratos, Finanzas, Ajustes › Usuarios, Utilidades, Créditos): no se tocaron (el dueño pidió Clientes).
 - Prueba Nego: la tabla ya no tiene la animación pegada (fill=backwards), capturas nítidas, 0 errores JS.
-- Pendiente: OK del dueño para ecosistema y Evicamp.
+- 17/12 con OK («si subelo»): publicado en los 3 junto con el arreglo del ciclo de foco (entrada de arriba).
 
 ## 17/12/2026 - Celular: título vistoso, Clientes ordenado y Trabajadores en fichas — PUBLICADO EN LOS 3
 - Dueño (capturas de Clientes y Trabajadores en celular): título de arriba más vistoso; acomodar pestañas y botones; la tabla de Trabajadores no se ve completa (la de Clientes sí).
