@@ -370,9 +370,11 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, cargando = false, f
           <tbody className="text-sm font-bold divide-y-2 divide-[var(--color-border)] border-b-2 border-[var(--color-border)]">
             {visibles.length ? visibles.map(({ c, grupo, deuda, ultimo, tieneVencido }) => (
               <tr key={c.id} role="button" tabIndex={0} data-row="true" data-fila-cliente="true" data-cliente-id={c.id}
+                data-ficha-compacta="true"
                 onClick={() => onAbrir(c)} onKeyDown={teclasFila(c)}
                 className="tabla-fila cursor-pointer">
-                <td className="py-3 sm:py-4 px-3 sm:px-4 sm:pl-6">
+                {/* data-compacta / data-corto / data-vacio: solo para la tarjeta compacta del celular (index.css); en PC no cambian nada */}
+                <td data-compacta="nombre" className="py-3 sm:py-4 px-3 sm:px-4 sm:pl-6">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-black text-[var(--color-ink)] uppercase text-base">{c.nombre}</span>
                     {c.esMayorista && (
@@ -388,7 +390,7 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, cargando = false, f
                   </div>
                   {c.referencia && <span className="block text-xs text-[var(--color-muted)] mt-0.5 normal-case">{c.referencia}</span>}
                 </td>
-                <td data-col="grupo" className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">
+                <td data-col="grupo" data-compacta="info" data-vacio={grupo ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">
                   {grupo ? (
                     <span data-grupo-cliente="true" className="inline-block px-2 py-0.5 text-[11px] font-black uppercase border border-[var(--color-info)] text-[var(--color-info)] bg-[var(--color-info-bg)]">
                       {grupo}
@@ -397,14 +399,14 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, cargando = false, f
                     <span className="text-[var(--color-subtle)]">—</span>
                   )}
                 </td>
-                <td data-col="documento" className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">
+                <td data-col="documento" data-compacta="info" data-vacio={c.dni || c.ruc ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">
                   {c.dni || c.ruc ? (<>
                     {c.dni && <span className="block"><span className="text-[11px] text-[var(--color-muted)]">DNI</span> {c.dni}</span>}
                     {c.ruc && <span className="block"><span className="text-[11px] text-[var(--color-muted)]">RUC</span> {c.ruc}</span>}
                   </>) : <span className="text-[var(--color-subtle)]">—</span>}
                 </td>
-                <td data-col="telefono" className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{c.telefono || <span className="text-[var(--color-subtle)]">—</span>}</td>
-                <td data-col="plazo" className="py-3 sm:py-4 px-3 sm:px-4 text-center whitespace-nowrap">
+                <td data-col="telefono" data-compacta="info" data-corto="Tel." data-vacio={c.telefono ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{c.telefono || <span className="text-[var(--color-subtle)]">—</span>}</td>
+                <td data-col="plazo" data-compacta="info" data-corto="Plazo" data-vacio={c.diasPlazo != null ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-center whitespace-nowrap">
                   {c.diasPlazo != null ? (
                     <span className="inline-block px-2.5 py-1 text-xs font-black uppercase border border-[var(--color-info)] text-[var(--color-info)] bg-[var(--color-info-bg)]">
                       {c.diasPlazo} días
@@ -413,7 +415,7 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, cargando = false, f
                     <span className="text-[var(--color-subtle)] font-bold">—</span>
                   )}
                 </td>
-                <td data-col="direccion" className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] max-w-[240px]">
+                <td data-col="direccion" data-compacta="linea" data-vacio={c.direccion || c.ubicacion ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] max-w-[240px]">
                   <span className="flex items-center gap-2 min-w-0">
                     <span className="truncate" title={c.direccion || ''}>{c.direccion || <span className="text-[var(--color-subtle)]">—</span>}</span>
                     {c.ubicacion && (
@@ -424,7 +426,7 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, cargando = false, f
                     )}
                   </span>
                 </td>
-                <td className="py-3 sm:py-4 px-3 sm:px-4 text-right whitespace-nowrap">
+                <td data-compacta="deuda" className="py-3 sm:py-4 px-3 sm:px-4 text-right whitespace-nowrap">
                   <span className={`font-black ${deuda > 0.05 ? 'text-[var(--color-danger)]' : 'text-[var(--color-subtle)]'}`}>S/ {formatearMonto(deuda)}</span>
                   {tieneVencido && (
                     <span className="block text-[10px] font-black text-[var(--color-danger)] uppercase tracking-wider">
@@ -432,8 +434,8 @@ export const PestanaClientes: React.FC<Props> = ({ clientes, cargando = false, f
                     </span>
                   )}
                 </td>
-                <td className="py-3 sm:py-4 px-3 sm:px-4 text-center text-[var(--color-muted)] whitespace-nowrap">{fecha(ultimo)}</td>
-                <td className="py-3 sm:py-4 px-2 sm:px-4 sm:pr-6">
+                <td data-compacta="info" data-corto="Últ. crédito" data-vacio={ultimo ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-center text-[var(--color-muted)] whitespace-nowrap">{fecha(ultimo)}</td>
+                <td data-compacta="acciones" className="py-3 sm:py-4 px-2 sm:px-4 sm:pr-6">
                   <div className="flex items-center justify-center gap-2">
                     <button data-accion-cliente="editar" tabIndex={-1} title="Editar cliente"
                       onClick={(e) => { e.stopPropagation(); onEditar(c); }}

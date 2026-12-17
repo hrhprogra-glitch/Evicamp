@@ -1512,6 +1512,105 @@ html.sitio-ecosistema[data-theme="dark"] .paginacion-sobria__boton:focus-visible
   main table[data-tabla-movil="true"] tbody td button { max-width: 100%; }
 }
 
+/* --------------------------------------------------------------------------
+   CELULAR — TARJETA COMPACTA (17/12/2026, dueño eligió «Compacta» para Clientes y Trabajadores).
+   Filas con data-ficha-compacta: arriba el nombre y la deuda; debajo, en una línea, solo los datos que
+   SÍ tiene (data-vacio oculta los «—») y los botones a la derecha; la dirección en su propia línea.
+   Celdas: data-compacta = nombre | deuda | info | linea | acciones; data-corto = etiqueta corta.
+   Solo < 768 px; en PC la tabla queda igual.
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0;
+    padding: 0.6rem 0.7rem;
+  }
+  /* Salto de línea después del nombre y la deuda */
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"]::after {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+    height: 0;
+  }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td {
+    display: block !important;
+    width: auto;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.35;
+  }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td::before { content: none; display: none !important; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-corto]::before {
+    content: attr(data-corto);
+    display: inline !important;
+    margin-right: 0.3rem;
+    font-size: 9px !important;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-vacio="true"] { display: none !important; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="nombre"] { order: 1; flex: 1 1 0; min-width: 0; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="nombre"] .text-base { font-size: 15px !important; line-height: 1.25; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="deuda"] { order: 2; flex: none; text-align: right !important; font-size: 14px !important; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="info"] { order: 4; flex: none; margin-top: 0.4rem; }
+  /* DNI y RUC uno al lado del otro */
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="info"] .block { display: inline !important; margin-right: 0.5rem; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="acciones"] { order: 5; flex: none; margin-left: auto; margin-top: 0.4rem; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="linea"] { order: 6; flex: 1 1 100%; margin-top: 0.35rem; color: var(--color-muted); }
+  /* En la tarjeta, las marquitas vuelven a ser chicas (en PC las filas agrandan text-[9px]/[11px]/xs a 15 px) */
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="nombre"] [class*="text-[9px]"] {
+    font-size: 10px !important; padding: 1px 5px !important; box-shadow: none !important;
+  }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="nombre"] [class*="text-xs"] { font-size: 12px !important; }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="info"] [class*="text-xs"],
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="info"] [class*="text-[11px]"]:not(:has(*)) {
+    font-size: 11px !important; padding: 0 0.35rem !important;
+  }
+  /* «DNI» / «RUC» como las demás etiquetas cortas */
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"] > td[data-compacta="info"] .block > [class*="text-[11px]"] {
+    font-size: 9px !important; font-weight: 900; padding: 0 !important; margin-right: 0.15rem;
+  }
+  /* Sin ningún dato de contacto: un aviso suave a la izquierda de los botones */
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"]:not(:has(> td[data-compacta="info"]:not([data-vacio]))) > td[data-compacta="acciones"] {
+    flex: 1 1 100%;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+  }
+  main table[data-tabla-movil="true"] tbody tr[data-ficha-compacta="true"]:not(:has(> td[data-compacta="info"]:not([data-vacio]))) > td[data-compacta="acciones"]::before {
+    content: 'Sin datos de contacto';
+    display: inline !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    color: var(--color-subtle);
+  }
+
+  /* Pestañas marcadas pestanas-una-fila: todas en UNA fila (más angostas) */
+  main .pestanas-sobrias.pestanas-una-fila { flex-wrap: nowrap !important; }
+  main .pestanas-sobrias.pestanas-una-fila > button {
+    flex: 1 1 0 !important;
+    min-width: 0;
+    padding-left: 0.3rem !important;
+    padding-right: 0.3rem !important;
+    font-size: 10px !important;
+    letter-spacing: 0.03em !important;
+    gap: 0.3rem !important;
+  }
+
+  /* Flechas de página: tamaño cómodo para el dedo (44 px) */
+  .paginacion-sobria__boton { width: 2.75rem; height: 2.75rem; }
+}
+/* Teléfonos muy angostos: las pestañas en una fila sin el icono, para que el nombre quepa */
+@media (max-width: 379px) {
+  main .pestanas-sobrias.pestanas-una-fila > button > svg { display: none; }
+}
+
 /* ===== POS: TODO EN UNA FILA CON EL TÍTULO CORTO (26/11/2026) =====
    Solo el encabezado de Caja. En laptops de 1280–1399 px se usan las palabras cortas
    (Cobrar / Cotiz / Pedidos) para que POS + ID + hora + cliente + avisos quepan juntos.

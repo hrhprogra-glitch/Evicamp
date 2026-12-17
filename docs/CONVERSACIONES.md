@@ -2047,3 +2047,8 @@
 - **Ventanas en celular:** el dueño eligió **pantalla completa** (cabecera baja, botones del pie repartidos).
 - **Tablas en celular:** el dueño preguntó cómo se llama la vista de Clientes (**tarjetas/fichas**) y pidió que **todas** las tablas se vean así.
 - Al final pidió subir todo a GitHub para continuar en otra computadora.
+
+## 17/12/2026 (otra PC): mejorar el celular sección por sección
+- Pidió revisar también la memoria; se corrigieron recuerdos viejos (ECO ya trabaja en ecosistema123).
+- *«Vamos a mejorar el apartado móvil, iremos por sesión, primero el cliente y así pasamos con el resto.»*
+- **Clientes:** eligió la tarjeta **Compacta** (nombre y deuda arriba, solo los datos que hay, botones al costado) y además pestañas en 1 fila, botones más grandes para el dedo, título de Grupos completo y Trabajadores con la misma tarjeta. En PC no cambia nada.

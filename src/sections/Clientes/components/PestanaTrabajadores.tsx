@@ -190,21 +190,23 @@ export const PestanaTrabajadores: React.FC<Props> = ({ idPestana, pedirNuevo }) 
             <tbody className="text-sm font-bold divide-y-2 divide-[var(--color-border)] border-b-2 border-[var(--color-border)]">
               {filas.length ? filas.map((t) => (
                 <tr key={t.id} role="button" tabIndex={0} data-row="true" data-fila-trabajador="true" data-trabajador-id={t.id}
+                  data-ficha-compacta="true"
                   onClick={() => abrir(t)} onKeyDown={teclasFila(t)} className="tabla-fila cursor-pointer">
-                  <td className="py-3 sm:py-4 px-3 sm:px-4 sm:pl-6">
+                  {/* data-compacta / data-corto / data-vacio: solo para la tarjeta compacta del celular (index.css); en PC no cambian nada */}
+                  <td data-compacta="nombre" className="py-3 sm:py-4 px-3 sm:px-4 sm:pl-6">
                     {/* Nombre y cargo juntos (en celular la celda es una ficha de 2 columnas: etiqueta | dato) */}
                     <div className="min-w-0">
                       <span className={`font-black uppercase text-base ${t.estado === 'INACTIVO' ? 'text-[var(--color-muted)] line-through' : 'text-[var(--color-ink)]'}`}>{t.nombre}</span>
                       {t.cargo && <span className="block text-xs text-[var(--color-muted)] mt-0.5 normal-case">{t.cargo}</span>}
                     </div>
                   </td>
-                  <td className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{t.dni || <span className="text-[var(--color-subtle)]">—</span>}</td>
-                  <td className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{t.telefono || <span className="text-[var(--color-subtle)]">—</span>}</td>
-                  <td className="py-3 sm:py-4 px-3 sm:px-4 text-center text-[var(--color-muted)] whitespace-nowrap">{fecha(t.fechaIngreso)}</td>
-                  <td className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">
+                  <td data-compacta="info" data-corto="DNI" data-vacio={t.dni ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{t.dni || <span className="text-[var(--color-subtle)]">—</span>}</td>
+                  <td data-compacta="info" data-corto="Tel." data-vacio={t.telefono ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">{t.telefono || <span className="text-[var(--color-subtle)]">—</span>}</td>
+                  <td data-compacta="info" data-corto="Ingreso" data-vacio={t.fechaIngreso ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-center text-[var(--color-muted)] whitespace-nowrap">{fecha(t.fechaIngreso)}</td>
+                  <td data-compacta="info" data-corto="Usuario" data-vacio={t.empleadoId ? undefined : 'true'} className="py-3 sm:py-4 px-3 sm:px-4 text-[var(--color-ink)] whitespace-nowrap">
                     {t.empleadoId ? nombreUsuario.get(t.empleadoId) || '—' : <span className="text-[var(--color-subtle)]">No usa el sistema</span>}
                   </td>
-                  <td className="py-3 sm:py-4 px-2 sm:px-4 sm:pr-6">
+                  <td data-compacta="acciones" className="py-3 sm:py-4 px-2 sm:px-4 sm:pr-6">
                     <div className="flex items-center justify-center gap-2">
                       <button data-accion-trabajador="editar" tabIndex={-1} title="Editar trabajador"
                         onClick={(e) => { e.stopPropagation(); abrir(t); }}

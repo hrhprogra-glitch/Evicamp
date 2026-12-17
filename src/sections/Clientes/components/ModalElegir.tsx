@@ -51,8 +51,12 @@ export const ModalElegir: React.FC<Props> = ({ abierta, titulo, ayuda, opciones,
       <div role="dialog" aria-label={titulo} className="ventana-sobria bg-[var(--color-surface)] w-full max-w-2xl border-2 border-[var(--color-ink)] flex flex-col h-[calc(var(--alto-pantalla)*0.8)]">
         <div style={{ '--icono': 'var(--color-accent-shadow)' } as React.CSSProperties} className="ventana-cabecera bg-[var(--color-ink)] text-white px-4 sm:px-6 py-4 flex justify-between items-center gap-3 shrink-0">
           <div className="min-w-0">
-            <h2 id="titulo-elegir" className="ventana-cabecera__titulo text-sm font-black uppercase tracking-widest truncate">{titulo}</h2>
-            <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">{ayuda}</p>
+            {/* En celular el título va arriba y la ayuda debajo (antes iban lado a lado y el título salía «GRUPOS D…»).
+                En PC «contents» deja todo como estaba. */}
+            <div className="contents max-sm:block max-sm:min-w-0">
+              <h2 id="titulo-elegir" className="ventana-cabecera__titulo text-sm font-black uppercase tracking-widest truncate max-sm:whitespace-normal">{titulo}</h2>
+              <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">{ayuda}</p>
+            </div>
           </div>
           <button id="btn-cerrar-elegir" onClick={onClose} title="Cerrar (Escape)"
             onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); document.getElementById('buscar-elegir')?.focus(); } }}

@@ -266,7 +266,7 @@ export const ModalFichaCliente: React.FC<Props> = ({ abierta, cliente, clientes,
                   type="button"
                   tabIndex={-1}
                   onClick={() => poner('descuento_porcentaje', pct === '0' ? '' : pct)}
-                  className={`px-2 py-0.5 text-[11px] font-black border uppercase transition-colors cursor-pointer ${
+                  className={`px-2 py-0.5 max-sm:min-w-[44px] max-sm:min-h-[40px] max-sm:text-xs text-[11px] font-black border uppercase transition-colors cursor-pointer ${
                     (datos.descuento_porcentaje === pct || (pct === '0' && !datos.descuento_porcentaje))
                       ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white shadow-[1px_1px_0_0_var(--color-ink)]'
                       : 'border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-ink)] hover:bg-slate-200'

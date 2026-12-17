@@ -745,7 +745,8 @@ if (fiaData) {
           <h1 className="text-xl lg:text-2xl font-black text-[var(--color-ink)] uppercase tracking-widest whitespace-nowrap">Clientes</h1>
         </div>
       {/* PESTAÑAS: ← → mueven el selector (desde la última llega a "Nuevo cliente"), Enter (o clic) cambia de pestaña, ↓ baja a su buscador */}
-      <div role="tablist" aria-label="Clientes" className="pestanas-sobrias flex min-w-0 w-full md:w-auto">
+      {/* pestanas-una-fila: en celular las 3 pestañas caben en UNA fila (index.css) */}
+      <div role="tablist" aria-label="Clientes" className="pestanas-sobrias pestanas-una-fila flex min-w-0 w-full md:w-auto">
         {pestanas.map((p, i) => (
           <button key={p.id} id={p.boton} role="tab" aria-selected={pestana === p.id} data-activa={pestana === p.id} type="button"
             onClick={() => {

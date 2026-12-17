@@ -7,6 +7,17 @@
 
 ---
 
+## 17/12/2026 (otra PC) - Celular por sección: CLIENTES (tarjeta compacta) — HECHO Y PROBADO, FALTA SUBIR A NEGO
+- Dueño: «vamos a mejorar el apartado móvil, por sesión; primero Clientes y así con el resto». Revisión en celular (390 px) con capturas: cada cliente ocupaba ~250 px (8 renglones casi siempre «—»), pestañas en 2 filas, flechas de página 32 px, descuentos rápidos 30x23 px, título de Grupos cortado («GRUPOS D…»).
+- Dueño eligió (AskUserQuestion): tarjeta **Compacta** + pestañas en 1 fila + botones más grandes + título de Grupos + Trabajadores igual.
+- **Tarjeta compacta** (solo < 768 px): filas con `data-ficha-compacta`; celdas con `data-compacta` (nombre | deuda | info | linea | acciones), `data-corto` (etiqueta corta: Tel., Plazo, Últ. crédito, DNI, Ingreso, Usuario) y `data-vacio` (oculta los «—»). Arriba nombre + deuda; debajo los datos que sí tiene y los botones a la derecha; dirección en su línea; si no hay datos dice «Sin datos de contacto». Marquitas (Mayorista, Dcto, plazo, DNI/RUC) vuelven a tamaño chico dentro de la tarjeta. Aplicado en `PestanaClientes.tsx` y `PestanaTrabajadores.tsx`; CSS en `index.css` (bloque «TARJETA COMPACTA»). Para otras secciones: poner los mismos atributos.
+- **Pestañas en 1 fila:** clase nueva `pestanas-una-fila` (Clientes); bajo 380 px se ocultan los iconos.
+- **Flechas de página:** `.paginacion-sobria__boton` 44 px en celular (es compartida: vale para todas las secciones).
+- **Descuentos rápidos** de Nuevo cliente: 44x40 en celular. **Grupos** (`ModalElegir.tsx`): en celular título arriba y ayuda debajo; en PC `contents` deja todo igual.
+- Pruebas (Nego con el bundle local inyectado, datos falsos solo en pantalla, escrituras bloqueadas): 390/360/320 px sin nada fuera de pantalla, ~5 clientes por pantalla (antes 2,5), 0 errores JS; PC 1366 comparada píxel a píxel con lo publicado: igual (solo cambia el logo animado). `tsc -b` OK, `graphify update .` OK (5796 nodos). Bundle local **`index-CrkKgMjR.js` / `index-CHqHPypi.css`**.
+- **No se subió a Nego:** en esta PC la clave del VPS de `.env.vps` no autentica («All configured authentication methods failed»). Falta que el dueño actualice `.env.vps` (o autorice otra forma) para publicar en Nego. Sin ecosistema, Evicamp ni push.
+- Nota: `.env` de esta PC apunta a Evicamp (`VITE_SUPABASE_URL`); solo afecta a `npm run dev`. Antes del pull se apartaron con `git stash` 2 archivos de Inventario del 25/11 que ya estaban incluidos en origin.
+
 ## 17/12/2026 - Celular: TODAS las tablas en tarjetas (fichas) — PUBLICADO EN LOS 3
 - Dueño preguntó cómo se llama la vista de Clientes en celular (tarjetas/fichas) y pidió («si si quiero») que todas las tablas se vean así.
 - Antes solo Clientes, Trabajadores y Finanzas (caja). No cabían: Cotizaciones, Contratos (min-w 980), Taller (min-w 980), Utilidades, Ajustes › Tiendas y › Usuarios.
