@@ -7,6 +7,13 @@
 
 ---
 
+## 17/12/2026 - Celular: el título de la sección ya no se repite — EN NEGO
+- Dueño (captura de Agenda en celular): el nombre sale en la barra de arriba (junto a MENÚ) y otra vez en la cabecera con su icono.
+- Se siguió lo que ya hacía Salidas: el bloque icono + título de la cabecera es `hidden lg:flex` (solo en PC). Aplicado en Agenda, Clientes, Ajustes, Conteos, Contratos, Encargos, Finanzas (Tesorería), Inventario, Taller y Utilidades (2 cabeceras). En PC no cambia nada.
+- Regla para secciones nuevas: el título de la cabecera va con `hidden lg:flex`; en celular lo pone la barra superior (NOMBRES_SESIONES en App.tsx).
+- Prueba Nego: en celular 0 títulos repetidos en 12 secciones; en PC (1366) los 12 títulos siguen; 0 errores JS.
+- Pendiente: OK del dueño para ecosistema y Evicamp.
+
 ## 17/12/2026 - Celular: arreglo de «arrastrar a la derecha no abre el menú» — PUBLICADO EN LOS 3
 - Dueño: cerrar deslizando funciona, abrir no (tenía que tocar el botón).
 - Causas (reproducidas con toques simulados): 1) si el dedo empezaba sobre un campo (ej. buscador de Clientes) el gesto se ignoraba y Chrome hacía su «volver atrás» (la página se iba a about:blank); 2) la curva natural del pulgar no pasaba la regla «3 veces más de lado que vertical»; 3) con pasos chicos el primer movimiento no se frenaba y Chrome tomaba el gesto.

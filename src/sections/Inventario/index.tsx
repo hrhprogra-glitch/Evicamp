@@ -577,7 +577,8 @@ export const Inventario: React.FC<InventarioProps> = ({ onNavigate }) => {
           {/* LADO IZQUIERDO: TITULO Y SWITCH */}
           <div className="flex flex-col md:flex-row items-start md:items-center gap-4 2xl:gap-6 min-w-0 max-w-full">
             {/* Título */}
-            <div className="flex items-center gap-3 shrink-0">
+            {/* En celular/tablet el nombre ya está en la barra de arriba (junto a MENÚ): no repetirlo */}
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
               <div className="w-10 h-10 bg-[var(--color-accent-bg)] border-2 border-[var(--color-accent)] flex items-center justify-center rounded-none shrink-0">
                 <Package size={20} className="text-[var(--color-accent)]" />
               </div>

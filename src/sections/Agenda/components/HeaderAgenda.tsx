@@ -99,7 +99,8 @@ export const HeaderAgenda: React.FC<HeaderAgendaProps> = ({
       <div className="bg-[var(--color-bg)] border-b-2 border-[var(--color-ink)] px-3 sm:px-4 lg:px-6 py-3 sm:py-4 flex flex-wrap justify-between items-center gap-3 shrink-0">
         <div className="flex items-center gap-3 sm:gap-6 min-w-0 max-w-full flex-wrap">
           {/* Título de la Sección */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* En celular/tablet el nombre ya está en la barra de arriba (junto a MENÚ): no repetirlo */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <div className="w-10 h-10 bg-[var(--color-accent-bg)] border-2 border-[var(--color-accent)] flex items-center justify-center shadow-[2px_2px_0_0_var(--color-accent)] rounded-none shrink-0">
               <CalendarIcon size={20} className="text-[var(--color-accent)]" />
             </div>

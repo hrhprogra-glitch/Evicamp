@@ -24,7 +24,8 @@ export const CabeceraEncargos: React.FC<Props> = ({ pestanas, activa, onCambiar,
   return (
     <div className="bg-[var(--color-bg)] border-b-2 border-[var(--color-ink)] px-3 sm:px-4 lg:px-6 py-4 sm:py-6 flex flex-wrap justify-between items-center gap-4 shrink-0 font-mono">
       <div className="flex flex-col md:flex-row items-start md:items-center gap-4 lg:gap-8 min-w-0 max-w-full">
-        <div className="flex items-center gap-3 shrink-0">
+        {/* En celular/tablet el nombre ya está en la barra de arriba (junto a MENÚ): no repetirlo */}
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
           <div className="w-10 h-10 bg-[var(--color-accent-bg)] border-2 border-[var(--color-accent)] flex items-center justify-center shadow-[4px_4px_0_0_var(--color-accent)] rounded-none shrink-0">
             <ClipboardList size={20} className="text-[var(--color-accent)]" />
           </div>
