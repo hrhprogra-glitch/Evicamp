@@ -7,12 +7,12 @@
 
 ---
 
-## 17/12/2026 - Celular: arreglo de «arrastrar a la derecha no abre el menú» — EN NEGO
+## 17/12/2026 - Celular: arreglo de «arrastrar a la derecha no abre el menú» — PUBLICADO EN LOS 3
 - Dueño: cerrar deslizando funciona, abrir no (tenía que tocar el botón).
 - Causas (reproducidas con toques simulados): 1) si el dedo empezaba sobre un campo (ej. buscador de Clientes) el gesto se ignoraba y Chrome hacía su «volver atrás» (la página se iba a about:blank); 2) la curva natural del pulgar no pasaba la regla «3 veces más de lado que vertical»; 3) con pasos chicos el primer movimiento no se frenaba y Chrome tomaba el gesto.
 - `SideBar.tsx`: campos solo se respetan si ya tienen el foco (o son deslizadores); basta más de lado que vertical; se frena al navegador desde el primer movimiento; tablas solo bloquean si ya están desplazadas; `overscroll-behavior-x: none` en html/body.
 - Prueba Nego (dedo simulado con pasos de 4 px y curva; Clientes, Salidas, Inventario, Agenda, Caja; 4 alturas): 41/41, 0 navegaciones raras, 0 errores JS.
-- Pendiente: OK del dueño para subirlo a ecosistema y Evicamp.
+- 17/12 con OK («SI SUBELO»): publicado en ecosistema y Evicamp; los 3 en index-B3ICxPoT.js; iconos de ecosistema repuestos.
 
 ## 16/12/2026 - Celular: abrir/cerrar el menú deslizando + sin error 404 de suscripcion.json — PUBLICADO EN LOS 3
 - Dueño: en el celular quiere arrastrar a la derecha para sacar el menú y a la izquierda para ocultarlo (antes solo con el botón).
