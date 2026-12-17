@@ -7,11 +7,11 @@
 
 ---
 
-## 17/12/2026 - Celular: detalle del cliente ordenado — EN NEGO
+## 17/12/2026 - Celular: detalle del cliente ordenado — PUBLICADO EN LOS 3
 - Dueño (captura del detalle de «Cliente no registrado» en celular): «ajusta bien esa parte»; los botones Editar / Agregar a un grupo salían de distinto ancho y uno bajo otro.
 - `ModalDetalleCliente.tsx`: en celular los botones van en rejilla de 2 columnas del mismo tamaño (centrados, texto 11px, alto mínimo 44px, pueden partir en 2 líneas) y si el último queda solo ocupa la fila entera; igual en los cuadros del resumen (Deuda, Créditos, Total, Última compra, Viene cada). En PC sin cambios.
 - Capturas en Nego (360 px), 0 errores JS.
-- Pendiente: OK del dueño para ecosistema y Evicamp.
+- 17/12 con OK («si subelo»): publicado en ecosistema y Evicamp; los 3 en index-CPHkcW_a.js; marca OK, iconos repuestos, 0 errores.
 
 ## 17/12/2026 - Celular: revisión de todas las ventanas + ventanas a pantalla completa — PUBLICADO EN LOS 3
 - Dueño: que todas las ventanas con el parpadeo se arreglen y luego mejorar cómo se ven las ventanas flotantes en celular.
