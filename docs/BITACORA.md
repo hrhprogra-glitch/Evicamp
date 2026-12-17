@@ -7,13 +7,13 @@
 
 ---
 
-## 17/12/2026 - Celular: título vistoso, Clientes ordenado y Trabajadores en fichas — EN NEGO
+## 17/12/2026 - Celular: título vistoso, Clientes ordenado y Trabajadores en fichas — PUBLICADO EN LOS 3
 - Dueño (capturas de Clientes y Trabajadores en celular): título de arriba más vistoso; acomodar pestañas y botones; la tabla de Trabajadores no se ve completa (la de Clientes sí).
 - `App.tsx` (barra superior, solo < lg): alto 12, icono de la sección (de MENU_SECCIONES) en cuadro de color de acento + nombre blanco text-sm.
 - `Clientes/index.tsx`: el bloque de pestañas y el de botones van a todo el ancho en celular (w-full); botones en una línea (whitespace-nowrap).
 - Trabajadores: `utils/tablasMovil.ts` ahora también convierte en fichas la tabla con `data-fila-trabajador` (antes solo Clientes y Finanzas). En `PestanaTrabajadores.tsx` nombre y cargo van en un div (la ficha es una rejilla de 2 columnas y el cargo se iba a la columna de la etiqueta).
 - Prueba Nego (360 px): la tabla de Trabajadores cabe (358/358), capturas OK, 0 errores JS.
-- Pendiente: OK del dueño para ecosistema y Evicamp.
+- 17/12 con OK («si subelo»): publicado en ecosistema y Evicamp; los 3 en index-D6SH9Bxc.js; marca OK, iconos repuestos, 0 errores.
 
 ## 17/12/2026 - Celular: el título de la sección ya no se repite — PUBLICADO EN LOS 3
 - Dueño (captura de Agenda en celular): el nombre sale en la barra de arriba (junto a MENÚ) y otra vez en la cabecera con su icono.
