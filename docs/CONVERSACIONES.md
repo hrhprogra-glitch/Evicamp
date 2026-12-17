@@ -2033,3 +2033,17 @@
 - **jhon (ecosistema):** sin Encargos ni la pestaña Productos de Utilidades, pero sí Análisis de salidas e Imprimir productos. Se hizo con «restricciones» aparte, sin quitarle el acceso total.
 - **Vehículos (para después):** documentos SOAT («NTP») y revisión técnica con foto/PDF; avisos por defecto Pagos 3 días, SOAT 15, RT 15, Trabajos 1, editables en la Agenda con alarmas extra; solo administradores.
 - **«Agrego algo en una PC y en la otra no aparece; lo volví a hacer y salió doble»:** aprobó la actualización automática entre PCs + aviso de salida repetida. Probado en Nego y, con su OK (*«perfecto subelo»*), publicado en los 3. Pidió actualizar la memoria y subir a GitHub porque **sigue en otra computadora**.
+
+## 14–17/12/2026: estética y celular (todo publicado en los 3 sitios con OK del dueño)
+- **Bordes negros** en ventanas viejas (Activos, Traspasos, Tiendas) → gris del estilo Sobrio.
+- **Menú del celular:** se abre arrastrando a la derecha y se cierra a la izquierda (gesto con el dedo, robusto ante el «volver» de Chrome).
+- **Error 404 de `suscripcion.json`** en consola: ya no se pide en ecosistema, Evicamp ni Nego.
+- **Títulos:** en celular el nombre de la sección va solo en la barra de arriba, con icono.
+- **Clientes en celular:** pestañas y botones a todo el ancho; Trabajadores en fichas; detalle del cliente con botones en 2 columnas.
+- **Borroso:** animaciones de entrada con `backwards` (antes `forwards` dejaba el texto borroso).
+- **Botón de limpiar filtros** chico en todas las secciones.
+- **Errores de foco:** «Maximum call stack» (tecladoTactil) y el campo «Nombre» que parpadeaba (ventanas.ts): en táctil el foco queda en la ventana, no en el campo. Revisadas 67 ventanas.
+- **Parpadeo al entrar a una sección:** el aviso «Cargando» solo aparece si tarda más de 0,5 s.
+- **Ventanas en celular:** el dueño eligió **pantalla completa** (cabecera baja, botones del pie repartidos).
+- **Tablas en celular:** el dueño preguntó cómo se llama la vista de Clientes (**tarjetas/fichas**) y pidió que **todas** las tablas se vean así.
+- Al final pidió subir todo a GitHub para continuar en otra computadora.
