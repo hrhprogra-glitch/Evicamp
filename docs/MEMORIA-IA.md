@@ -37,6 +37,12 @@
 - **Probar sin publicar:** abrir Nego y reemplazar `/assets/index-*.js|css` por el `dist` local con `setRequestInterception` + `setBypassServiceWorker(true)`; datos falsos solo en pantalla interceptando el GET de `/rest/v1/customers`; abortar escrituras. En PC comparar píxel a píxel con lo publicado (el logo animado del menú siempre difiere).
 - En esta PC: `.env` apunta a Evicamp (solo afecta `npm run dev`; el bundle usa `location.origin`). `publicar-bundle-combinado.cjs` sin sitio publica en los 3: pasar siempre `siumax`.
 
+## 17/12/2026 (otra PC) — Celular: cómo se hizo Caja
+- **Lista compacta de productos:** la tarjeta de PC se reacomoda solo con CSS: marcas `data-pos` en cada parte y en celular `display: contents` en los envoltorios (bloque, pie) para que sus hijos entren a la grilla del botón (`grid-template-areas`). Sin foto: `:has([data-sin-foto])` cambia la grilla para no dejar hueco.
+- **Ocultar atajos en celular:** clase `atajo-teclado`. Ojo: si el botón es `flex` con `gap`, poner «Texto <span>(F4)</span>» separa los dos con el gap y en PC cambia el ancho (se vio en la comparación de píxeles). Envolver todo: `<span>Texto<span className="atajo-teclado"> (F4)</span></span>`.
+- Para probar con foto: interceptar el GET de `/rest/v1/products` y poner `image_path` (la Caja arma `image_url` desde `image_path`, no al revés). Permitir HEAD en la prueba (son conteos, no escrituras).
+- Diferencias de «fracción de píxel» en el texto de un botón vecino (flex-1) pasan cuando el ancho de otro botón cambia apenas; revisar ampliado antes de darlo por cambio real, y comparar dos capturas del sitio vivo entre sí para saber qué es ruido (logo animado).
+
 ## 17/12/2026 — Celular: 4 lecciones de estética móvil
 - **Borroso:** una animación con `forwards` deja `transform`/`opacity` pegados; el navegador dibuja ese bloque como imagen y en celular el texto se ve borroso (peor si empezó con `scale(0.98)`). Usar siempre `backwards` en animaciones de entrada (`AGY_ANIMACIONES_GLOBALES` y `.aparecer` en index.css).
 - **Título:** en celular el nombre de la sección lo pone la barra de arriba (App.tsx, con icono). El icono + título de la cabecera de cada sección va con `hidden lg:flex`.

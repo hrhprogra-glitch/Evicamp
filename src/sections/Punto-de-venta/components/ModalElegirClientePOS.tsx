@@ -207,7 +207,7 @@ export const ModalElegirClientePOS: React.FC<Props> = ({
             <Users size={18} className="text-[var(--color-accent)]" />
             <div>
               <h2 className="ventana-cabecera__titulo text-sm font-black uppercase tracking-wider">Cliente de la Venta</h2>
-              <p className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">
+              <p className="atajo-teclado text-[10px] font-bold text-gray-300 uppercase tracking-widest">
                 {clienteActual
                   ? 'F2 nuevo · Supr quita cliente · Esc o clic en ✕ salir'
                   : 'F2 nuevo · Enter elige · Esc o clic en ✕ salir'}
@@ -333,7 +333,7 @@ export const ModalElegirClientePOS: React.FC<Props> = ({
               }}
               className="py-2 px-4 border-2 border-[var(--color-ink)] bg-[var(--color-accent)] text-[var(--color-ink)] font-black text-xs uppercase flex items-center justify-center gap-1.5 hover:bg-[var(--color-ink)] hover:text-white transition-colors cursor-pointer outline-none focus:ring-2 focus:ring-[var(--color-ink)] shrink-0 shadow-[2px_2px_0_0_var(--color-ink)]"
             >
-              <UserPlus size={14} /> + Nuevo (F2)
+              <UserPlus size={14} /> <span>+ Nuevo<span className="atajo-teclado"> (F2)</span></span>
             </button>
           </div>
         </div>
@@ -439,7 +439,7 @@ export const ModalElegirClientePOS: React.FC<Props> = ({
                     </div>
                   </div>
 
-                  <div className="shrink-0">
+                  <div className="atajo-teclado shrink-0">
                     <span className="text-[10px] font-black uppercase text-[var(--color-subtle)] border border-[var(--color-border)] px-2 py-1 bg-white">
                       Enter elige
                     </span>

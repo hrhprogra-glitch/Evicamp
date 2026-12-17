@@ -234,9 +234,9 @@
     "semantic_hash": "dcda57c6755f478b2519ac8a2b05b0c4"
   },
   "src/sections/Punto-de-venta/components/ModalCobro.tsx": {
-    "mtime": 1797525203.985139,
-    "seen": 1797526569.2871103,
-    "ast_hash": "0388cfd720fef9e904e492f385b8a095",
+    "mtime": 1797529143.2624147,
+    "seen": 1797529845.1254208,
+    "ast_hash": "a22835801239b5dd9bfddb015a542230",
     "semantic_hash": ""
   },
   "src/sections/Punto-de-venta/components/ModalPrecioConsumo.tsx": {
@@ -246,9 +246,9 @@
     "semantic_hash": "c3556f715d870e8a7b397023b4c98135"
   },
   "src/sections/Punto-de-venta/components/TerminalBusqueda.tsx": {
-    "mtime": 1797525203.9861727,
-    "seen": 1797526569.2871163,
-    "ast_hash": "0ffd4fa510b0fbe726ca286d2f326d38",
+    "mtime": 1797529121.9847777,
+    "seen": 1797529845.1259444,
+    "ast_hash": "3bb0343914770e1bccadf2de14b2ae9e",
     "semantic_hash": ""
   },
   "src/sections/Punto-de-venta/components/TicketImprimible.tsx": {
@@ -258,15 +258,15 @@
     "semantic_hash": ""
   },
   "src/sections/Punto-de-venta/components/TicketVenta.tsx": {
-    "mtime": 1794436614.790766,
-    "seen": 1797526569.2871184,
-    "ast_hash": "3e669a3d8ca604fd6e856e1e624c6544",
-    "semantic_hash": "3e669a3d8ca604fd6e856e1e624c6544"
+    "mtime": 1797529561.589884,
+    "seen": 1797529845.126076,
+    "ast_hash": "b0814c5cf57f33345c57a923b2531ef5",
+    "semantic_hash": ""
   },
   "src/sections/Punto-de-venta/index.tsx": {
-    "mtime": 1797525203.9868572,
-    "seen": 1797526569.2871196,
-    "ast_hash": "395d6af56526d40fc1e8118c0f9056bf",
+    "mtime": 1797529396.3182826,
+    "seen": 1797529845.1260786,
+    "ast_hash": "f219cdc266687d6d2fd72b6f5c9e2f59",
     "semantic_hash": ""
   },
   "src/sections/Punto-de-venta/types.ts": {
@@ -444,10 +444,10 @@
     "semantic_hash": ""
   },
   "src/utils/sesion.ts": {
-    "mtime": 1795447791.0269933,
-    "seen": 1797526569.2872012,
-    "ast_hash": "e65f27ab62cb5a4dc3d9e1901ff6ea65",
-    "semantic_hash": "e65f27ab62cb5a4dc3d9e1901ff6ea65"
+    "mtime": 1797528411.3983386,
+    "seen": 1797529845.137877,
+    "ast_hash": "bfb6e95ca98baad3f7095d21e003dcad",
+    "semantic_hash": ""
   },
   "src/utils/tamanoInterfaz.ts": {
     "mtime": 1791220912.5871873,
@@ -1332,15 +1332,15 @@
     "semantic_hash": "9c95f9a0e2b050cb6f6dbe5cb0b86afb"
   },
   "escritorio/main.js": {
-    "mtime": 1797525203.7437048,
-    "seen": 1797526569.2869124,
-    "ast_hash": "2d9c2bcdc089f9eddabfad838e7e102f",
+    "mtime": 1797527324.8080592,
+    "seen": 1797529845.0984006,
+    "ast_hash": "7f8602703651f28a1d7c39fc31e1f41d",
     "semantic_hash": ""
   },
   "escritorio/package.json": {
-    "mtime": 1797525203.7548606,
-    "seen": 1797526569.286914,
-    "ast_hash": "dce79588dcac60ffaf879b6fc5ef0555",
+    "mtime": 1797527391.0720854,
+    "seen": 1797529845.0984051,
+    "ast_hash": "b32300c24c7a056ed83569f7b79fa719",
     "semantic_hash": ""
   },
   "escritorio/preload.js": {
@@ -1542,10 +1542,10 @@
     "semantic_hash": "9d82ed8d4113d8a2b3ac3f08214ae3b0"
   },
   "src/utils/autorizacion.tsx": {
-    "mtime": 1793888934.26054,
-    "seen": 1797526569.2871754,
-    "ast_hash": "e858835fd88f32e4aa07fb3a1146979b",
-    "semantic_hash": "e858835fd88f32e4aa07fb3a1146979b"
+    "mtime": 1797528411.5149958,
+    "seen": 1797529845.1340294,
+    "ast_hash": "3bc8a34bc66dd30df2deac11a424f08f",
+    "semantic_hash": ""
   },
   "ai-scripts/imagenes-servidor.cjs": {
     "mtime": 1794436614.224661,
@@ -2004,27 +2004,27 @@
     "semantic_hash": "27350d4d28f3b5f0e975beb9f3a27ec8"
   },
   "docs/BITACORA.md": {
-    "mtime": 1797525203.7377005,
-    "seen": 1797526569.2872276,
-    "ast_hash": "9dcbbab08c1070f1717bdee9c9d30d20",
+    "mtime": 1797529821.747725,
+    "seen": 1797529845.141256,
+    "ast_hash": "163fdf8985b665842d91bebd143423f4",
     "semantic_hash": ""
   },
   "docs/CONVERSACIONES.md": {
-    "mtime": 1797525203.7397044,
-    "seen": 1797526569.2872286,
-    "ast_hash": "abdacfd8a3e41f59fcb46bfef4d1a4e7",
+    "mtime": 1797529821.7509158,
+    "seen": 1797529845.141259,
+    "ast_hash": "d35e6bc76a663ab8b35c63088a6f3ad6",
     "semantic_hash": ""
   },
   "docs/MEMORIA-IA.md": {
-    "mtime": 1797525203.7417035,
-    "seen": 1797526569.2872314,
-    "ast_hash": "761b48c0e5173054dd963af1131b0df0",
+    "mtime": 1797529821.753917,
+    "seen": 1797529845.1415195,
+    "ast_hash": "3ad684324c91d1781932e0fd945c6b6a",
     "semantic_hash": ""
   },
   "docs/PLAN-SIUMAX-COMERC.md": {
-    "mtime": 1797525203.7427032,
-    "seen": 1797526569.2872334,
-    "ast_hash": "249ca2aef25e38e27a86523601ac26fb",
+    "mtime": 1797529821.7519183,
+    "seen": 1797529845.141647,
+    "ast_hash": "d9ad51472af803869b3ab166407749dd",
     "semantic_hash": ""
   },
   "ai-scripts/pruebas/prueba-clientes-detalle.mjs": {
@@ -2076,9 +2076,9 @@
     "semantic_hash": "fe2bd254271da4dd2139b8d695e3217a"
   },
   "src/sections/Punto-de-venta/components/ModalElegirClientePOS.tsx": {
-    "mtime": 1797525203.985139,
-    "seen": 1797526569.2871125,
-    "ast_hash": "992c5dd12aba369f96b473662cc03f58",
+    "mtime": 1797529561.591884,
+    "seen": 1797529845.1255553,
+    "ast_hash": "6ad3cf1178eefc36a3cc6cfe2709fbc9",
     "semantic_hash": ""
   },
   "ai-scripts/pruebas/aplicar-fase4-evicamp.cjs": {

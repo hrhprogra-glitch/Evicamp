@@ -110,7 +110,7 @@ const InputPrecio = ({ item, updatePrice, index, setSelectedIndex, setColIndex, 
          onMouseUp={onMouseUp}
        onBlur={aplicarCambio}
          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-         className={`w-16 h-5 text-[13px] font-black outline-none px-1 cursor-text rounded-none transition-all ${
+         className={`w-16 h-5 max-md:w-24 max-md:h-10 max-md:text-base text-[13px] font-black outline-none px-1 cursor-text rounded-none transition-all ${
            isSelected 
              ? 'bg-[var(--color-accent-bg)] border-2 border-[var(--color-accent)] text-[var(--color-accent)] shadow-[0_0_0_2px_var(--color-accent)]' 
              : 'bg-[var(--color-bg)] border border-[var(--color-line-light)] text-[var(--color-ink)] focus:bg-white focus:border-[var(--color-accent)]'
@@ -220,7 +220,7 @@ export const TicketVenta: React.FC<Props> = ({
             onClick={holdCurrentCart}
             onKeyDown={flechasCaja('btn-pausar-ticket')}
             disabled={cart.length === 0}
-            className="h-7 flex items-center justify-center px-3 gap-1 bg-[var(--color-warning)] text-[var(--color-ink)] border-2 border-[var(--color-warning)] hover:bg-white hover:border-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" 
+            className="h-7 max-md:h-10 flex items-center justify-center px-3 gap-1 bg-[var(--color-warning)] text-[var(--color-ink)] border-2 border-[var(--color-warning)] hover:bg-white hover:border-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" 
             title="Pausar y Guardar Ticket (Shift+Q)"
           >
             <Pause size={14} fill="currentColor" /> <span className="text-[12px] font-black uppercase">Espera</span>
@@ -229,7 +229,7 @@ export const TicketVenta: React.FC<Props> = ({
             id="btn-vaciar-ticket"
             onClick={() => setCart([])}
             onKeyDown={flechasCaja('btn-vaciar-ticket')}
-            className="w-7 h-7 flex items-center justify-center bg-[var(--color-danger)] text-white border-2 border-[var(--color-danger)] hover:bg-white hover:text-[var(--color-danger)] transition-colors cursor-pointer" 
+            className="w-7 h-7 max-md:w-10 max-md:h-10 flex items-center justify-center bg-[var(--color-danger)] text-white border-2 border-[var(--color-danger)] hover:bg-white hover:text-[var(--color-danger)] transition-colors cursor-pointer" 
             title="Vaciar Ticket (Shift+W)"
           >
             <Trash2 size={14} />
@@ -265,7 +265,8 @@ export const TicketVenta: React.FC<Props> = ({
 
       {/* LISTA DE ITEMS DEL TICKET */}
       <div className="flex-1 overflow-y-auto custom-scrollbar bg-white px-2 pb-2 pt-1 flex flex-col relative border-b-2 border-[var(--color-ink)]">
-        <div className="grid grid-cols-12 gap-2 text-xs font-black text-[var(--color-muted)] uppercase tracking-widest border-b-2 border-[var(--color-border)] pb-1 mb-1">
+        {/* En celular cada producto va en 2 líneas: estos títulos de columna ya no calzan */}
+        <div className="grid max-md:hidden grid-cols-12 gap-2 text-xs font-black text-[var(--color-muted)] uppercase tracking-widest border-b-2 border-[var(--color-border)] pb-1 mb-1">
           <div className="col-span-3 text-center">Cant.</div>
           <div className="col-span-5">Descripción</div>
           <div className="col-span-3 text-right">Subtotal</div>
@@ -283,6 +284,7 @@ export const TicketVenta: React.FC<Props> = ({
               <div
                 key={item.id}
                 data-fila-ticket="true"
+                data-ticket-movil="true"
                 {...clicConTeclado(() => {
                   setSelectedIndex(index); // 🛡️ SELECCIÓN AL CLIC EN LA FILA
                   setColIndex(0);
@@ -297,7 +299,7 @@ export const TicketVenta: React.FC<Props> = ({
                 <div className="hidden">{/* Control visual */}</div>
                 
                 {/* CONTROLES DE CANTIDAD EDITABLES - RESALTE TÉCNICO (Corregido) */}
-                <div className={`col-span-3 flex items-center justify-between border-2 h-9 overflow-hidden transition-all ${
+                <div data-ticket="cantidad" className={`col-span-3 flex items-center justify-between border-2 h-9 max-md:h-11 overflow-hidden transition-all ${
                   index === selectedIndex && colIndex === 0 && item.unit !== 'CONSUMO'
                     ? 'border-[var(--color-accent)] shadow-[inset_0_0_0_2px_var(--color-accent)] bg-[var(--color-accent-bg)]' 
                     : 'border-[var(--color-ink)] bg-[var(--color-surface)]'
@@ -312,20 +314,20 @@ export const TicketVenta: React.FC<Props> = ({
                     </div>
                   ) : (
                     <>
-                      <button onClick={(e) => { e.stopPropagation(); updateQuantity(item.id, item.cartQuantity - 1); }} className="w-7 h-full flex items-center justify-center hover:bg-[var(--color-ink)] hover:text-white transition-colors cursor-pointer border-r-2 border-[var(--color-ink)]">
+                      <button onClick={(e) => { e.stopPropagation(); updateQuantity(item.id, item.cartQuantity - 1); }} className="w-7 max-md:w-11 h-full flex items-center justify-center hover:bg-[var(--color-ink)] hover:text-white transition-colors cursor-pointer border-r-2 border-[var(--color-ink)]">
                         <Minus size={14} strokeWidth={4} />
                       </button>
                       <div className="flex-1 flex items-center justify-center h-full bg-[var(--color-info-bg)] hover:bg-[var(--color-info-bg-2)] transition-colors">
                         <InputUnidades item={item} updateQuantity={updateQuantity} index={index} setSelectedIndex={setSelectedIndex} setColIndex={setColIndex} />
                       </div>
-                      <button onClick={(e) => { e.stopPropagation(); updateQuantity(item.id, item.cartQuantity + 1); }} className="w-7 h-full flex items-center justify-center hover:bg-[var(--color-ink)] hover:text-white transition-colors cursor-pointer border-l-2 border-[var(--color-ink)]">
+                      <button onClick={(e) => { e.stopPropagation(); updateQuantity(item.id, item.cartQuantity + 1); }} className="w-7 max-md:w-11 h-full flex items-center justify-center hover:bg-[var(--color-ink)] hover:text-white transition-colors cursor-pointer border-l-2 border-[var(--color-ink)]">
                         <Plus size={14} strokeWidth={4} />
                       </button>
                     </>
                   )}
                 </div>
 
-                <div className="col-span-5 flex flex-col min-w-0 pr-1 pl-1">
+                <div data-ticket="detalle" className="col-span-5 flex flex-col min-w-0 pr-1 pl-1">
                   <span className="truncate uppercase font-black text-[13px] leading-tight text-[var(--color-ink)]" title={item.name}>{item.name}</span>
                   <div className="flex items-center justify-between gap-1 mt-0.5">
                     {/* 🏷️ PRECIO EDITABLE POR LÍNEA: para bajarle el precio a un cliente puntual
@@ -393,15 +395,15 @@ export const TicketVenta: React.FC<Props> = ({
                   )}
                 </div>
                 
-                <div className="col-span-3 text-right text-sm font-black text-[var(--color-ink)] whitespace-nowrap pl-1">
+                <div data-ticket="subtotal" className="col-span-3 text-right text-sm max-md:text-base font-black text-[var(--color-ink)] whitespace-nowrap pl-1">
                   {item.subtotal.toFixed(2)}
                 </div>
 
                 {/* BOTÓN ELIMINAR INDIVIDUAL - RESALTE DE ACCIÓN CRÍTICA */}
-                <div className="col-span-1 flex justify-end">
+                <div data-ticket="borrar" className="col-span-1 flex justify-end">
                   <button
                     onClick={(e) => { e.stopPropagation(); updateQuantity(item.id, 0); }}
-                    className={`w-7 h-7 flex items-center justify-center border-2 border-[var(--color-ink)] transition-all cursor-pointer rounded-none ${
+                    className={`w-7 h-7 max-md:w-11 max-md:h-11 flex items-center justify-center border-2 border-[var(--color-ink)] transition-all cursor-pointer rounded-none ${
                       index === selectedIndex && colIndex === 2
                         ? 'bg-[var(--color-danger)] text-white ring-2 ring-[var(--color-danger)] ring-offset-1 shadow-none scale-125 z-20' 
                         : 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-surface)]'
@@ -454,7 +456,7 @@ export const TicketVenta: React.FC<Props> = ({
               : 'bg-[var(--color-accent)] text-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-accent)]'
           }`}
         >
-          <Banknote size={18} /> Proceder al Pago (F4)
+          <Banknote size={18} /> <span>Proceder al Pago<span className="atajo-teclado"> (F4)</span></span>
         </button>
 
         <div className="grid grid-cols-2 gap-2 mt-0.5">
@@ -464,10 +466,10 @@ export const TicketVenta: React.FC<Props> = ({
             onClick={onCotizar}
             onKeyDown={flechasCaja('btn-pos-cotizacion')}
             disabled={cart.length === 0}
-            className="py-1.5 px-2 border-2 border-[var(--color-ink)] bg-white hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--color-accent)] disabled:opacity-50 disabled:cursor-not-allowed font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+            className="py-1.5 max-md:py-2.5 px-2 border-2 border-[var(--color-ink)] bg-white hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--color-accent)] disabled:opacity-50 disabled:cursor-not-allowed font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
             title="Guardar como Cotización / Proforma (F7)"
           >
-            <FileText size={13} className="text-blue-600" /> Cotización (F7)
+            <FileText size={13} className="text-blue-600" /> <span>Cotización<span className="atajo-teclado"> (F7)</span></span>
           </button>
           <button
             id="btn-pos-pedido"
@@ -475,10 +477,10 @@ export const TicketVenta: React.FC<Props> = ({
             onClick={onPedido}
             onKeyDown={flechasCaja('btn-pos-pedido')}
             disabled={cart.length === 0}
-            className="py-1.5 px-2 border-2 border-[var(--color-ink)] bg-white hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--color-accent)] disabled:opacity-50 disabled:cursor-not-allowed font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+            className="py-1.5 max-md:py-2.5 px-2 border-2 border-[var(--color-ink)] bg-white hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[var(--color-accent)] disabled:opacity-50 disabled:cursor-not-allowed font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
             title="Guardar como Pedido por Encargo (F8)"
           >
-            <Package size={13} className="text-amber-600" /> Pedido (F8)
+            <Package size={13} className="text-amber-600" /> <span>Pedido<span className="atajo-teclado"> (F8)</span></span>
           </button>
         </div>
       </div>

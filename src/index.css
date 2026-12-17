@@ -1611,6 +1611,77 @@ html.sitio-ecosistema[data-theme="dark"] .paginacion-sobria__boton:focus-visible
   main .pestanas-sobrias.pestanas-una-fila > button > svg { display: none; }
 }
 
+/* ===== CAJA EN CELULAR (17/12/2026, el dueño eligió «Lista compacta» + ticket con botones
+   grandes + cabecera más baja + sin atajos de teclado + interruptor de impresión grande).
+   Solo pantallas angostas: en PC y laptop la Caja queda exactamente igual. ===== */
+@media (max-width: 767px) {
+  /* Los atajos (F2, F3, F4, F7, F8, «Enter elige») no sirven sin teclado */
+  .atajo-teclado { display: none !important; }
+
+  /* Cabecera más baja: Cliente y los avisos en UNA fila */
+  .pos-fila-cliente-avisos { flex-wrap: nowrap !important; gap: 0.375rem !important; }
+  .pos-fila-cliente-avisos > div:first-child { flex: 1 1 auto; min-width: 0; justify-content: flex-start; flex-wrap: nowrap; }
+  .pos-fila-cliente-avisos > div:first-child > div { min-width: 0; flex-shrink: 1; }
+  #btn-pos-header-cliente { min-width: 0; height: 2.5rem; padding-left: 0.4rem !important; padding-right: 0.4rem !important; letter-spacing: 0.02em !important; }
+  #btn-pos-header-cliente > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #btn-pos-header-cliente svg { margin-right: 0.3rem !important; flex-shrink: 0; }
+  #btn-limpiar-cliente-pos { height: 2.5rem; width: 2.25rem; flex-shrink: 0; }
+  #avisos-caja { display: flex !important; flex: none; gap: 0.25rem !important; }
+  #avisos-caja > button {
+    height: 2.5rem; padding-left: 0.3rem !important; padding-right: 0.3rem !important;
+    font-size: 10px !important; letter-spacing: 0 !important;
+  }
+  #avisos-caja > button > svg { margin-right: 0.2rem !important; }
+  #btn-pos-header-cliente { min-width: 2.75rem; }
+
+  /* Ticket: cada producto en 2 líneas (nombre y precio arriba; − cantidad + y total abajo) */
+  [data-ticket-movil="true"] {
+    grid-template-columns: 9.5rem 1fr auto !important;
+    grid-template-areas: "detalle detalle borrar" "cantidad subtotal subtotal";
+    row-gap: 0.4rem !important;
+  }
+  [data-ticket-movil="true"] > [data-ticket="detalle"] { grid-area: detalle; }
+  [data-ticket-movil="true"] > [data-ticket="borrar"] { grid-area: borrar; align-self: start; }
+  [data-ticket-movil="true"] > [data-ticket="cantidad"] { grid-area: cantidad; }
+  [data-ticket-movil="true"] > [data-ticket="subtotal"] { grid-area: subtotal; align-self: center; }
+}
+/* Teléfonos muy angostos (320 px): los avisos sin icono, para que «CLIENTE» se siga leyendo */
+@media (max-width: 379px) {
+  #avisos-caja > button > svg { display: none; }
+}
+/* Lista compacta de productos: una columna, foto chica a la izquierda y el + grande a la derecha */
+@media (max-width: 639px) {
+  #productos-grid-pos { grid-template-columns: 1fr !important; gap: 0.4rem !important; }
+  #productos-grid-pos > [data-pos-producto] {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto 2.75rem;
+    grid-template-areas: "foto nombre nombre mas" "foto extra extra mas" "foto stock precio mas";
+    grid-template-rows: auto auto auto;
+    column-gap: 0.5rem; row-gap: 0.15rem;
+    align-items: center;
+    padding: 0.45rem 0.5rem !important;
+  }
+  /* Sin foto: no se deja el hueco (el tipo ya lo dicen el color y la etiqueta de stock) */
+  #productos-grid-pos > [data-pos-producto]:has([data-sin-foto]) {
+    grid-template-columns: minmax(0, 1fr) auto 2.75rem;
+    grid-template-areas: "nombre nombre mas" "extra extra mas" "stock precio mas";
+  }
+  #productos-grid-pos [data-pos="bloque"],
+  #productos-grid-pos [data-pos="pie"] { display: contents; }
+  #productos-grid-pos [data-pos="foto"] { grid-area: foto; width: 3.25rem; height: 3.25rem; align-self: center; flex: none; }
+  #productos-grid-pos [data-pos="foto"][data-sin-foto] { display: none; }
+  #productos-grid-pos [data-pos="nombre"] { grid-area: nombre; font-size: 14px; }
+  #productos-grid-pos [data-pos="extra"] { grid-area: extra; }
+  #productos-grid-pos [data-pos="stock"] { grid-area: stock; margin: 0; width: auto; justify-self: start; }
+  #productos-grid-pos [data-pos="stock"] > span {
+    display: inline-block; width: auto; padding: 0.1rem 0.4rem;
+    font-size: 11px; letter-spacing: 0.02em;
+  }
+  #productos-grid-pos [data-pos="pie"] > :not([data-pos="mas"]) { grid-area: precio; justify-self: end; }
+  #productos-grid-pos [data-pos="pie"] > span:not([data-pos="mas"]) { font-size: 17px; }
+  #productos-grid-pos [data-pos="mas"] { grid-area: mas; width: 2.75rem; height: 2.75rem; justify-self: end; }
+}
+
 /* ===== POS: TODO EN UNA FILA CON EL TÍTULO CORTO (26/11/2026) =====
    Solo el encabezado de Caja. En laptops de 1280–1399 px se usan las palabras cortas
    (Cobrar / Cotiz / Pedidos) para que POS + ID + hora + cliente + avisos quepan juntos.

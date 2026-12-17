@@ -951,11 +951,11 @@ export const ModalCobro: React.FC<Props> = ({ isOpen, onClose, total, clienteSel
               if (e.key === 'ArrowDown') { e.preventDefault(); document.getElementById('cobro-btn-confirm')?.focus(); }
               if (e.key === 'Enter') { e.preventDefault(); setImprimirBoleta(!imprimirBoleta); }
             }}
-            className={`w-12 h-6 flex items-center border-2 border-[var(--color-ink)] rounded-none p-1 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)] focus:ring-offset-1 ${
+            className={`w-12 h-6 max-md:w-16 max-md:h-9 flex items-center border-2 border-[var(--color-ink)] rounded-none p-1 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-ink)] focus:ring-offset-1 ${
               imprimirBoleta ? 'bg-[var(--color-ink)]' : 'bg-[var(--color-surface)]'
             }`}
           >
-            <div className={`w-3 h-3 rounded-none transition-transform duration-200 ${imprimirBoleta ? 'bg-[var(--color-surface)] translate-x-6' : 'bg-[var(--color-ink)] translate-x-0'}`} />
+            <div className={`w-3 h-3 max-md:w-5 max-md:h-5 rounded-none transition-transform duration-200 ${imprimirBoleta ? 'bg-[var(--color-surface)] translate-x-6 max-md:translate-x-8' : 'bg-[var(--color-ink)] translate-x-0'}`} />
           </button>
         </div>
 

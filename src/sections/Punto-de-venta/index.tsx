@@ -1254,7 +1254,7 @@ export const POS: React.FC<{ onNavigate?: (v: string) => void }> = ({ onNavigate
         </button>
         <button
           onClick={() => setVistaMovil('ticket')}
-          className={`py-3 text-xs font-black uppercase tracking-widest cursor-pointer transition-colors flex items-center justify-center gap-2 ${vistaMovil === 'ticket' ? 'bg-[var(--color-ink)] text-white' : 'text-[var(--color-muted)]'}`}
+          className={`py-3 text-xs font-black uppercase tracking-widest max-[379px]:tracking-normal whitespace-nowrap cursor-pointer transition-colors flex items-center justify-center gap-2 max-[379px]:gap-1.5 ${vistaMovil === 'ticket' ? 'bg-[var(--color-ink)] text-white' : 'text-[var(--color-muted)]'}`}
         >
           Ticket
           <span className={`min-w-6 px-1.5 py-0.5 text-[12px] ${cart.length > 0 ? 'bg-[var(--color-accent)] text-[var(--color-ink)]' : 'bg-[var(--color-border)] text-[var(--color-muted)]'}`}>

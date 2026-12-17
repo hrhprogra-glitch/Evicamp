@@ -2055,4 +2055,5 @@
 - Publicar Clientes: *«sí siempre súbelo a nego y luego a evicamp y ecosistema»* (dio la clave de root; se guardó solo en .env.vps).
 - *«Descargué la app para PC de negosiumax y se instaló el panel de control, eso está mal»*: era el link viejo guardado en la PC. Aprobó (*«si»*) el arreglo en la app (1.2.28: links viejos pasan solos a Nego, «nego» funciona, el Panel se rechaza).
 - Pegó el error 406 de `fn_login` y pidió *«arréglalo»*: era la consola al poner una clave incorrecta (o sesión vencida). Arreglado y publicado en los 3.
+- **Caja:** eligió **Lista compacta** (una columna, foto chica, + grande) y además ticket con botones grandes, cabecera más baja, quitar los atajos de teclado y el interruptor de impresión grande. Se le reenviaron las preguntas porque se confundió la primera vez. Publicado en los 3 (Nego primero).
 - Orden de las secciones en celular: se sigue el menú (Caja, Encargos, Agenda, Salidas, Contratos, Taller, Inventario, Conteos, Finanzas, Utilidades, Ajustes); Clientes ya está.

@@ -7,6 +7,18 @@
 
 ---
 
+## 17/12/2026 (otra PC) - Celular por sección: CAJA (lista compacta) — PUBLICADO EN LOS 3
+- Revisión en celular (390 px, Nego en vivo, solo lectura): sin nada fuera de pantalla, pero cada producto era una tarjeta de ~230 px (4 por pantalla), el + de 28 px, los botones del ticket chicos (−/+ 28x32, precio 64x20, borrar 23x28, vaciar 28x28), atajos F3/F4/F7/F8 y «Enter elige» a la vista, cabecera de ~280 px y el interruptor «Imprimir boleta física» de 48x24.
+- Dueño eligió (AskUserQuestion): **Lista compacta** + ticket con botones grandes + cabecera más baja + quitar atajos de teclado + interruptor de impresión grande.
+- **Lista compacta** (solo < 640 px): una columna; foto chica (52 px) a la izquierda (si no hay foto, no deja hueco), nombre, marca/medida, etiqueta de stock chica, precio a la derecha y + de 44 px. ~7 productos por pantalla. Marcas nuevas en `TerminalBusqueda.tsx`: `data-pos-producto` y `data-pos` = stock | bloque | foto (+ `data-sin-foto`) | nombre | extra | pie | mas; el CSS (bloque «CAJA EN CELULAR» de `index.css`) los acomoda en grilla.
+- **Ticket** (< 768 px): cada producto en 2 líneas (nombre, precio y stock arriba con el basurero; − cantidad + y subtotal abajo); −/+ 44x40, cantidad 60x40, precio 96x40, borrar 44x44, Espera y vaciar 40 px, Cotización/Pedido más altos; los títulos CANT./DESCRIPCIÓN/SUBTOTAL se ocultan en celular (ya no calzan). Marcas `data-ticket-movil` y `data-ticket` en `TicketVenta.tsx`.
+- **Cabecera:** sin el título «POS» repetido (ya dice CAJA arriba); Cliente y los 3 avisos en una fila de 40 px; bajo 380 px los avisos sin icono para que «CLIENTE» se lea. Pestaña «Ticket» sin partirse a 320 px.
+- **Atajos:** clase nueva `atajo-teclado` (se oculta < 768 px) en (F2), (F3), (F4), (F7), (F8), «Enter elige» y la ayuda de teclas de la ventana Cliente. En PC el texto se ve igual (span por dentro, sin espacio extra).
+- **Cobrar:** interruptor de impresión 64x36 en celular (`ModalCobro.tsx`).
+- Pruebas (Nego con el bundle local inyectado, escrituras bloqueadas, una foto falsa solo en pantalla): 390/360/320 px sin nada fuera, 0 errores JS, 0 escrituras; PC 1366 comparada píxel a píxel con lo publicado: igual salvo el logo animado y una fracción de píxel en la ventana Cliente (no visible ni ampliada). `tsc -b` OK.
+- Publicado con el flujo del dueño («súbelo a nego y luego a evicamp y ecosistema»): Nego verificado en vivo en celular, luego ecosistema y Evicamp; iconos de ECO repuestos; los 3 en **`index-CQv8GphF.js` / `index-FGGp6nmE.css`**, marca OK (ecosistema: ECO SISTEMAS URH, icono y manifiesto propios), 0 errores JS. Sin SQL ni push.
+- Siguiente en el orden del menú: **Encargos**.
+
 ## 17/12/2026 (otra PC) - Error 406 en fn_login (consola) — ARREGLADO Y PUBLICADO EN LOS 3
 - Dueño pegó: `/rest/v1/rpc/fn_login: Failed to load resource: 406 (Not Acceptable)` y pidió arreglarlo.
 - Causa: `.maybeSingle()` en una RPC pide «exactamente un objeto» (Accept vnd.pgrst.object+json); con clave incorrecta (0 filas) PostgREST responde 406. La app ya lo trataba bien («credenciales inválidas»), pero la consola mostraba el error rojo. Igual con `fn_validar_sesion` y una sesión vencida. Reproducido con curl en los 3 sitios.

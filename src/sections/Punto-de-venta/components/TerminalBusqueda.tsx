@@ -269,13 +269,14 @@ export const TerminalBusqueda: React.FC<Props> = ({
       <div className="bg-[var(--color-surface)] px-3 py-2 sm:px-4 border-b border-[var(--color-border)] shrink-0 rounded-none">
         {/* El dueño quiere TODO en una fila: título corto POS + ID, hora, cliente y los tres avisos. */}
         <div className="flex flex-col gap-2 mb-2 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex items-center min-w-0 shrink-0">
+          {/* En celular el nombre ya está en la barra de arriba («CAJA»): sin el título POS repetido */}
+          <div className="flex items-center min-w-0 shrink-0 max-md:hidden">
             <h1 id="titulo-pos-caja" className="text-sm sm:text-base font-black text-[var(--color-ink)] uppercase tracking-widest flex items-center gap-2 whitespace-nowrap">
               <ScanLine className="text-[var(--color-ink)]" size={18} /> POS
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0 xl:flex-nowrap xl:flex-1">
+          <div className="pos-fila-cliente-avisos flex flex-wrap items-center justify-between gap-2 min-w-0 xl:flex-nowrap xl:flex-1">
             <div className="flex flex-wrap items-center justify-end gap-2 lg:gap-3 xl:gap-1 2xl:gap-3 min-w-0 xl:flex-nowrap">
             <div id="id-pos-caja" className="hidden md:flex items-center min-w-0 xl:min-w-[72px] xl:shrink-0 border border-[var(--color-border)] pl-2 pr-3 xl:pr-2 2xl:pr-3 py-1 bg-white">
               <div className="h-2 w-2 bg-[var(--color-accent)] animate-pulse mr-2"></div>
@@ -311,12 +312,12 @@ export const TerminalBusqueda: React.FC<Props> = ({
                       )}
                       <span>
                         CLI: <span className="text-[var(--color-accent-dark)] font-black">{clienteSeleccionado.nombre}</span>{' '}
-                        <span className="text-[10px] text-[var(--color-subtle)]">(F3)</span>
+                        <span className="atajo-teclado text-[10px] text-[var(--color-subtle)]">(F3)</span>
                       </span>
                     </span>
                   ) : (
                     <span>
-                      CLIENTE <span className="text-[10px] text-[var(--color-subtle)]">(F3)</span>
+                      CLIENTE <span className="atajo-teclado text-[10px] text-[var(--color-subtle)]">(F3)</span>
                     </span>
                   )}
                 </button>
@@ -451,6 +452,7 @@ export const TerminalBusqueda: React.FC<Props> = ({
                 <button
                   key={prod.id}
                   id={`producto-pos-${index}`}
+                  data-pos-producto="true"
                   tabIndex={-1} // Evita que reciba el foco nativo con el Tab
                   onClick={() => !estaAgotado && onAddToCart({ ...prod, unit: esConsumo ? 'CONSUMO' : prod.unit })}
                   disabled={estaAgotado}
@@ -469,7 +471,7 @@ export const TerminalBusqueda: React.FC<Props> = ({
                   {/* Fila de arriba: solo el stock (el código/SKU no importa para vender).
                       Siempre de una sola línea, para que la imagen quede en la misma posición
                       en todas las tarjetas. */}
-                  <div className="w-full mb-1">
+                  <div data-pos="stock" className="w-full mb-1">
                     {/* Estricto etiquetado de Alto Contraste por Color */}
                     {esConsumo ? (
                       <span className="block w-full text-center text-sm sm:text-base font-black text-black bg-[var(--color-warning)] px-2 py-1.5 uppercase tracking-widest whitespace-nowrap rounded-none">
@@ -500,7 +502,7 @@ export const TerminalBusqueda: React.FC<Props> = ({
                   </div>
                   
                   {/* BLOQUE IMAGEN + NOMBRE: contenedor de foto con color distintivo según Kilo / Consumo / Unidad */}
-                  <div className="w-full flex flex-col gap-1 sm:gap-1.5 h-[122px] sm:h-[146px] mb-1.5 sm:mb-2">
+                  <div data-pos="bloque" className="w-full flex flex-col gap-1 sm:gap-1.5 h-[122px] sm:h-[146px] mb-1.5 sm:mb-2">
                     {(() => {
                       const img = (prod as any).image_url || fotoDeCache(prod.id) || (prod as any).image_path || '';
                       const valida = img.startsWith('http') || img.startsWith('data:');
@@ -513,7 +515,7 @@ export const TerminalBusqueda: React.FC<Props> = ({
                             : 'border-[var(--color-border)] bg-[var(--color-bg)]';
 
                       return (
-                        <div className={`flex-1 min-h-0 flex items-center justify-center border ${marcoColor} overflow-hidden ${estaAgotado ? 'grayscale' : ''}`}>
+                        <div data-pos="foto" data-sin-foto={valida ? undefined : 'true'} className={`flex-1 min-h-0 flex items-center justify-center border ${marcoColor} overflow-hidden ${estaAgotado ? 'grayscale' : ''}`}>
                           {valida ? (
                             <img
                               src={img}
@@ -547,11 +549,11 @@ export const TerminalBusqueda: React.FC<Props> = ({
                       );
                     })()}
 
-                    <span className="text-sm sm:text-base font-black text-[var(--color-ink)] uppercase leading-tight line-clamp-2 break-words shrink-0">
+                    <span data-pos="nombre" className="text-sm sm:text-base font-black text-[var(--color-ink)] uppercase leading-tight line-clamp-2 break-words shrink-0">
                       {prod.name}
                     </span>
                     {Boolean(prod.marca || prod.medida || prod.ubicacion) && (
-                      <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold text-[var(--color-muted)] uppercase truncate shrink-0">
+                      <div data-pos="extra" className="flex flex-wrap items-center gap-1 text-[10px] font-bold text-[var(--color-muted)] uppercase truncate shrink-0">
                         {prod.marca && <span className="text-[var(--color-ink)]">🏷️ {prod.marca}</span>}
                         {prod.medida && <span>· 📏 {prod.medida}</span>}
                         {prod.ubicacion && <span>· 📍 {prod.ubicacion}</span>}
@@ -559,7 +561,7 @@ export const TerminalBusqueda: React.FC<Props> = ({
                     )}
                   </div>
 
-                  <div className="mt-auto flex items-center justify-between pt-1.5 border-t border-dashed border-[var(--color-border)] w-full">
+                  <div data-pos="pie" className="mt-auto flex items-center justify-between pt-1.5 border-t border-dashed border-[var(--color-border)] w-full">
                     {(() => {
                       const descPct = clienteSeleccionado?.descuentoPorcentaje || 0;
                       const esMayorista = Boolean(clienteSeleccionado?.esMayorista);
@@ -591,7 +593,7 @@ export const TerminalBusqueda: React.FC<Props> = ({
                         </span>
                       );
                     })()}
-                    <div className={`w-7 h-7 flex items-center justify-center transition-colors rounded-none border text-xs font-black
+                    <div data-pos="mas" className={`w-7 h-7 flex items-center justify-center transition-colors rounded-none border text-xs font-black
                       ${estaAgotado 
                         ? 'bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-subtle)]' 
                         : esConsumo
