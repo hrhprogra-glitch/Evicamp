@@ -65,9 +65,11 @@ interface RespuestaLogin { token: string; id: string; nombre: string; email: str
 interface RespuestaSesion { id: string; nombre: string; email: string; rol: string; permisos: Partial<PermisosUsuario> }
 
 export const iniciarSesion = async (usuario: string, password: string): Promise<EmpleadoSesion | null> => {
-  const { data, error } = await supabase
-    .rpc('fn_login', { p_email: normalizarEmail(usuario), p_password: password })
-    .maybeSingle<RespuestaLogin>();
+  // 17/12/2026: se pide como LISTA y se toma la primera fila. Con .maybeSingle(), una clave incorrecta
+  // (0 filas) hacía que el servidor respondiera 406 y la consola mostraba un error rojo; como lista responde 200 y [].
+  const { data: filas, error } = await supabase
+    .rpc('fn_login', { p_email: normalizarEmail(usuario), p_password: password });
+  const data = (Array.isArray(filas) ? filas[0] : filas) as RespuestaLogin | null | undefined;
 
   if (error) throw new Error('No se pudo iniciar la sesión. Intenta de nuevo.');
   if (!data || !data.token) return null;
@@ -88,7 +90,9 @@ export const validarSesion = async (): Promise<EmpleadoSesion | null | 'sin-cone
     return null;
   }
 
-  const { data, error } = await supabase.rpc('fn_validar_sesion', { p_token: token }).maybeSingle<RespuestaSesion>();
+  // Como lista (no .maybeSingle()): una sesión vencida devuelve [] con 200 en vez de un 406 rojo en la consola
+  const { data: filas, error } = await supabase.rpc('fn_validar_sesion', { p_token: token });
+  const data = (Array.isArray(filas) ? filas[0] : filas) as RespuestaSesion | null | undefined;
 
   // Sin internet: se sigue con el empleado que el servidor validó la última vez en esta PC
   if (error) return error.code ? null : (empleadoSinInternet(token) || 'sin-conexion');

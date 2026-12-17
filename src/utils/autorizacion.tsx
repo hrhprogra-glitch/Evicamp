@@ -38,8 +38,9 @@ const VentanaAutorizacion: React.FC<{ pedido: Pedido; cerrar: () => void }> = ({
     setRevisando(true);
     setError('');
     try {
-      const { data } = await supabase.rpc('fn_login', { p_email: normalizarEmail(correo), p_password: clave })
-        .maybeSingle<{ token: string; nombre: string; permisos: Partial<PermisosUsuario> }>();
+      // Como lista (no .maybeSingle()): una clave incorrecta da [] con 200, sin el 406 rojo en la consola
+      const { data: filas } = await supabase.rpc('fn_login', { p_email: normalizarEmail(correo), p_password: clave });
+      const data = (Array.isArray(filas) ? filas[0] : filas) as { token: string; nombre: string; permisos: Partial<PermisosUsuario> } | null | undefined;
       if (!data?.token) { setError('Correo o clave incorrectos.'); setClave(''); claveRef.current?.focus(); return; }
       if (!tienePermiso(data.permisos, pedido.permiso)) {
         await supabase.rpc('fn_cerrar_sesion', { p_token: data.token });

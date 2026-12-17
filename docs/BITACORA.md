@@ -7,6 +7,12 @@
 
 ---
 
+## 17/12/2026 (otra PC) - Error 406 en fn_login (consola) — ARREGLADO Y PUBLICADO EN LOS 3
+- Dueño pegó: `/rest/v1/rpc/fn_login: Failed to load resource: 406 (Not Acceptable)` y pidió arreglarlo.
+- Causa: `.maybeSingle()` en una RPC pide «exactamente un objeto» (Accept vnd.pgrst.object+json); con clave incorrecta (0 filas) PostgREST responde 406. La app ya lo trataba bien («credenciales inválidas»), pero la consola mostraba el error rojo. Igual con `fn_validar_sesion` y una sesión vencida. Reproducido con curl en los 3 sitios.
+- Arreglo: `sesion.ts` (fn_login, fn_validar_sesion) y `autorizacion.tsx` (ventana de autorizar con clave de administrador) piden la respuesta como lista y toman la primera fila: 200 con [] en vez de 406. Sin SQL.
+- Prueba de ingreso (clave incorrecta, correcta, recargar, sesión vencida; la sesión de prueba se cierra): antes 7/9 (406 reproducido), después 9/9 en Nego y ecosistema; Evicamp 4/4 (sin clave, solo la incorrecta). Marca verificada, iconos de ECO repuestos. Los 3 en **`index-Cpm6_uIo.js` / `index-CHqHPypi.css`** (incluye Clientes en celular). Sin push.
+
 ## 17/12/2026 (otra PC) - App de escritorio 1.2.28: ya no abre el Panel de Control — PUBLICADA (canal SiuMax)
 - Dueño: «descargué la app para PC de negosiumax y se instaló el panel de control, eso está mal».
 - Causa: el instalador publicado está bien (genérico, `destino.json` con url null; comprobado por su hash 22889548…). El problema era `%APPDATA%/SiuMax/config.json` de la PC: guardaba `https://siumax.duckdns.org` desde octubre (entonces era el sitio de pruebas; desde el 06/11 es el Panel). Reinstalar NO borra esa configuración, así que no preguntó el link. Además «Cambiar link…» con «nego» armaba `nego.nego.siumax…` (no existe).

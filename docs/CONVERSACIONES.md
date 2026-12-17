@@ -2054,3 +2054,5 @@
 - **Clientes:** eligió la tarjeta **Compacta** (nombre y deuda arriba, solo los datos que hay, botones al costado) y además pestañas en 1 fila, botones más grandes para el dedo, título de Grupos completo y Trabajadores con la misma tarjeta. En PC no cambia nada.
 - Publicar Clientes: *«sí siempre súbelo a nego y luego a evicamp y ecosistema»* (dio la clave de root; se guardó solo en .env.vps).
 - *«Descargué la app para PC de negosiumax y se instaló el panel de control, eso está mal»*: era el link viejo guardado en la PC. Aprobó (*«si»*) el arreglo en la app (1.2.28: links viejos pasan solos a Nego, «nego» funciona, el Panel se rechaza).
+- Pegó el error 406 de `fn_login` y pidió *«arréglalo»*: era la consola al poner una clave incorrecta (o sesión vencida). Arreglado y publicado en los 3.
+- Orden de las secciones en celular: se sigue el menú (Caja, Encargos, Agenda, Salidas, Contratos, Taller, Inventario, Conteos, Finanzas, Utilidades, Ajustes); Clientes ya está.
