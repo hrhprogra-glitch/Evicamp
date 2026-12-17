@@ -110,9 +110,11 @@ export const SideBar: React.FC<SideBarProps> = ({ isOpen, currentView, onNavigat
     const enZonaConScrollLateral = (el: EventTarget | null) => {
       let n = el as HTMLElement | null;
       while (n && n !== document.body) {
-        if (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' || n.tagName === 'SELECT') return true;
+        // Un campo solo se respeta si ya estás escribiendo en él (o es un deslizador); si no, el gesto abre el menú
+        if ((n.tagName === 'INPUT' || n.tagName === 'TEXTAREA') && (n === document.activeElement || (n as HTMLInputElement).type === 'range')) return true;
         const ox = getComputedStyle(n).overflowX;
-        if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true;
+        // Solo si esa tabla todavía puede moverse hacia la izquierda (si ya está al inicio, el gesto abre el menú)
+        if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 2 && n.scrollLeft > 2) return true;
         n = n.parentElement;
       }
       return false;
@@ -142,8 +144,12 @@ export const SideBar: React.FC<SideBarProps> = ({ isOpen, currentView, onNavigat
       const t = e.touches[0];
       const dx = t.clientX - ini.x, dy = t.clientY - ini.y;
       if (modo === 'nada') {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        const horizontal = Math.abs(dx) > Math.abs(dy) * 1.5;
+        // Desde el primer movimiento de lado se frena al navegador (si no, Chrome empieza a mover la página o su gesto de "volver")
+        const sentidoInicial = ini.abierto ? dx < 0 : dx > 0;
+        if (sentidoInicial && Math.abs(dx) > Math.abs(dy) && e.cancelable) e.preventDefault();
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        // El pulgar hace una curva: basta con que vaya más de lado que de arriba/abajo
+        const horizontal = Math.abs(dx) > Math.abs(dy);
         const sentidoOk = ini.abierto ? dx < 0 : dx > 0;
         if (!horizontal || !sentidoOk) { modo = 'descartado'; return; }
         modo = 'arrastre';
@@ -169,6 +175,9 @@ export const SideBar: React.FC<SideBarProps> = ({ isOpen, currentView, onNavigat
       if (estabaAbierto) estadoGesto.current.cerrar();
       else estadoGesto.current.abrir();
     };
+    // Que el navegador no use "deslizar de lado" para ir atrás/adelante dentro del sistema
+    document.documentElement.style.overscrollBehaviorX = 'none';
+    document.body.style.overscrollBehaviorX = 'none';
     document.addEventListener('touchstart', onStart, { passive: true });
     document.addEventListener('touchmove', onMove, { passive: false });
     document.addEventListener('touchend', onEnd);
