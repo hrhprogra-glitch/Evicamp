@@ -7,13 +7,13 @@
 
 ---
 
-## 17/12/2026 - Celular: el campo «Nombre» de las ventanas parpadeaba — EN NEGO
+## 17/12/2026 - Celular: el campo «Nombre» de las ventanas parpadeaba — PUBLICADO EN LOS 3
 - Dueño (captura de Nuevo trabajador): «sigue parpadeando el nombre».
 - Medido en Nego (celular simulado): 607 entradas/salidas de foco en 3 s en `trab-nombre`. Ciclo entre dos piezas: `tecladoTactil.ts` quita el foco al campo (para no abrir el teclado) → el foco queda en body → `ventanas.ts` (asegurarEnVentana) lo devuelve al primer campo → … Antes del arreglo del 17/12 (setTimeout en tecladoTactil) este ciclo daba «Maximum call stack»; después quedó como parpadeo.
 - Arreglo en `ventanas.ts`: en pantalla táctil (`pointer: coarse`), si el destino es un campo de escribir, el foco va a la ventana misma (tabindex -1) y no al campo. En PC no cambia.
 - Prueba Nego: Nuevo trabajador 7 focos y quieto; 9 ventanas en celular (Cliente, Trabajo, Salida, Ingreso de stock, Producto, Contrato, Orden de taller, Cotización, Movimiento) 1-5 focos, ninguna en un campo; en PC las 9 siguen enfocando su primer campo; 0 errores JS.
 - Lección: tecladoTactil y ventanas.ts se pelean por el foco; cualquier cambio en una revisar la otra en celular.
-- Pendiente: OK del dueño para ecosistema y Evicamp.
+- 17/12 con OK («SI SUBELO»): publicado en ecosistema y Evicamp; los 3 en index-CrErio4W.js; marca OK, iconos repuestos, 0 errores.
 
 ## 17/12/2026 - «Cuando entro a una sesión parpadea» — PUBLICADO EN LOS 3
 - Grabado cuadro por cuadro (screencast) en Nego: al entrar, 7 secciones mostraban "Cargando..." ~0,1-0,25 s (Clientes y Utilidades con un velo blanco borroso a pantalla completa). No había recargas automáticas (useCambiosEn no se dispara al entrar).
