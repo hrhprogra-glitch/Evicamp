@@ -7,12 +7,12 @@
 
 ---
 
-## 17/12/2026 - Celular: botón de limpiar filtros chico en todas las secciones — EN NEGO
+## 17/12/2026 - Celular: botón de limpiar filtros chico en todas las secciones — PUBLICADO EN LOS 3
 - Dueño: «si» (arreglarlo también en las demás secciones).
 - En celular la fila de filtros era `grid grid-cols-2` y el botón de limpiar ocupaba media fila. Ahora: `flex flex-wrap` y, solo en celular (`max-sm:`), los filtros crecen (`flex-1`, base 40 %) y el botón (marcado con la clase `boton-limpiar`) queda de su tamaño. En PC no cambia.
 - Aplicado en Salidas, Inventario, Conteos, Finanzas (historial de cajas + filtro de fechas), Utilidades y Clientes › Créditos. Ajustes › Usuarios y Contratos no tienen botón de limpiar (no se tocaron).
 - Prueba Nego (360 px): el botón mide 50 px en las 6 secciones; capturas OK; 0 errores JS.
-- Pendiente: OK del dueño para ecosistema y Evicamp.
+- 17/12 con OK («si subelo»): publicado en ecosistema y Evicamp; los 3 en index-CJMzYI0m.js; marca OK, iconos repuestos, 0 errores.
 
 ## 17/12/2026 - ERROR «Maximum call stack size exceeded» al enfocar (táctil) — PUBLICADO EN LOS 3
 - Dueño pegó la consola (bundle index-D6SH9Bxc): ciclo infinito onFocus ↔ focusin.
